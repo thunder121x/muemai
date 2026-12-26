@@ -2,11 +2,20 @@ import { beforeEach, describe, expect, test, vi } from 'vitest'
 import { startBooking, submitGuests } from './actions'
 
 vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }))
+vi.mock('next/server', () => ({ after: (task: () => void) => task() }))
 
-const mocks = vi.hoisted(() => ({ getSession: vi.fn(), holdSeats: vi.fn(), saveGuests: vi.fn() }))
+const mocks = vi.hoisted(() => ({
+  getSession: vi.fn(),
+  holdSeats: vi.fn(),
+  saveGuests: vi.fn(),
+  cancelPayment: vi.fn(),
+  settleOwnPayment: vi.fn(),
+}))
 
 vi.mock('@/features/auth/session', () => ({ getSession: mocks.getSession }))
 vi.mock('./hold', () => ({ holdSeats: mocks.holdSeats }))
+vi.mock('@/features/payment/cancel-payment', () => ({ cancelPayment: mocks.cancelPayment }))
+vi.mock('@/features/payment/unfinished', () => ({ settleOwnPayment: mocks.settleOwnPayment }))
 vi.mock('./guests', () => ({ saveGuests: mocks.saveGuests }))
 
 const ID = '628595fc-fd6d-426a-b763-49363dcb4f50'
@@ -37,6 +46,24 @@ describe('startBooking', () => {
   ])('refuses %j', async (input) => {
     expect(await startBooking(input)).toEqual({ status: 'failed' })
     expect(mocks.holdSeats).not.toHaveBeenCalled()
+  })
+
+  test('opens the booking that was just paid instead of holding more seats', async () => {
+    mocks.settleOwnPayment.mockResolvedValue('b1')
+
+    expect(await startBooking({ roundId: ID, people: 2 })).toEqual({
+      status: 'held',
+      bookingId: 'b1',
+    })
+    expect(mocks.holdSeats).not.toHaveBeenCalled()
+  })
+
+  test('closes the payment page of the booking it replaces, without telling the browser', async () => {
+    const held = { status: 'held', bookingId: 'b2' }
+    mocks.holdSeats.mockResolvedValue({ ...held, replacedSessionId: 'cs_old' })
+
+    expect(await startBooking({ roundId: ID, people: 2 })).toEqual(held)
+    expect(mocks.cancelPayment).toHaveBeenCalledWith('cs_old')
   })
 
   test('asks a visitor to log in', async () => {

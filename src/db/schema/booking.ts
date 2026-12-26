@@ -14,7 +14,7 @@ import {
 import { user } from './auth'
 import { workshopRounds } from './catalog'
 
-/** held: seats kept until `heldUntil`. released: ran out and was replaced, kept as a record. */
+/** held: seats kept until `heldUntil`. released: the seats were given up, kept as a record. */
 export const bookingStatusEnum = pgEnum('booking_status', ['held', 'confirmed', 'released'])
 
 export const bookings = pgTable(
@@ -34,6 +34,12 @@ export const bookings = pgTable(
     priceSatang: integer('price_satang').notNull(),
     heldUntil: timestamp('held_until', { withTimezone: true }).notNull(),
     noteToTeacher: text('note_to_teacher'),
+    /** Stripe's payment page. Once set, the round, group size and price can't change. */
+    checkoutSessionId: text('checkout_session_id').unique(),
+    paymentIntentId: text('payment_intent_id'),
+    paidAt: timestamp('paid_at', { withTimezone: true }),
+    /** When a payment that came too late was given back. */
+    refundedAt: timestamp('refunded_at', { withTimezone: true }),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [

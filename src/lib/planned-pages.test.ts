@@ -3,7 +3,6 @@ import { isPlannedPage } from './planned-pages'
 
 test.each([
   ['workshops'],
-  ['checkout/some-id/pay'],
   ['houses/baan-kanom'],
   ['about'],
   ['forgot-password'],
@@ -17,6 +16,7 @@ test.each([
   ['nope'],
   ['checkout'],
   ['checkout/some-id'],
+  ['checkout/some-id/pay'],
   ['houses'],
   ['workshops/kanom-krok'],
   ['workshops/a/b'],

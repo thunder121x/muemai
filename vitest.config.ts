@@ -7,6 +7,10 @@ const testEnv = {
   DATABASE_URL: process.env.TEST_DATABASE_URL ?? '',
   BETTER_AUTH_SECRET: 'test-only-secret-that-is-long-enough',
   BETTER_AUTH_URL: 'http://localhost:3000',
+  STRIPE_SECRET_KEY: 'sk_test_fake',
+  STRIPE_WEBHOOK_SECRET: 'whsec_fake',
+  // The tests start a stand-in for Stripe here.
+  STRIPE_API_URL: 'http://127.0.0.1:3219',
 }
 
 export default defineConfig({
@@ -14,7 +18,7 @@ export default defineConfig({
   test: {
     coverage: {
       include: ['src/features/**', 'src/lib/**'],
-      exclude: ['**/*.test.*'],
+      exclude: ['**/*.test.*', 'src/features/payment/retry-refunds.ts'],
       thresholds: { statements: 80, branches: 80, functions: 80, lines: 80 },
     },
     projects: [
@@ -32,6 +36,8 @@ export default defineConfig({
           name: 'integration',
           include: ['tests/integration/**/*.test.ts'],
           env: testEnv,
+          // next-intl imports Next.js in a way that only works when Vite resolves it.
+          server: { deps: { inline: ['next-intl'] } },
           globalSetup: ['tests/integration/global-setup.ts'],
           // All files share one database.
           fileParallelism: false,

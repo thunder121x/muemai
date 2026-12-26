@@ -2,7 +2,7 @@
 
 Book hands-on workshops with Thai makers. _Muemai_ means "beginner", literally "new hands".
 
-This is a full rebuild of EventHub, an earlier React and Firebase app. So far it has the Home, Login and Sign up screens in Thai and English, in light and dark. Booking and payments come next.
+This is a full rebuild of EventHub, an earlier React and Firebase app. So far you can sign up, pick a workshop, hold seats and pay in Stripe's test mode, in Thai and English, in light and dark.
 
 ## Stack
 
@@ -14,6 +14,7 @@ This is a full rebuild of EventHub, an earlier React and Firebase app. So far it
 | Accounts  | Better Auth, with sessions stored in PostgreSQL   |
 | Languages | next-intl: Thai at `/`, English at `/en`          |
 | Forms     | React Hook Form, Zod                              |
+| Payments  | Stripe Checkout: cards and PromptPay, test mode   |
 | Tests     | Vitest, Testing Library, Playwright, axe          |
 
 ## Run it
@@ -32,6 +33,20 @@ pnpm dev
 
 Open http://localhost:3000.
 
+### Try a payment
+
+Everything else works without this step.
+
+1. In a Stripe account with test mode on, copy the secret key (`sk_test_…`) into `STRIPE_SECRET_KEY` in `.env.local`. Live keys are refused.
+2. Turn on PromptPay in the payment method settings of the Stripe Dashboard.
+3. Install the [Stripe CLI](https://docs.stripe.com/stripe-cli), run `stripe login`, then keep this running. It prints the `whsec_…` value for `STRIPE_WEBHOOK_SECRET`:
+
+   ```sh
+   stripe listen --forward-to localhost:3000/api/stripe/webhook
+   ```
+
+4. Restart `pnpm dev`, book a class and pay with the card `4242 4242 4242 4242`, any future date and any CVC.
+
 ## Commands
 
 | Command                                 | What it does                                               |
@@ -48,7 +63,7 @@ Open http://localhost:3000.
 ## Where things are
 
 - `src/app` – routes only. Screens are assembled from `src/features`.
-- `src/features` – auth, home and workshops, each with its own logic and components.
+- `src/features` – auth, home, workshops, booking and payment, each with its own logic and components.
 - `src/db` – schema, client and demo data.
 - `src/styles` – copied unchanged from the design system. Replace these files to update it.
 - `src/lib/planned-pages.ts` – screens that are designed but not built. They show a "coming soon" page.
@@ -59,4 +74,8 @@ Open http://localhost:3000.
 - **Prices are whole satang**, so totals never have rounding errors.
 - **Times are stored with a time zone** and always shown in Bangkok time.
 - **The server repeats every form check**, because requests can skip the browser.
+- **Seats can't be oversold.** Holding seats and confirming a payment lock the class first, and a test has 12 people race for 8 seats.
+- **A payment is confirmed by asking Stripe**, from both the webhook and the page after paying. Doing it twice changes nothing.
+- **Paying too late never loses money.** If the seats are gone, the payment is refunded automatically. `pnpm payments:retry-refunds` repeats refunds that failed, and should run on a schedule once deployed.
+- **Tests never reach Stripe.** The real Stripe library talks to a small stand-in server (`tests/fake-stripe`).
 - **Login never says which part was wrong**, so it does not reveal who has an account. Sign up does say when an email is taken.

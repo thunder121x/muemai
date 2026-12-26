@@ -117,7 +117,29 @@
     "submit": "Go to payment",
     "pending": "Saving",
     "expiredTitle": "Time’s up",
-    "expiredBody": "Your seats went back to everyone else. You can book again."
+    "expiredBody": "Your seats went back to everyone else. You can book again.",
+    "refundedTitle": "Those seats are gone, but your money isn’t",
+    "refundedBody": "You’ll get all of it back, the same way you paid.",
+    "refundPendingBody": "We’re sending all of it back. Check this page again in a while."
+  },
+  "booked": {
+    "title": "You’re in. See you!",
+    "body": "Get your hands ready",
+    "day": "Day",
+    "time": "Time",
+    "booker": "Booked by",
+    "people": "Group",
+    "directions": "Get directions",
+    "calendar": "Add to calendar",
+    "allTickets": "All tickets",
+    "stain": {
+      "cooking": "After class, your middle finger will be yellow",
+      "pottery": "After class, your thumb will be the color of clay",
+      "dyeing": "After class, your hand will have some indigo",
+      "painting": "After class, your hand will have some purple",
+      "weaving": "After class, your hand will have some green",
+      "muaythai": "After class, your hand will have some blue"
+    }
   },
   "signIn": {
     "heading": "Back to get messy",
@@ -169,7 +191,9 @@
     "signInFailed": "We couldn’t log you in. Please try again.",
     "signUpFailed": "We couldn’t sign you up, and no account was created. Please try again.",
     "signOutFailed": "We couldn’t log you out. Please try again.",
-    "guestsFailed": "We couldn’t save this. Please try again."
+    "guestsFailed": "We couldn’t save this. Please try again.",
+    "payFailed": "We couldn’t open the payment page, and you haven’t been charged. Please try again.",
+    "payUnavailable": "Payments aren’t available right now. Please try again later."
   },
   "comingSoon": {
     "title": "This page still has clean hands",

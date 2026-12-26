@@ -1,5 +1,8 @@
 import { and, eq, gt, ne, or, sql } from 'drizzle-orm'
-import { bookings } from '@/db/schema'
+import type { db } from '@/db/client'
+import { bookings, user, workshopRounds, workshops } from '@/db/schema'
+
+export type Transaction = Parameters<Parameters<typeof db.transaction>[0]>[0]
 
 /** Bookings that use up seats: confirmed ones, and holds that have not run out. */
 export const takesSeats = (now: Date, exceptHoldOf?: string) =>
@@ -13,3 +16,41 @@ export const takesSeats = (now: Date, exceptHoldOf?: string) =>
   )
 
 export const seatsTaken = sql<number>`coalesce(sum(${bookings.people}), 0)::int`
+
+/*
+ * Locks are taken in this order everywhere: first the person, so their own requests run one
+ * at a time, then the round, so nobody else can count its seats until the change is saved.
+ */
+export const lockPerson = (tx: Transaction, userId: string) =>
+  tx.select({ id: user.id }).from(user).where(eq(user.id, userId)).for('no key update')
+
+export async function lockRound(tx: Transaction, roundId: string) {
+  const [round] = await tx
+    .select({
+      id: workshopRounds.id,
+      startsAt: workshopRounds.startsAt,
+      capacity: workshopRounds.capacity,
+      priceSatang: workshops.priceSatang,
+    })
+    .from(workshopRounds)
+    .innerJoin(workshops, eq(workshops.id, workshopRounds.workshopId))
+    .where(eq(workshopRounds.id, roundId))
+    .for('no key update', { of: workshopRounds })
+  return round
+}
+
+type LockedRound = NonNullable<Awaited<ReturnType<typeof lockRound>>>
+
+/** Free seats in a locked round, counting the ones this person holds as free. */
+export async function countSeatsLeft(
+  tx: Transaction,
+  round: LockedRound,
+  userId: string,
+  now: Date,
+): Promise<number> {
+  const [taken] = await tx
+    .select({ seats: seatsTaken })
+    .from(bookings)
+    .where(and(eq(bookings.roundId, round.id), takesSeats(now, userId)))
+  return Math.max(0, round.capacity - (taken?.seats ?? 0))
+}

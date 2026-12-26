@@ -1,7 +1,10 @@
 'use server'
 
 import { revalidatePath } from 'next/cache'
+import { after } from 'next/server'
 import { getSession } from '@/features/auth/session'
+import { cancelPayment } from '@/features/payment/cancel-payment'
+import { settleOwnPayment } from '@/features/payment/unfinished'
 import { describeError } from '@/lib/describe-error'
 import { saveGuests, type SaveGuestsResult } from './guests'
 import { holdSeats, type HoldResult } from './hold'
@@ -21,9 +24,16 @@ export async function startBooking(input: unknown): Promise<HoldResult | { statu
   if (!session) return { status: 'signedOut' }
 
   try {
-    const result = await holdSeats({ ...request.data, userId: session.user.id })
+    const paidId = await settleOwnPayment(session.user.id)
+    const result: HoldResult = paidId
+      ? { status: 'held', bookingId: paidId }
+      : await holdSeats({ ...request.data, userId: session.user.id })
     forgetOpenPages()
-    return result
+    if (result.status !== 'held') return result
+
+    const { bookingId, replacedSessionId } = result
+    if (replacedSessionId) after(() => cancelPayment(replacedSessionId))
+    return { status: 'held', bookingId }
   } catch (error) {
     console.error('Could not hold seats', describeError(error))
     return { status: 'failed' }

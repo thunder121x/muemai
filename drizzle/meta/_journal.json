@@ -29,6 +29,13 @@
       "when": 1798308909643,
       "tag": "0003_bookings_by_user",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1798309769767,
+      "tag": "0004_payments",
+      "breakpoints": true
     }
   ]
 }

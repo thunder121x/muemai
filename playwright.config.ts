@@ -5,6 +5,8 @@ config({ path: '.env.local', quiet: true })
 
 const PORT = 3217
 const baseURL = `http://localhost:${PORT}`
+const STRIPE_PORT = 3218
+const stripeURL = `http://127.0.0.1:${STRIPE_PORT}`
 const isCI = Boolean(process.env.CI)
 
 export default defineConfig({
@@ -21,10 +23,24 @@ export default defineConfig({
     },
     { name: 'phone', use: { ...devices['Pixel 7'], viewport: { width: 390, height: 844 } } },
   ],
-  webServer: {
-    // Tests run on the production build. `pnpm test:e2e` builds it first.
-    command: `pnpm db:migrate && pnpm db:seed && pnpm start --port ${PORT}`,
-    url: baseURL,
-    env: { DATABASE_URL: process.env.E2E_DATABASE_URL ?? '', BETTER_AUTH_URL: baseURL },
-  },
+  webServer: [
+    {
+      command: 'pnpm tsx tests/fake-stripe/start.ts',
+      url: `${stripeURL}/health`,
+      env: { PORT: String(STRIPE_PORT) },
+    },
+    {
+      // Tests run on the production build. `pnpm test:e2e` builds it first.
+      command: `pnpm db:migrate && pnpm db:seed && pnpm start --port ${PORT}`,
+      url: baseURL,
+      env: {
+        DATABASE_URL: process.env.E2E_DATABASE_URL ?? '',
+        BETTER_AUTH_URL: baseURL,
+        // These replace any real test keys, so tests never reach Stripe.
+        STRIPE_SECRET_KEY: 'sk_test_fake',
+        STRIPE_WEBHOOK_SECRET: 'whsec_fake',
+        STRIPE_API_URL: stripeURL,
+      },
+    },
+  ],
 })

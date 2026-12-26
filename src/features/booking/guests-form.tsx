@@ -7,6 +7,7 @@ import { useForm } from 'react-hook-form'
 import { TextField } from '@/components/ui/text-field'
 import { FormError } from '@/features/auth/form-error'
 import { useErrorText } from '@/features/auth/use-error-text'
+import { payForBooking } from '@/features/payment/actions'
 import { useRouter } from '@/i18n/navigation'
 import { withNext } from '@/lib/safe-redirect'
 import { submitGuests } from './actions'
@@ -22,6 +23,11 @@ type GuestsFormProps = {
   summary: ReactNode
 }
 
+function connectionLost(error: unknown) {
+  console.error('Could not reach the server', error)
+  return 'failed' as const
+}
+
 export function GuestsForm({ bookingId, defaultValues, total, booker, summary }: GuestsFormProps) {
   const t = useTranslations('checkout')
   const errorText = useErrorText()
@@ -34,13 +40,24 @@ export function GuestsForm({ bookingId, defaultValues, total, booker, summary }:
   const { errors, isSubmitting } = formState
   const page = `/checkout/${bookingId}`
 
-  async function save(values: GuestsValues) {
-    const result = await submitGuests(bookingId, values).catch((error: unknown) => {
-      console.error('Could not reach the server', error)
-      return 'failed' as const
-    })
+  async function pay() {
+    const result = await payForBooking(bookingId).catch(connectionLost)
 
-    if (result === 'saved') return router.push(`${page}/pay`)
+    if (result === 'failed' || result.status === 'failed') {
+      return setError('root', { message: 'payFailed' })
+    }
+    // Stripe's page is another site, so this is not a move inside the app.
+    if (result.status === 'pay') return window.location.assign(result.url)
+    if (result.status === 'signedOut') return router.push(withNext('/login', page))
+    if (result.status === 'unavailable') return setError('root', { message: 'payUnavailable' })
+    // Already paid, or out of time. The page itself explains which.
+    router.refresh()
+  }
+
+  async function save(values: GuestsValues) {
+    const result = await submitGuests(bookingId, values).catch(connectionLost)
+
+    if (result === 'saved') return pay()
     if (result === 'signedOut') return router.push(withNext('/login', page))
     // The page itself explains that the time is up.
     if (result === 'expired') return router.refresh()

@@ -10,10 +10,12 @@ import { GuestsForm } from './guests-form'
 
 const mocks = vi.hoisted(() => ({
   submitGuests: vi.fn(),
+  payForBooking: vi.fn(),
   router: { push: vi.fn(), refresh: vi.fn() },
 }))
 
 vi.mock('./actions', () => ({ submitGuests: mocks.submitGuests }))
+vi.mock('@/features/payment/actions', () => ({ payForBooking: mocks.payForBooking }))
 vi.mock('@/i18n/navigation', () => ({ useRouter: () => mocks.router }))
 
 const show = (ui: ReactNode) =>
@@ -26,6 +28,7 @@ const show = (ui: ReactNode) =>
 beforeEach(() => vi.resetAllMocks())
 afterEach(() => {
   cleanup()
+  vi.unstubAllGlobals()
   vi.useRealTimers()
 })
 
@@ -52,8 +55,11 @@ describe('GuestsForm', () => {
     expect(mocks.submitGuests).not.toHaveBeenCalled()
   })
 
-  test('saves and moves on to payment', async () => {
+  test('saves, then opens Stripe’s payment page', async () => {
+    const assign = vi.fn()
+    vi.stubGlobal('location', { assign })
     mocks.submitGuests.mockResolvedValue('saved')
+    mocks.payForBooking.mockResolvedValue({ status: 'pay', url: 'https://stripe.test/pay' })
     showForm()
 
     await userEvent.type(screen.getByLabelText('Name'), 'Nok')
@@ -63,7 +69,41 @@ describe('GuestsForm', () => {
       guests: [{ name: 'Nok', phone: '' }],
       note: '',
     })
-    expect(mocks.router.push).toHaveBeenCalledWith('/checkout/b1/pay')
+    expect(mocks.payForBooking).toHaveBeenCalledWith('b1')
+    expect(assign).toHaveBeenCalledWith('https://stripe.test/pay')
+  })
+
+  test.each([
+    ['failed', messages.errors.payFailed],
+    ['unavailable', messages.errors.payUnavailable],
+  ])('explains when paying is %s', async (status, text) => {
+    mocks.submitGuests.mockResolvedValue('saved')
+    mocks.payForBooking.mockResolvedValue({ status })
+    showForm([])
+
+    await submit()
+
+    expect((await screen.findAllByRole('alert'))[0]).toHaveTextContent(text)
+  })
+
+  test.each(['paid', 'expired'])('shows the page again when the booking is %s', async (status) => {
+    mocks.submitGuests.mockResolvedValue('saved')
+    mocks.payForBooking.mockResolvedValue({ status })
+    showForm([])
+
+    await submit()
+
+    expect(mocks.router.refresh).toHaveBeenCalled()
+  })
+
+  test('asks to log in again when the session ended before paying', async () => {
+    mocks.submitGuests.mockResolvedValue('saved')
+    mocks.payForBooking.mockResolvedValue({ status: 'signedOut' })
+    showForm([])
+
+    await submit()
+
+    expect(mocks.router.push).toHaveBeenCalledWith(expect.stringMatching(/^\/login\?next=/))
   })
 
   test('shows the page again when the time ran out while typing', async () => {

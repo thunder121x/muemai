@@ -1,0 +1,54 @@
+import { and, eq, isNotNull, isNull } from 'drizzle-orm'
+import { db } from '@/db/client'
+import { bookings } from '@/db/schema'
+import { describeError } from '@/lib/describe-error'
+import { stripe } from '@/lib/stripe'
+import { settlePayment } from './settle-payment'
+
+/**
+ * Finds out whether this person has just paid, before their hold is changed or replaced.
+ * Returns the booking if it is now confirmed, so nobody pays for the same class twice.
+ */
+export async function settleOwnPayment(userId: string): Promise<string | undefined> {
+  if (!stripe) return undefined
+  const [booking] = await db
+    .select({ id: bookings.id, sessionId: bookings.checkoutSessionId })
+    .from(bookings)
+    .where(
+      and(
+        eq(bookings.userId, userId),
+        eq(bookings.status, 'held'),
+        isNotNull(bookings.checkoutSessionId),
+      ),
+    )
+  if (!booking?.sessionId) return undefined
+
+  try {
+    return (await settlePayment(booking.sessionId)) === 'confirmed' ? booking.id : undefined
+  } catch (error) {
+    // Booking still works without Stripe. A payment found later is confirmed or given back.
+    console.error('Could not check a payment', describeError(error))
+    return undefined
+  }
+}
+
+/** Tries again to give back money that is still owed. Returns how many could not be done. */
+export async function retryRefunds(): Promise<{ done: number; failed: number }> {
+  const owed = await db
+    .select({ id: bookings.id, sessionId: bookings.checkoutSessionId })
+    .from(bookings)
+    .where(
+      and(eq(bookings.status, 'released'), isNotNull(bookings.paidAt), isNull(bookings.refundedAt)),
+    )
+
+  let failed = 0
+  for (const { id, sessionId } of owed) {
+    try {
+      if (sessionId) await settlePayment(sessionId)
+    } catch (error) {
+      failed += 1
+      console.error(`Could not refund booking ${id}`, describeError(error))
+    }
+  }
+  return { done: owed.length - failed, failed }
+}
