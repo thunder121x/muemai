@@ -35,7 +35,14 @@ test('planned pages say so, and unknown pages are a real 404', async ({ page }) 
 })
 
 for (const colorScheme of ['light', 'dark'] as const) {
-  for (const path of ['/', '/en', '/login', '/signup']) {
+  for (const path of [
+    '/',
+    '/en',
+    '/login',
+    '/signup',
+    '/workshops/kanom-krok',
+    '/en/workshops/kanom-krok',
+  ]) {
     test(`${path} has no accessibility problems or sideways scroll in ${colorScheme}`, async ({
       page,
     }) => {

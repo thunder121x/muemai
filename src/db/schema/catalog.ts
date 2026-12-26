@@ -27,6 +27,8 @@ export const houses = pgTable('houses', {
   districtEn: text('district_en').notNull(),
   provinceTh: text('province_th').notNull(),
   provinceEn: text('province_en').notNull(),
+  /** Every house teaches in Thai. */
+  teachesInEnglish: boolean('teaches_in_english').notNull().default(false),
   createdAt,
 })
 
@@ -41,12 +43,18 @@ export const workshops = pgTable(
     craft: craftEnum('craft').notNull(),
     titleTh: text('title_th').notNull(),
     titleEn: text('title_en').notNull(),
+    descriptionTh: text('description_th').notNull().default(''),
+    descriptionEn: text('description_en').notNull().default(''),
+    /** What the teacher provides, one item each. */
+    includedTh: text('included_th').array().notNull().default([]),
+    includedEn: text('included_en').array().notNull().default([]),
     imagePath: text('image_path').notNull(),
     imageAltTh: text('image_alt_th').notNull(),
     imageAltEn: text('image_alt_en').notNull(),
     /** Price per person in satang (1 baht = 100 satang), so totals stay exact. */
     priceSatang: integer('price_satang').notNull(),
     isBeginnerFriendly: boolean('is_beginner_friendly').notNull().default(false),
+    isSoloFriendly: boolean('is_solo_friendly').notNull().default(false),
     createdAt,
   },
   (table) => [

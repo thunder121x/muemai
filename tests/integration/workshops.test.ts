@@ -1,7 +1,7 @@
 import { afterAll, beforeEach, expect, test } from 'vitest'
 import { closeDb, db } from '@/db/client'
 import { houses, workshopRounds, workshops } from '@/db/schema'
-import { getUpcomingBeginnerWorkshops } from '@/features/workshops/queries'
+import { getUpcomingBeginnerWorkshops, getWorkshop } from '@/features/workshops/queries'
 
 const NOW = new Date('2027-01-01T00:00:00Z')
 
@@ -24,6 +24,10 @@ async function addWorkshop(
       imageAltTh: 'ภาพ',
       imageAltEn: 'Photo',
       priceSatang: 65_000,
+      descriptionTh: `เกี่ยวกับ ${slug}`,
+      descriptionEn: `About ${slug}`,
+      includedTh: ['ผ้ากันเปื้อน', 'ขนม'],
+      includedEn: ['Apron', 'Snack'],
     })
     .returning()
 
@@ -91,4 +95,40 @@ test('returns text in the requested language and respects the limit', async () =
 
   expect(thai).toMatchObject([{ title: 'ไทย a', house: 'บ้าน', province: 'เชียงใหม่' }])
   expect(english).toMatchObject([{ title: 'English a', house: 'Baan', province: 'Chiang Mai' }])
+})
+
+test('opens one workshop with its house and coming rounds, soonest first', async () => {
+  await addWorkshop(houseId, 'kanom', [
+    '2027-01-16T03:00:00Z',
+    '2026-12-20T03:00:00Z',
+    '2027-01-09T03:00:00Z',
+  ])
+
+  const workshop = await getWorkshop('kanom', 'en', { now: NOW })
+
+  expect(workshop).toMatchObject({
+    title: 'English kanom',
+    description: 'About kanom',
+    included: ['Apron', 'Snack'],
+    house: { slug: 'baan', name: 'Baan', province: 'Chiang Mai' },
+  })
+  expect(workshop?.rounds.map(({ startsAt }) => startsAt.toISOString())).toEqual([
+    '2027-01-09T03:00:00.000Z',
+    '2027-01-16T03:00:00.000Z',
+  ])
+})
+
+test('limits how many rounds are offered', async () => {
+  await addWorkshop(houseId, 'kanom', ['2027-01-09T03:00:00Z', '2027-01-16T03:00:00Z'])
+
+  const workshop = await getWorkshop('kanom', 'th', { now: NOW, roundLimit: 1 })
+
+  expect(workshop?.rounds).toHaveLength(1)
+})
+
+test('still opens a workshop without coming rounds, but not one that does not exist', async () => {
+  await addWorkshop(houseId, 'resting', [])
+
+  expect(await getWorkshop('resting', 'th', { now: NOW })).toMatchObject({ rounds: [] })
+  expect(await getWorkshop('nope', 'th', { now: NOW })).toBeNull()
 })

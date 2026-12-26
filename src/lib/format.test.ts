@@ -1,5 +1,12 @@
 import { describe, expect, test } from 'vitest'
-import { formatBaht, formatRoundStart } from './format'
+import {
+  formatBaht,
+  formatDay,
+  formatDayRange,
+  formatRoundStart,
+  formatTime,
+  formatWeekday,
+} from './format'
 
 describe('formatBaht', () => {
   test('shows whole baht without decimals', () => {
@@ -27,5 +34,29 @@ describe('formatRoundStart', () => {
 
   test('uses the Bangkok day, not the UTC day', () => {
     expect(formatRoundStart(new Date('2027-01-08T18:00:00Z'), 'en')).toBe('Sat 9 Jan, 1:00')
+  })
+})
+
+describe('parts of a date', () => {
+  const start = new Date('2027-01-09T03:00:00Z')
+
+  test('formats the day, weekday and time on their own', () => {
+    expect(formatDay(start, 'th')).toBe('9 ม.ค.')
+    expect(formatDay(start, 'en')).toBe('9 Jan')
+    expect(formatWeekday(start, 'th')).toBe('ส.')
+    expect(formatWeekday(start, 'en')).toBe('Sat')
+    expect(formatTime(start)).toBe('10:00')
+  })
+})
+
+describe('formatDayRange', () => {
+  test('names the month once when both days share it', () => {
+    const range = [new Date('2027-01-03T03:00:00Z'), new Date('2027-01-06T03:00:00Z')] as const
+    expect(formatDayRange(...range, 'th')).toEqual({ from: '3', to: '6 ม.ค.' })
+  })
+
+  test('names both months when they differ', () => {
+    const range = [new Date('2027-01-30T03:00:00Z'), new Date('2027-02-02T03:00:00Z')] as const
+    expect(formatDayRange(...range, 'en')).toEqual({ from: '30 Jan', to: '2 Feb' })
   })
 })

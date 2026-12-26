@@ -1,6 +1,7 @@
 /** Designed but not built yet. Remove an entry when its real page is added. */
 const PLANNED_PAGES: ReadonlySet<string> = new Set([
   'about',
+  'checkout',
   'cookies',
   'forgot-password',
   'hand',
@@ -12,7 +13,7 @@ const PLANNED_PAGES: ReadonlySet<string> = new Set([
 
 export function isPlannedPage(segments: readonly string[]): boolean {
   const [first = '', ...rest] = segments
-  const isWorkshopDetail = first === 'workshops' && rest.length === 1
+  if (first === 'houses') return rest.length === 1
 
-  return PLANNED_PAGES.has(first) && (rest.length === 0 || isWorkshopDetail)
+  return PLANNED_PAGES.has(first) && rest.length === 0
 }
