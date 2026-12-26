@@ -1,0 +1,16 @@
+# Old app, kept locally for reference only
+/ref/
+
+node_modules/
+.next/
+out/
+coverage/
+playwright-report/
+test-results/
+*.tsbuildinfo
+next-env.d.ts
+.DS_Store
+.vercel
+
+.env*
+!.env.example

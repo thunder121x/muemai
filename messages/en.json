@@ -1,0 +1,126 @@
+{
+  "meta": {
+    "title": "Muemai",
+    "description": "Half-day workshops with real Thai makers. Bring your hands. Your teacher brings the rest."
+  },
+  "nav": {
+    "label": "Main menu",
+    "tabs": "Menu",
+    "brand": "Muemai",
+    "home": "Home",
+    "search": "Search",
+    "tickets": "Tickets",
+    "hand": "My hand",
+    "workshops": "Workshops",
+    "about": "About us",
+    "signIn": "Log in",
+    "signOut": "Log out",
+    "handOf": "{name}’s hand",
+    "back": "Back",
+    "skip": "Skip to content"
+  },
+  "home": {
+    "heroTitle": "Everyone <phone></phone>was <desktop></desktop>a beginner <phone></phone>once",
+    "heroBody": "Half-day workshops with real makers. Bring your hands. Your teacher brings the rest.",
+    "heroArt": "A hand with paint on its fingertips",
+    "searchPrompt": "What shall we make this Saturday?",
+    "searchLabel": "Find a workshop",
+    "whatLabel": "What to make",
+    "whatValue": "Anything",
+    "whereLabel": "Where",
+    "whereValue": "All of Thailand",
+    "whenLabel": "When",
+    "whenValue": "This weekend",
+    "searchButton": "Search",
+    "craftsLabel": "Browse by craft",
+    "beginnerTitle": "Good for a first time",
+    "beginnerEmpty": "No classes right now. Come back soon.",
+    "beginnerError": "We couldn’t load the classes. Try opening this page again."
+  },
+  "crafts": {
+    "cooking": "Cooking",
+    "pottery": "Pottery",
+    "dyeing": "Dyeing",
+    "painting": "Painting",
+    "weaving": "Weaving",
+    "muaythai": "Muay Thai"
+  },
+  "story": {
+    "title": "Come with new hands, go home with messy ones",
+    "body": "Every class leaves a color on your hand",
+    "cleanTitle": "Day one",
+    "cleanBody": "A clean hand. Start anywhere.",
+    "firstTitle": "First class",
+    "firstBody": "Pottery colors your thumb",
+    "thirdTitle": "Three classes",
+    "thirdBody": "You start to see what you like",
+    "fullTitle": "All of them",
+    "fullBody": "No one else has this hand"
+  },
+  "signIn": {
+    "heading": "Back to get messy",
+    "body": "Your tickets, wallet and the colors on your hand are waiting",
+    "title": "Log in",
+    "email": "Email",
+    "password": "Password",
+    "forgot": "Forgot password",
+    "submit": "Log in",
+    "pending": "Logging in",
+    "switch": "No account yet? <link>Sign up</link>"
+  },
+  "signUp": {
+    "heading": "Your hands are still clean",
+    "body": "Sign up, pick a first class, and that will soon change",
+    "title": "Join Muemai",
+    "firstName": "First name",
+    "lastName": "Last name",
+    "email": "Email",
+    "phone": "Phone",
+    "phoneHint": "So your teacher can reach you on the day",
+    "password": "Password",
+    "passwordHint": "At least 8 characters",
+    "optional": "Gender and birthday (optional)",
+    "gender": "Gender",
+    "genderNone": "Prefer not to say",
+    "genderFemale": "Female",
+    "genderMale": "Male",
+    "genderOther": "Other",
+    "birthDate": "Birthday",
+    "terms": "I accept the <terms>terms</terms>, <privacy>privacy policy</privacy> and <cookies>cookies</cookies>",
+    "submit": "Sign up",
+    "pending": "Signing up",
+    "switch": "Already have an account? <link>Log in</link>"
+  },
+  "errors": {
+    "required": "Please fill this in",
+    "tooLong": "That’s too long. Try something shorter.",
+    "invalid": "That doesn’t look right. Please check it.",
+    "emailInvalid": "That email doesn’t look right. Please check it.",
+    "phoneInvalid": "That phone number doesn’t look right. Please check it.",
+    "passwordTooShort": "Use at least 8 characters",
+    "birthDateInvalid": "That date doesn’t look right. Please check it.",
+    "termsRequired": "Please accept the terms to sign up",
+    "wrongCredentials": "That email and password don’t match. Please try again.",
+    "emailTaken": "This email already has an account. Try logging in.",
+    "tooManyAttempts": "Too many tries. Wait a moment, then try again.",
+    "connectionLost": "We couldn’t reach Muemai. Check your internet, then try again.",
+    "signInFailed": "We couldn’t log you in. Please try again.",
+    "signUpFailed": "We couldn’t sign you up, and no account was created. Please try again.",
+    "signOutFailed": "We couldn’t log you out. Please try again."
+  },
+  "comingSoon": {
+    "title": "This page still has clean hands",
+    "body": "We’re making it now. See you soon.",
+    "home": "Back to home"
+  },
+  "notFound": {
+    "title": "We can’t find that page",
+    "body": "The link may be old or mistyped",
+    "home": "Back to home"
+  },
+  "crash": {
+    "title": "Something slipped",
+    "body": "This page didn’t open. Please try again.",
+    "retry": "Try again"
+  }
+}

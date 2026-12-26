@@ -1,0 +1,2 @@
+CREATE DATABASE muemai_test;
+CREATE DATABASE muemai_e2e;

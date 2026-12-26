@@ -1,0 +1,48 @@
+import { config } from 'dotenv'
+import { sql } from 'drizzle-orm'
+import { DEMO_HOUSES, DEMO_WORKSHOPS, getDemoRounds } from './demo-data'
+import { houses, workshopRounds, workshops } from './schema'
+
+config({ path: '.env.local', quiet: true })
+
+async function seed() {
+  // Loaded after the environment is ready, because the client reads it on import.
+  const { db, closeDb } = await import('./client')
+
+  try {
+    await db.transaction(async (tx) => {
+      const savedHouses = await tx
+        .insert(houses)
+        .values([...DEMO_HOUSES])
+        .onConflictDoUpdate({ target: houses.slug, set: { slug: sql`excluded.slug` } })
+        .returning({ id: houses.id, slug: houses.slug })
+      const houseIds = new Map(savedHouses.map(({ id, slug }) => [slug, id]))
+
+      for (const { houseSlug, firstRound, ...workshop } of DEMO_WORKSHOPS) {
+        const houseId = houseIds.get(houseSlug)
+        if (!houseId) throw new Error(`Unknown house: ${houseSlug}`)
+
+        const [saved] = await tx
+          .insert(workshops)
+          .values({ ...workshop, houseId })
+          .onConflictDoUpdate({ target: workshops.slug, set: { ...workshop, houseId } })
+          .returning({ id: workshops.id })
+        if (!saved) throw new Error(`Could not save workshop: ${workshop.slug}`)
+
+        const rounds = getDemoRounds(firstRound, new Date())
+        await tx
+          .insert(workshopRounds)
+          .values(rounds.map((round) => ({ ...round, workshopId: saved.id })))
+          .onConflictDoNothing()
+      }
+    })
+    console.log(`Seeded ${DEMO_WORKSHOPS.length} workshops.`)
+  } finally {
+    await closeDb()
+  }
+}
+
+seed().catch((error) => {
+  console.error('Seeding failed', error)
+  process.exitCode = 1
+})

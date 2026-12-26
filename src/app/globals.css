@@ -1,0 +1,57 @@
+@import 'tailwindcss';
+
+/* Layered below utilities, so a Tailwind class can adjust an mm-* component. */
+@import '../styles/tokens.css' layer(components);
+@import '../styles/muemai.css' layer(components);
+
+/* Colors only. Use the other tokens directly, e.g. rounded-(--radius-l):
+   their names would clash with Tailwind's own --radius-* and --font-*. */
+@theme inline {
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-surface-raised: var(--surface-raised);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-on-hero: var(--on-hero);
+  --color-on-primary-soft: var(--on-primary-soft);
+  --color-danger: var(--danger);
+}
+
+/* Self-hosted fonts from next/font replace the names in tokens.css. */
+:root {
+  --font-display: var(--font-mitr), var(--font-anuphan), sans-serif;
+  --font-body: var(--font-anuphan), 'Noto Sans Thai', sans-serif;
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}
+
+@layer base {
+  body {
+    background: var(--background);
+    color: var(--ink);
+    font: 400 17px/1.6 var(--font-body);
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 2px;
+  }
+}
+
+/* Page sides: space-4 on phones, up to space-16 on desktop. */
+@utility gutter {
+  padding-inline: var(--space-4);
+
+  @variant md {
+    padding-inline: clamp(var(--space-4), 5vw, var(--space-16));
+  }
+}
+
+@utility text-link {
+  color: var(--ink);
+  font-weight: 700;
+  text-decoration: underline;
+}

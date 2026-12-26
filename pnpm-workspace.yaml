@@ -1,0 +1,5 @@
+# These packages ship prebuilt binaries, so their install scripts are not needed.
+allowBuilds:
+  '@parcel/watcher': false
+  '@swc/core': false
+  esbuild: false

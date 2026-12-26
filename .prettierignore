@@ -1,0 +1,9 @@
+ref
+.next
+coverage
+drizzle
+pnpm-lock.yaml
+playwright-report
+test-results
+# Copied unchanged from the design system
+src/styles
