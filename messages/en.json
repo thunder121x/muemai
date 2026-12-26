@@ -85,7 +85,39 @@
     "refundFrom": "From {date}",
     "refundFull": "Full refund",
     "refundHalf": "Half back",
-    "refundNone": "No refund, but a friend can go instead"
+    "refundNone": "No refund, but a friend can go instead",
+    "booking": "Holding your seats",
+    "seatsTaken": "{taken} of {capacity} seats taken",
+    "full": "full",
+    "allFull": "Every class is full right now. Come back soon.",
+    "fewSeats": "{count, plural, one {# seat} other {# seats}} left. Try fewer people or another day.",
+    "justFull": "This class just filled up. Try another day.",
+    "roundClosed": "This class is closed. Try another day.",
+    "bookFailed": "We couldn’t hold your seats. Please try again.",
+    "pickAgain": "The day you picked is no longer free. Pick another one.",
+    "tooManyHolds": "You’ve held seats too many times. Try again in a while."
+  },
+  "checkout": {
+    "title": "Who’s coming?",
+    "back": "Back to the workshop",
+    "you": "Person 1 is you",
+    "guest": "Person {number}",
+    "guestName": "Name",
+    "guestNameHint": "A nickname is fine",
+    "guestPhone": "Phone (optional)",
+    "guestPhoneHint": "To reach them on the day",
+    "noteTitle": "Anything to tell your teacher?",
+    "noteLabel": "Such as food allergies or using a wheelchair",
+    "noteHint": "Skip it if there’s nothing",
+    "heldFor": "Your seats are held for {time}",
+    "priceTimes": "{price} x {people, plural, one {# person} other {# people}}",
+    "refundFull": "Cancel until {date} for a full refund",
+    "refundHalf": "Cancel until {date} to get half back",
+    "refundNone": "No refund if you cancel, but a friend can go instead",
+    "submit": "Go to payment",
+    "pending": "Saving",
+    "expiredTitle": "Time’s up",
+    "expiredBody": "Your seats went back to everyone else. You can book again."
   },
   "signIn": {
     "heading": "Back to get messy",
@@ -136,7 +168,8 @@
     "connectionLost": "We couldn’t reach Muemai. Check your internet, then try again.",
     "signInFailed": "We couldn’t log you in. Please try again.",
     "signUpFailed": "We couldn’t sign you up, and no account was created. Please try again.",
-    "signOutFailed": "We couldn’t log you out. Please try again."
+    "signOutFailed": "We couldn’t log you out. Please try again.",
+    "guestsFailed": "We couldn’t save this. Please try again."
   },
   "comingSoon": {
     "title": "This page still has clean hands",

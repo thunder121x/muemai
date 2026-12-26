@@ -23,6 +23,7 @@ type RefundStep = { stage: RefundStage; when: string; result: string; isCurrent:
 export type RoundOption = {
   id: string
   capacity: number
+  seatsLeft: number
   weekday: string
   dayOfMonth: string
   day: string
@@ -40,7 +41,7 @@ export function toRoundOptions(
   now: Date,
   t: WorkshopText,
 ): RoundOption[] {
-  return rounds.map(({ id, capacity, startsAt, endsAt }) => {
+  return rounds.map(({ id, capacity, seatsTaken, startsAt, endsAt }) => {
     const weekday = formatWeekday(startsAt, locale)
     const day = formatDay(startsAt, locale)
     const isHalfDay = endsAt.getTime() - startsAt.getTime() <= LONGEST_HALF_DAY_MS
@@ -49,6 +50,7 @@ export function toRoundOptions(
     return {
       id,
       capacity,
+      seatsLeft: Math.max(0, capacity - seatsTaken),
       weekday,
       dayOfMonth,
       day: `${weekday} ${day}`,

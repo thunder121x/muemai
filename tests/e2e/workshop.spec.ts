@@ -15,8 +15,9 @@ test('opens a workshop from Home, then picks a round and people', async ({ page 
   await page.getByRole('button', { name: 'Add a person' }).click()
   await expect(page.getByText('฿1,300').filter({ visible: true })).toBeVisible()
 
-  await page.getByRole('link', { name: 'Get hands-on' }).click()
-  await expect(page).toHaveURL(/\/en\/checkout\?round=[0-9a-f-]{36}&people=2$/)
+  // Not logged in yet, so the choice travels through the login page.
+  await page.getByRole('button', { name: 'Get hands-on' }).click()
+  await expect(page).toHaveURL(/\/en\/login\?next=.*round%3D[0-9a-f-]{36}%26people%3D2$/)
 })
 
 test('an unknown workshop is a real 404', async ({ page }) => {

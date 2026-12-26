@@ -1,6 +1,7 @@
 import { and, asc, eq, gt, min } from 'drizzle-orm'
 import { db } from '@/db/client'
-import { houses, workshopRounds, workshops } from '@/db/schema'
+import { bookings, houses, workshopRounds, workshops } from '@/db/schema'
+import { seatsTaken, takesSeats } from '@/features/booking/seats'
 import type { Locale } from '@/i18n/routing'
 
 const DEFAULT_LIMIT = 3
@@ -40,17 +41,25 @@ export async function getUpcomingBeginnerWorkshops(
 
 export type WorkshopSummary = Awaited<ReturnType<typeof getUpcomingBeginnerWorkshops>>[number]
 
+type WorkshopOptions = {
+  now?: Date
+  roundLimit?: number
+  /** Leaves out this visitor's own hold, which they can still change. */
+  userId?: string
+}
+
 /** One workshop with its next rounds, or null if there is no such workshop. */
 export async function getWorkshop(
   slug: string,
   locale: Locale,
-  { now = new Date(), roundLimit = DEFAULT_ROUND_LIMIT } = {},
+  { now = new Date(), roundLimit = DEFAULT_ROUND_LIMIT, userId }: WorkshopOptions = {},
 ) {
   const isThai = locale === 'th'
 
   const [workshop] = await db
     .select({
       id: workshops.id,
+      slug: workshops.slug,
       title: isThai ? workshops.titleTh : workshops.titleEn,
       description: isThai ? workshops.descriptionTh : workshops.descriptionEn,
       included: isThai ? workshops.includedTh : workshops.includedEn,
@@ -78,9 +87,12 @@ export async function getWorkshop(
       startsAt: workshopRounds.startsAt,
       endsAt: workshopRounds.endsAt,
       capacity: workshopRounds.capacity,
+      seatsTaken,
     })
     .from(workshopRounds)
+    .leftJoin(bookings, and(eq(bookings.roundId, workshopRounds.id), takesSeats(now, userId)))
     .where(and(eq(workshopRounds.workshopId, workshop.id), gt(workshopRounds.startsAt, now)))
+    .groupBy(workshopRounds.id)
     .orderBy(asc(workshopRounds.startsAt))
     .limit(roundLimit)
 

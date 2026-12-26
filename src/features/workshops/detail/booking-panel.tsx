@@ -5,13 +5,14 @@ import { useTranslations } from 'next-intl'
 import { useId } from 'react'
 import { Icon } from '@/components/ui/icon'
 import { formatBaht } from '@/lib/format'
-import { BookingLink } from './booking-link'
+import { BookingButton } from './booking-button'
 import { useBooking } from './booking-provider'
+import { SeatMeter } from './seat-meter'
 
 /** A glass panel beside the photo on large screens, a plain section on smaller ones. */
 export function BookingPanel() {
   const t = useTranslations('workshop')
-  const { round, people, priceSatang, totalSatang } = useBooking()
+  const { rounds, round, hasOpenRounds, people, priceSatang, totalSatang, problem } = useBooking()
 
   return (
     <aside className="mm-glass mm-glass--panel flex flex-col gap-5 max-lg:rounded-none max-lg:bg-transparent max-lg:shadow-none max-lg:backdrop-filter-none max-lg:after:hidden lg:p-7">
@@ -25,18 +26,28 @@ export function BookingPanel() {
       <p className="hidden lg:block">
         <span className="title-l">{formatBaht(priceSatang)}</span> {t('perPerson')}
       </p>
-      {round ? (
+      {hasOpenRounds ? (
         <>
           <RoundPicker />
-          <PeopleCounter />
-          <p className="hidden items-center justify-between border-t border-(--border) pt-4 lg:flex">
-            <span className="label">{t('total', { count: people })}</span>
-            <span className="title-s">{formatBaht(totalSatang)}</span>
-          </p>
-          <BookingLink className="hidden w-full lg:inline-flex" />
+          {round && <PeopleCounter />}
+          {round && (
+            <p className="hidden items-center justify-between border-t border-(--border) pt-4 lg:flex">
+              <span className="label">{t('total', { count: people })}</span>
+              <span className="title-s">{formatBaht(totalSatang)}</span>
+            </p>
+          )}
+          <div className="hidden flex-col gap-3 lg:flex">
+            {problem && (
+              <p role="alert" className="mm-note mm-note--danger">
+                {problem}
+              </p>
+            )}
+            <BookingButton className="w-full" />
+          </div>
+          <SeatMeter />
         </>
       ) : (
-        <p className="mm-note">{t('noRounds')}</p>
+        <p className="mm-note">{rounds.length > 0 ? t('allFull') : t('noRounds')}</p>
       )}
     </aside>
   )
@@ -53,15 +64,19 @@ function RoundPicker() {
         {t('whichDay')}
       </span>
       <div className="flex gap-2">
-        {rounds.map(({ id, labelRest, weekday, dayOfMonth }) => (
+        {rounds.map(({ id, labelRest, weekday, dayOfMonth, seatsLeft }) => (
           <button
             key={id}
             type="button"
             aria-pressed={id === chosen?.id}
+            disabled={seatsLeft === 0}
             onClick={() => chooseRound(id)}
             className="mm-day min-w-0"
           >
-            {weekday} <b>{dayOfMonth}</b> <span className="sr-only">{labelRest}</span>
+            {weekday} <b>{dayOfMonth}</b>{' '}
+            <span className="sr-only">
+              {labelRest} {seatsLeft === 0 && t('full')}
+            </span>
           </button>
         ))}
       </div>

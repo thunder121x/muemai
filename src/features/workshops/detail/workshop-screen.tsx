@@ -6,19 +6,28 @@ import { Link } from '@/i18n/navigation'
 import type { WorkshopDetail } from '../queries'
 import { BookingBar } from './booking-bar'
 import { BookingPanel } from './booking-panel'
-import { BookingProvider } from './booking-provider'
+import { BookingProvider, type InitialChoice } from './booking-provider'
 import type { RoundOption } from './round-options'
 import { WorkshopFacts } from './workshop-facts'
 import { WorkshopStory } from './workshop-story'
 
-type WorkshopScreenProps = { workshop: WorkshopDetail; rounds: readonly RoundOption[] }
+type WorkshopScreenProps = {
+  workshop: WorkshopDetail
+  rounds: readonly RoundOption[]
+  initialChoice?: InitialChoice
+}
 
 /** Phones show the photo first, edge to edge. Larger screens lead with the title on pink. */
-export function WorkshopScreen({ workshop, rounds }: WorkshopScreenProps) {
+export function WorkshopScreen({ workshop, rounds, initialChoice }: WorkshopScreenProps) {
   const t = useTranslations('nav')
 
   return (
-    <BookingProvider rounds={rounds} priceSatang={workshop.priceSatang}>
+    <BookingProvider
+      slug={workshop.slug}
+      rounds={rounds}
+      priceSatang={workshop.priceSatang}
+      initialChoice={initialChoice}
+    >
       <div className="relative">
         <div className="mm-scene absolute inset-x-0 top-0 hidden h-[500px] md:block" />
         <div className="hidden md:block">

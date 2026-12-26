@@ -26,7 +26,7 @@ const key = (name: FieldErrorKey) => name
 const isPastDate = (value: string) =>
   value >= EARLIEST_BIRTH_DATE && value <= new Date().toISOString().slice(0, 10)
 
-const personName = z.string().trim().min(1, key('required')).max(NAME_MAX, key('tooLong'))
+export const personName = z.string().trim().min(1, key('required')).max(NAME_MAX, key('tooLong'))
 
 const email = z
   .string()
@@ -35,13 +35,15 @@ const email = z
   .max(EMAIL_MAX, key('tooLong'))
   .pipe(z.email(key('emailInvalid')))
 
+export const phoneNumber = z
+  .string()
+  .transform((value) => value.replace(PHONE_SEPARATORS, ''))
+  .pipe(z.string().regex(PHONE_PATTERN, key('phoneInvalid')))
+
 const signUpFields = {
   lastName: personName,
   email,
-  phone: z
-    .string()
-    .transform((value) => value.replace(PHONE_SEPARATORS, ''))
-    .pipe(z.string().regex(PHONE_PATTERN, key('phoneInvalid'))),
+  phone: phoneNumber,
   password: z.string().min(PASSWORD_MIN, key('passwordTooShort')).max(PASSWORD_MAX, key('tooLong')),
   // An untouched optional control sends "", which means "not given".
   gender: z

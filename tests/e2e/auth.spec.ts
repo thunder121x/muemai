@@ -1,25 +1,13 @@
 import { randomInt, randomUUID } from 'node:crypto'
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test } from '@playwright/test'
 import { Client } from 'pg'
+import { signUp } from './sign-up'
 
 // Attempts are limited per visitor address, so each test acts as its own visitor.
 test.beforeEach(async ({ context }) => {
   const address = `10.${randomInt(256)}.${randomInt(256)}.${randomInt(1, 255)}`
   await context.setExtraHTTPHeaders({ 'x-forwarded-for': address })
 })
-
-async function signUp(page: Page, email: string, password: string) {
-  await page.goto('/en/signup')
-  await page.getByLabel('First name').fill('Fahsai')
-  await page.getByLabel('Last name').fill('Jaidee')
-  await page.getByLabel('Email').fill(email)
-  await page.getByLabel('Phone').fill('081 234 5678')
-  await page.getByLabel('Password').fill(password)
-  await page.getByRole('checkbox').check()
-  await page.getByRole('button', { name: 'Sign up' }).click()
-
-  await expect(page).toHaveURL('/en')
-}
 
 test('sign up, log out, then log back in', async ({ page }) => {
   const email = `${randomUUID()}@example.com`
