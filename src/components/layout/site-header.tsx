@@ -21,9 +21,14 @@ export async function SiteHeader() {
           <Link href="/workshops" className="py-2.5 whitespace-nowrap">
             {t('workshops')}
           </Link>
-          <Link href="/about" className="py-2.5 whitespace-nowrap">
+          <Link href="/about" className="py-2.5 whitespace-nowrap max-lg:hidden">
             {t('about')}
           </Link>
+          {session && (
+            <Link href="/tickets" className="py-2.5 whitespace-nowrap">
+              {t('tickets')}
+            </Link>
+          )}
           <LocaleSwitch />
           {session ? (
             <>

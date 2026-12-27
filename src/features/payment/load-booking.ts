@@ -8,8 +8,10 @@ import { settlePayment } from './settle-payment'
 const DAY_MS = 24 * 60 * 60_000
 
 /** The payment page closes when the hold ends. A day later there is nothing new to ask about. */
-function mayHaveNews({ status, paidAt, refundedAt, heldUntil }: BookingDetail): boolean {
+function mayHaveNews(booking: BookingDetail): boolean {
+  const { status, paidAt, refundedAt, refundSatang, heldUntil } = booking
   if (status === 'confirmed' || refundedAt) return false
+  if (status === 'cancelled') return Boolean(refundSatang)
   return paidAt !== null || heldUntil.getTime() + DAY_MS > Date.now()
 }
 

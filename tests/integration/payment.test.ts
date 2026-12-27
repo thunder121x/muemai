@@ -241,7 +241,7 @@ describe('changing the choice after the payment page opened', () => {
     // Too late to close it, which must not stop anything.
     await cancelPayment(sessionId)
     expect(await settlePayment(sessionId)).toBe('refunded')
-    expect(fake.refunds).toEqual([`pi_${sessionId}`])
+    expect(fake.getRefunded(sessionId)).toBe(130_000)
     expect((await getSaved(bookingId)).refundedAt).toBeInstanceOf(Date)
   })
 })
@@ -255,7 +255,7 @@ describe('settling a payment', () => {
     const outcomes = await Promise.all([1, 2, 3].map(() => settlePayment(sessionId)))
 
     expect(outcomes).toEqual(['confirmed', 'confirmed', 'confirmed'])
-    expect(fake.refunds).toEqual([])
+    expect(fake.countRefunds()).toBe(0)
     expect(await getSaved(bookingId)).toMatchObject({
       status: 'confirmed',
       paymentIntentId: `pi_${sessionId}`,
@@ -281,7 +281,7 @@ describe('settling a payment', () => {
     expect(await Promise.all([settle(), settle()])).toEqual(['refunded', 'refunded'])
     expect(await settle()).toBe('refunded')
 
-    expect(fake.refunds).toEqual([`pi_${sessionId}`])
+    expect(fake.getRefunded(sessionId)).toBe(130_000)
     expect(await getSaved(bookingId)).toMatchObject({ status: 'released', noteToTeacher: null })
     expect(await db.$count(bookingGuests)).toBe(0)
   })
@@ -303,7 +303,7 @@ describe('settling a payment', () => {
     expect(await retryRefunds()).toEqual({ done: 1, failed: 0 })
     expect(await retryRefunds()).toEqual({ done: 0, failed: 0 })
     expect((await getSaved(bookingId)).refundedAt).toBeInstanceOf(Date)
-    expect(fake.refunds).toEqual([`pi_${sessionId}`])
+    expect(fake.getRefunded(sessionId)).toBe(130_000)
   })
 
   test('accepts that Stripe already sent the refund', async () => {
@@ -315,7 +315,7 @@ describe('settling a payment', () => {
     await db.update(bookings).set({ refundedAt: null }).where(eq(bookings.id, bookingId))
 
     expect(await settlePayment(sessionId)).toBe('refunded')
-    expect(fake.refunds).toHaveLength(1)
+    expect(fake.countRefunds()).toBe(1)
   })
 
   test('finds a payment before the person books again', async () => {
@@ -343,7 +343,7 @@ describe('settling a payment', () => {
     await db.delete(bookings).where(eq(bookings.id, bookingId))
 
     expect(await settlePayment(sessionId)).toBe('unknown')
-    expect(fake.refunds).toEqual([])
+    expect(fake.countRefunds()).toBe(0)
   })
 })
 

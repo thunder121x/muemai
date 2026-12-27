@@ -1,5 +1,6 @@
 import Image from 'next/image'
 import type { ReactNode } from 'react'
+import { ArrivalHeading } from './arrival-heading'
 import { SiteHeader } from './site-header'
 
 type MessageScreenProps = { art: string; title: string; body: string; action: ReactNode }
@@ -11,7 +12,7 @@ export function MessageScreen({ art, title, body, action }: MessageScreenProps) 
       <SiteHeader />
       <main id="main" className="gutter flex flex-col items-center pt-10 text-center">
         <Image src={art} alt="" width={280} height={280} preload />
-        <h1 className="title-l mt-4">{title}</h1>
+        <ArrivalHeading className="title-l mt-4">{title}</ArrivalHeading>
         <p className="body-l mt-1 mb-8">{body}</p>
         {action}
       </main>

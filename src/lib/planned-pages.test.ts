@@ -21,6 +21,7 @@ test.each([
   ['workshops/kanom-krok'],
   ['workshops/a/b'],
   ['about/team'],
+  ['tickets'],
   ['constructor'],
 ])('%s is not a planned page', (path) => {
   expect(isPlannedPage(path.split('/'))).toBe(false)

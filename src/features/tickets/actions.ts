@@ -1,0 +1,31 @@
+'use server'
+
+import { revalidatePath } from 'next/cache'
+import { z } from 'zod'
+import { getSession } from '@/features/auth/session'
+import { bookingIdSchema } from '@/features/booking/schemas'
+import { describeError } from '@/lib/describe-error'
+import { cancelBooking, type CancelResult } from './cancel-booking'
+
+const cancelSchema = z.object({
+  bookingId: bookingIdSchema,
+  expectedRefund: z.number().int().nonnegative(),
+})
+
+/** The amount is only compared with the one worked out here. It never decides the refund. */
+export async function cancelTicket(input: unknown): Promise<CancelResult | 'failed' | 'signedOut'> {
+  const request = cancelSchema.safeParse(input)
+  if (!request.success) return 'failed'
+
+  const session = await getSession()
+  if (!session) return 'signedOut'
+
+  try {
+    const result = await cancelBooking({ ...request.data, userId: session.user.id })
+    revalidatePath('/', 'layout')
+    return result
+  } catch (error) {
+    console.error('Could not cancel a booking', describeError(error))
+    return 'failed'
+  }
+}

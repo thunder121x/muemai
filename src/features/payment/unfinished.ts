@@ -1,4 +1,4 @@
-import { and, eq, isNotNull, isNull } from 'drizzle-orm'
+import { and, eq, gt, isNotNull, isNull, or } from 'drizzle-orm'
 import { db } from '@/db/client'
 import { bookings } from '@/db/schema'
 import { describeError } from '@/lib/describe-error'
@@ -32,13 +32,24 @@ export async function settleOwnPayment(userId: string): Promise<string | undefin
   }
 }
 
-/** Tries again to give back money that is still owed. Returns how many could not be done. */
-export async function retryRefunds(): Promise<{ done: number; failed: number }> {
+/**
+ * Tries again to give back money that is still owed, to everyone or to one person.
+ * Returns how many could not be done.
+ */
+export async function retryRefunds(userId?: string): Promise<{ done: number; failed: number }> {
   const owed = await db
     .select({ id: bookings.id, sessionId: bookings.checkoutSessionId })
     .from(bookings)
     .where(
-      and(eq(bookings.status, 'released'), isNotNull(bookings.paidAt), isNull(bookings.refundedAt)),
+      and(
+        or(
+          eq(bookings.status, 'released'),
+          and(eq(bookings.status, 'cancelled'), gt(bookings.refundSatang, 0)),
+        ),
+        isNotNull(bookings.paidAt),
+        isNull(bookings.refundedAt),
+        userId ? eq(bookings.userId, userId) : undefined,
+      ),
     )
 
   let failed = 0

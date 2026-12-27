@@ -14,7 +14,7 @@ const LONGEST_HALF_DAY_MS = 5 * 3_600_000
 
 type WorkshopText = ReturnType<typeof useTranslations<'workshop'>>
 type Round = WorkshopDetail['rounds'][number]
-type RefundStep = { stage: RefundStage; when: string; result: string; isCurrent: boolean }
+export type RefundStep = { stage: RefundStage; when: string; result: string; isCurrent: boolean }
 
 /**
  * Everything about a round that the browser shows, already as text. Dates are written
@@ -62,7 +62,12 @@ export function toRoundOptions(
   })
 }
 
-function getRefundSteps(startsAt: Date, locale: Locale, now: Date, t: WorkshopText): RefundStep[] {
+export function getRefundSteps(
+  startsAt: Date,
+  locale: Locale,
+  now: Date,
+  t: WorkshopText,
+): RefundStep[] {
   const { lastFull, firstHalf, lastHalf, firstNone } = getRefundDates(startsAt)
   const current = getRefundStage(startsAt, now)
   const steps = [

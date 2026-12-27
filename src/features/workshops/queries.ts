@@ -1,13 +1,14 @@
 import { and, asc, eq, gt, min } from 'drizzle-orm'
 import { db } from '@/db/client'
 import { bookings, houses, workshopRounds, workshops } from '@/db/schema'
+import { getBookingCutoff } from '@/features/booking/cutoff'
 import { seatsTaken, takesSeats } from '@/features/booking/seats'
 import type { Locale } from '@/i18n/routing'
 
 const DEFAULT_LIMIT = 3
 const DEFAULT_ROUND_LIMIT = 5
 
-/** Beginner workshops with a round still to come, soonest first. */
+/** Beginner workshops with a round that can still be booked, soonest first. */
 export async function getUpcomingBeginnerWorkshops(
   locale: Locale,
   { now = new Date(), limit = DEFAULT_LIMIT } = {},
@@ -30,7 +31,12 @@ export async function getUpcomingBeginnerWorkshops(
     .from(workshops)
     .innerJoin(houses, eq(houses.id, workshops.houseId))
     .innerJoin(workshopRounds, eq(workshopRounds.workshopId, workshops.id))
-    .where(and(eq(workshops.isBeginnerFriendly, true), gt(workshopRounds.startsAt, now)))
+    .where(
+      and(
+        eq(workshops.isBeginnerFriendly, true),
+        gt(workshopRounds.startsAt, getBookingCutoff(now)),
+      ),
+    )
     .groupBy(workshops.id, houses.id)
     .orderBy(asc(nextStart), asc(workshops.slug))
     .limit(limit)
@@ -48,7 +54,7 @@ type WorkshopOptions = {
   userId?: string
 }
 
-/** One workshop with its next rounds, or null if there is no such workshop. */
+/** One workshop with the next rounds to book, or null if there is no such workshop. */
 export async function getWorkshop(
   slug: string,
   locale: Locale,
@@ -91,7 +97,12 @@ export async function getWorkshop(
     })
     .from(workshopRounds)
     .leftJoin(bookings, and(eq(bookings.roundId, workshopRounds.id), takesSeats(now, userId)))
-    .where(and(eq(workshopRounds.workshopId, workshop.id), gt(workshopRounds.startsAt, now)))
+    .where(
+      and(
+        eq(workshopRounds.workshopId, workshop.id),
+        gt(workshopRounds.startsAt, getBookingCutoff(now)),
+      ),
+    )
     .groupBy(workshopRounds.id)
     .orderBy(asc(workshopRounds.startsAt))
     .limit(roundLimit)

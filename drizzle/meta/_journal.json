@@ -36,6 +36,13 @@
       "when": 1798309769767,
       "tag": "0004_payments",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1798360387407,
+      "tag": "0005_cancellations",
+      "breakpoints": true
     }
   ]
 }

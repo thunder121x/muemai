@@ -18,6 +18,7 @@ export async function getBooking(id: string, userId: string, locale: Locale, now
       checkoutSessionId: bookings.checkoutSessionId,
       paidAt: bookings.paidAt,
       refundedAt: bookings.refundedAt,
+      refundSatang: bookings.refundSatang,
       roundId: bookings.roundId,
       startsAt: workshopRounds.startsAt,
       endsAt: workshopRounds.endsAt,

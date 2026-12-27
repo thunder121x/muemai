@@ -141,6 +141,46 @@
       "muaythai": "After class, your hand will have some blue"
     }
   },
+  "tickets": {
+    "title": "My tickets",
+    "waiting": "{count, plural, one {# class} other {# classes}} coming up",
+    "today": "Today",
+    "tomorrow": "Tomorrow",
+    "daysLeft": "In {days} days",
+    "open": "View ticket",
+    "cancel": "Cancel",
+    "past": "Been there",
+    "goAgain": "Go again",
+    "goAgainTo": "Go again: {title}",
+    "emptyTitle": "Your hands are free",
+    "emptyBody": "Shall we find them a class?",
+    "findClass": "Find a class",
+    "openTitle": "View ticket: {title}",
+    "cancelTitle": "Cancel: {title}"
+  },
+  "cancel": {
+    "title": "Cancel booking",
+    "back": "Back to tickets",
+    "result": {
+      "full": "You’ll get a full refund",
+      "half": "You’ll get half back",
+      "none": "You won’t get a refund"
+    },
+    "paid": "You paid",
+    "kept": "We keep",
+    "refund": "You get back",
+    "sameWay": "Sent back the same way you paid",
+    "submit": "Cancel and get refund",
+    "submitNoRefund": "Cancel without a refund",
+    "pending": "Cancelling",
+    "keep": "Keep my booking",
+    "failed": "We couldn’t cancel it, so your booking is still there. Please try again.",
+    "changed": "The refund has changed. Check the new amount before you cancel.",
+    "doneTitle": "Cancelled",
+    "doneRefund": "We’re sending {amount} back to you",
+    "doneNoRefund": "We hope to see you another time",
+    "findAnother": "Find another class"
+  },
   "signIn": {
     "heading": "Back to get messy",
     "body": "Your tickets, wallet and the colors on your hand are waiting",

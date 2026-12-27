@@ -8,7 +8,7 @@ import { countSeatsLeft, lockPerson, lockRound, type Transaction } from '@/featu
 import { requireStripe } from '@/lib/stripe'
 
 /** unknown: the payment is not for a booking in this database, so it is left alone. */
-export type PaymentOutcome = 'confirmed' | 'refunded' | 'unpaid' | 'unknown'
+export type PaymentOutcome = 'confirmed' | 'cancelled' | 'refunded' | 'unpaid' | 'unknown'
 
 type Payment = { sessionId: string; paymentIntentId: string; amount: number; currency: string }
 
@@ -35,9 +35,9 @@ export async function settlePayment(sessionId: string, now = new Date()): Promis
     currency: session.currency ?? '',
   }
   const outcome = await db.transaction((tx) => recordPayment(tx, bookingId.data, payment, now))
-  if (outcome !== 'refund') return outcome
+  if (typeof outcome === 'string') return outcome
 
-  await refund(payment)
+  await sendRefund(payment, outcome.owedSatang)
   return 'refunded'
 }
 
@@ -46,7 +46,7 @@ async function recordPayment(
   bookingId: string,
   payment: Payment,
   now: Date,
-): Promise<PaymentOutcome | 'refund'> {
+): Promise<PaymentOutcome | { owedSatang: number }> {
   const findBooking = () => tx.select().from(bookings).where(eq(bookings.id, bookingId))
   const [found] = await findBooking()
   if (!found) return 'unknown'
@@ -55,9 +55,12 @@ async function recordPayment(
   // Read again: it may have changed while waiting for the lock.
   const [booking] = await findBooking()
   if (!booking) return 'unknown'
-  if (booking.checkoutSessionId !== payment.sessionId) return 'refund'
+  if (booking.checkoutSessionId !== payment.sessionId) return { owedSatang: payment.amount }
   if (booking.status === 'confirmed') return 'confirmed'
   if (booking.refundedAt) return 'refunded'
+  if (booking.status === 'cancelled') {
+    return booking.refundSatang ? { owedSatang: booking.refundSatang } : 'cancelled'
+  }
 
   const paid = { paidAt: now, paymentIntentId: payment.paymentIntentId }
   if (await canConfirm(tx, booking, payment, now)) {
@@ -70,7 +73,7 @@ async function recordPayment(
 
   await tx.update(bookings).set(paid).where(eq(bookings.id, bookingId))
   await releaseBooking(tx, bookingId)
-  return 'refund'
+  return { owedSatang: payment.amount }
 }
 
 /** A payment can arrive after the hold ran out. It still counts if the seats are free. */
@@ -88,19 +91,36 @@ async function canConfirm(
   return booking.people <= (await countSeatsLeft(tx, round, booking.userId, now))
 }
 
-/** Stripe never gives back more than was paid, so asking twice is safe. */
-async function refund({ sessionId, paymentIntentId }: Payment) {
-  try {
-    const { status } = await requireStripe().refunds.create({ payment_intent: paymentIntentId })
-    if (status === 'failed' || status === 'canceled') throw new Error('Stripe could not refund')
-  } catch (error) {
-    if (!isAlreadyRefunded(error)) throw error
+/**
+ * Sends back what is owed, once. Stripe would accept half of a payment twice, so this first
+ * looks at what was already sent. The key covers two calls at the same moment: both have seen
+ * the same refunds, so Stripe treats them as one. After a failed refund the key is a new one.
+ */
+async function sendRefund({ sessionId, paymentIntentId }: Payment, owedSatang: number) {
+  const { refunds } = requireStripe()
+  const { data } = await refunds.list({ payment_intent: paymentIntentId, limit: 100 })
+  const sentSatang = data
+    .filter(({ status }) => !hasFailed(status))
+    .reduce((total, { amount }) => total + amount, 0)
+
+  if (sentSatang < owedSatang) {
+    try {
+      const { status } = await refunds.create(
+        { payment_intent: paymentIntentId, amount: owedSatang - sentSatang },
+        { idempotencyKey: `refund-${sessionId}-${data.length}` },
+      )
+      if (hasFailed(status)) throw new Error('Stripe could not refund')
+    } catch (error) {
+      if (!isAlreadyRefunded(error)) throw error
+    }
   }
   await db
     .update(bookings)
     .set({ refundedAt: new Date() })
     .where(eq(bookings.checkoutSessionId, sessionId))
 }
+
+const hasFailed = (status: string | null) => status === 'failed' || status === 'canceled'
 
 const isAlreadyRefunded = (error: unknown) =>
   error instanceof Stripe.errors.StripeError && error.code === 'charge_already_refunded'

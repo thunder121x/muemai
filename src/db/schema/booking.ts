@@ -14,8 +14,16 @@ import {
 import { user } from './auth'
 import { workshopRounds } from './catalog'
 
-/** held: seats kept until `heldUntil`. released: the seats were given up, kept as a record. */
-export const bookingStatusEnum = pgEnum('booking_status', ['held', 'confirmed', 'released'])
+/**
+ * held: seats kept until `heldUntil`. confirmed: paid. released: never became a booking.
+ * cancelled: was confirmed, then given up by the person who booked.
+ */
+export const bookingStatusEnum = pgEnum('booking_status', [
+  'held',
+  'confirmed',
+  'released',
+  'cancelled',
+])
 
 export const bookings = pgTable(
   'bookings',
@@ -38,7 +46,10 @@ export const bookings = pgTable(
     checkoutSessionId: text('checkout_session_id').unique(),
     paymentIntentId: text('payment_intent_id'),
     paidAt: timestamp('paid_at', { withTimezone: true }),
-    /** When a payment that came too late was given back. */
+    cancelledAt: timestamp('cancelled_at', { withTimezone: true }),
+    /** What a cancelled booking gives back, decided when it was cancelled. */
+    refundSatang: integer('refund_satang'),
+    /** When the money for a cancelled booking, or a payment that came too late, was sent back. */
     refundedAt: timestamp('refunded_at', { withTimezone: true }),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   },

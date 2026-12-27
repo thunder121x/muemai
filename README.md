@@ -2,7 +2,7 @@
 
 Book hands-on workshops with Thai makers. _Muemai_ means "beginner", literally "new hands".
 
-This is a full rebuild of EventHub, an earlier React and Firebase app. So far you can sign up, pick a workshop, hold seats and pay in Stripe's test mode, in Thai and English, in light and dark.
+This is a full rebuild of EventHub, an earlier React and Firebase app. So far you can sign up, pick a workshop, hold seats, pay in Stripe's test mode, and see or cancel your tickets, in Thai and English, in light and dark.
 
 ## Stack
 
@@ -63,7 +63,7 @@ Everything else works without this step.
 ## Where things are
 
 - `src/app` – routes only. Screens are assembled from `src/features`.
-- `src/features` – auth, home, workshops, booking and payment, each with its own logic and components.
+- `src/features` – auth, home, workshops, booking, payment and tickets, each with its own logic and components.
 - `src/db` – schema, client and demo data.
 - `src/styles` – copied unchanged from the design system. Replace these files to update it.
 - `src/lib/planned-pages.ts` – screens that are designed but not built. They show a "coming soon" page.
@@ -77,5 +77,7 @@ Everything else works without this step.
 - **Seats can't be oversold.** Holding seats and confirming a payment lock the class first, and a test has 12 people race for 8 seats.
 - **A payment is confirmed by asking Stripe**, from both the webhook and the page after paying. Doing it twice changes nothing.
 - **Paying too late never loses money.** If the seats are gone, the payment is refunded automatically. `pnpm payments:retry-refunds` repeats refunds that failed, and should run on a schedule once deployed.
+- **Booking closes two hours before a class** (`src/features/booking/cutoff.ts`).
+- **Cancelling refunds what the page showed**, or nothing is cancelled. Before each refund the app asks Stripe what was already sent, so half is never sent twice.
 - **Tests never reach Stripe.** The real Stripe library talks to a small stand-in server (`tests/fake-stripe`).
 - **Login never says which part was wrong**, so it does not reveal who has an account. Sign up does say when an email is taken.

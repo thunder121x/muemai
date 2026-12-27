@@ -6,7 +6,6 @@ const PLANNED_PAGES: ReadonlySet<string> = new Set([
   'hand',
   'privacy',
   'terms',
-  'tickets',
   'workshops',
 ])
 

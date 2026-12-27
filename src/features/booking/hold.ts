@@ -1,6 +1,7 @@
-import { and, eq, gt, isNotNull, ne } from 'drizzle-orm'
+import { and, eq, gt, inArray, isNotNull } from 'drizzle-orm'
 import { db } from '@/db/client'
 import { bookingGuests, bookings } from '@/db/schema'
+import { getBookingCutoff } from './cutoff'
 import { countSeatsLeft, lockPerson, lockRound, type Transaction } from './seats'
 
 const HOLD_MS = 15 * 60_000
@@ -22,7 +23,7 @@ type Held = {
 export type HoldResult =
   | Held
   | { status: 'full'; seatsLeft: number }
-  /** The round has started or does not exist. */
+  /** The round starts too soon or does not exist. */
   | { status: 'closed' }
   | { status: 'tooMany' }
 
@@ -36,7 +37,7 @@ export async function holdSeats({
   return db.transaction(async (tx) => {
     await lockPerson(tx, userId)
     const round = await lockRound(tx, roundId)
-    if (!round || round.startsAt <= now) return { status: 'closed' }
+    if (!round || round.startsAt <= getBookingCutoff(now)) return { status: 'closed' }
 
     const seatsLeft = await countSeatsLeft(tx, round, userId, now)
     if (people > seatsLeft) return { status: 'full', seatsLeft }
@@ -88,7 +89,7 @@ async function hasTooManyHolds(tx: Transaction, userId: string, now: Date) {
   const unpaidSince = (ms: number) =>
     and(
       eq(bookings.userId, userId),
-      ne(bookings.status, 'confirmed'),
+      inArray(bookings.status, ['held', 'released']),
       gt(bookings.createdAt, new Date(now.getTime() - ms)),
     )
   const holds = await tx.$count(bookings, unpaidSince(HOUR_MS))
@@ -123,10 +124,11 @@ async function startHold(
 }
 
 /** Gives up the seats, and forgets who was coming because that is no longer needed. */
-export async function releaseBooking(tx: Transaction, id: string) {
-  await tx
-    .update(bookings)
-    .set({ status: 'released', noteToTeacher: null })
-    .where(eq(bookings.id, id))
+export async function releaseBooking(
+  tx: Transaction,
+  id: string,
+  status: 'released' | 'cancelled' = 'released',
+) {
+  await tx.update(bookings).set({ status, noteToTeacher: null }).where(eq(bookings.id, id))
   await tx.delete(bookingGuests).where(eq(bookingGuests.bookingId, id))
 }

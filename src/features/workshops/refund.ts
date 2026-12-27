@@ -15,6 +15,13 @@ export function getRefundStage(startsAt: Date, now: Date): RefundStage {
   return 'none'
 }
 
+/** What is given back of a payment. Half of an odd amount is rounded up. */
+export function getRefundSatang(paidSatang: number, startsAt: Date, now: Date): number {
+  const stage = getRefundStage(startsAt, now)
+  if (stage === 'full') return paidSatang
+  return stage === 'half' ? Math.ceil(paidSatang / 2) : 0
+}
+
 /** The first and last day of each stage, to show before booking. */
 export function getRefundDates(startsAt: Date) {
   const daysBefore = (days: number) => new Date(startsAt.getTime() - days * DAY_MS)

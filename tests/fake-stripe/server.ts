@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http'
 import type { AddressInfo } from 'node:net'
+import { setTimeout } from 'node:timers/promises'
 
 type FakeSession = {
   id: string
@@ -13,6 +14,14 @@ type FakeSession = {
   currency: string
   expires_at: number
   metadata: Record<string, string>
+}
+
+type FakeRefund = {
+  id: string
+  object: 'refund'
+  payment_intent: string
+  amount: number
+  status: 'succeeded' | 'failed'
 }
 
 type StoredSession = { session: FakeSession; request: URLSearchParams }
@@ -39,8 +48,10 @@ const refuse = (response: ServerResponse, message: string, code?: string) =>
  */
 export function createFakeStripe() {
   const sessions = new Map<string, StoredSession>()
-  const refunds: string[] = []
+  const refunds: FakeRefund[] = []
+  const answers = new Map<string, FakeRefund>()
   let isDown = false
+  let refundDelayMs = 0
   let refundStatus: 'succeeded' | 'failed' | 'unreachable' = 'succeeded'
   let origin = ''
 
@@ -82,14 +93,39 @@ export function createFakeStripe() {
     send(response, 200, session)
   }
 
-  function refund(form: URLSearchParams, response: ServerResponse) {
+  const getRefunded = (paymentIntent: string) =>
+    refunds
+      .filter(
+        ({ payment_intent, status }) => payment_intent === paymentIntent && status !== 'failed',
+      )
+      .reduce((total, { amount }) => total + amount, 0)
+
+  function listRefunds(paymentIntent: string | null, response: ServerResponse) {
+    const data = refunds.filter(({ payment_intent }) => payment_intent === paymentIntent)
+    send(response, 200, { object: 'list', data, has_more: false, url: '/v1/refunds' })
+  }
+
+  /** Like Stripe: the same key gets the same answer, and never more back than was paid. */
+  function refund(form: URLSearchParams, key: string, response: ServerResponse) {
     if (refundStatus === 'unreachable') return refuse(response, 'No refunds right now')
+    const answer = answers.get(key)
+    if (answer) return send(response, 200, answer)
     const paymentIntent = form.get('payment_intent') ?? ''
-    if (refunds.includes(paymentIntent)) {
+    const paid = sessions.get(paymentIntent.replace('pi_', ''))?.session.amount_total ?? 0
+    const amount = Number(form.get('amount') ?? paid)
+    if (getRefunded(paymentIntent) + amount > paid) {
       return refuse(response, 'Already refunded', 'charge_already_refunded')
     }
-    refunds.push(paymentIntent)
-    send(response, 200, { id: `re_${paymentIntent}`, object: 'refund', status: refundStatus })
+    const created: FakeRefund = {
+      id: `re_${refunds.length}`,
+      object: 'refund',
+      payment_intent: paymentIntent,
+      amount,
+      status: refundStatus,
+    }
+    refunds.push(created)
+    answers.set(key, created)
+    send(response, 200, created)
   }
 
   function showPaymentPage(stored: StoredSession, response: ServerResponse) {
@@ -112,7 +148,14 @@ export function createFakeStripe() {
     if (route === 'GET /health') return send(response, 200, {})
     if (isDown) return send(response, 500, { error: { type: 'api_error', message: 'Down' } })
     if (route === 'POST /v1/checkout/sessions') return createSession(form, response)
-    if (route === 'POST /v1/refunds') return refund(form, response)
+    if (route === 'POST /v1/refunds') {
+      await setTimeout(refundDelayMs)
+      return refund(form, String(request.headers['idempotency-key']), response)
+    }
+    if (route.startsWith('GET /v1/refunds?')) {
+      const { searchParams } = new URL(request.url ?? '', origin)
+      return listRefunds(searchParams.get('payment_intent'), response)
+    }
 
     const [, method, area, id = '', action] =
       /^(\w+) \/(v1\/checkout\/sessions|pay)\/([\w-]+)(\/expire)?$/.exec(route) ?? []
@@ -132,8 +175,17 @@ export function createFakeStripe() {
 
   return {
     pay,
-    /** The payments that were given back, in order. */
-    refunds: refunds as readonly string[],
+    /** As if the bank turned down every refund after Stripe had accepted it. */
+    turnDownRefunds: () => {
+      refunds.splice(
+        0,
+        refunds.length,
+        ...refunds.map((sent) => ({ ...sent, status: 'failed' as const })),
+      )
+    },
+    /** Satang given back for a session. */
+    getRefunded: (sessionId: string) => getRefunded(`pi_${sessionId}`),
+    countRefunds: () => refunds.length,
     sessions: () => [...sessions.values()],
     setDown: (value: boolean) => {
       isDown = value
@@ -141,10 +193,16 @@ export function createFakeStripe() {
     setRefundStatus: (value: typeof refundStatus) => {
       refundStatus = value
     },
+    /** Long enough for calls at the same moment to all look before the first refund is made. */
+    slowDownRefunds: () => {
+      refundDelayMs = 300
+    },
     reset: () => {
+      refundDelayMs = 0
       refundStatus = 'succeeded'
       sessions.clear()
       refunds.length = 0
+      answers.clear()
       isDown = false
     },
     async listen(port: number) {

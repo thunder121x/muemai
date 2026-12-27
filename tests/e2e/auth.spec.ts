@@ -46,10 +46,10 @@ test('explains a wrong password, then limits repeated tries', async ({ page }) =
 })
 
 test('switching language keeps the page to return to', async ({ page }) => {
-  await page.goto('/tickets?from=home')
+  await page.goto('/hand?from=home')
   await page.getByRole('link', { name: 'EN English' }).click()
 
-  await expect(page).toHaveURL('/en/tickets?from=home')
+  await expect(page).toHaveURL('/en/hand?from=home')
 })
 
 test('an active visitor stays logged in', async ({ page, context }) => {
