@@ -4,7 +4,7 @@ import { SiteHeader } from '@/components/layout/site-header'
 import { TabBar } from '@/components/layout/tab-bar'
 import { CRAFT_ART } from '@/features/workshops/crafts'
 import { Link } from '@/i18n/navigation'
-import { formatDay } from '@/lib/format'
+import { formatBaht, formatDay, formatRoundStart } from '@/lib/format'
 import type { getTickets, Ticket } from './queries'
 import { TicketCard } from './ticket-card'
 
@@ -12,7 +12,7 @@ const ART_SIZE = 150
 
 type TicketsScreenProps = Awaited<ReturnType<typeof getTickets>> & { now: Date }
 
-export function TicketsScreen({ upcoming, past, now }: TicketsScreenProps) {
+export function TicketsScreen({ upcoming, past, sent, now }: TicketsScreenProps) {
   const t = useTranslations('tickets')
 
   return (
@@ -39,6 +39,7 @@ export function TicketsScreen({ upcoming, past, now }: TicketsScreenProps) {
               <TicketCard key={ticket.id} ticket={ticket} now={now} />
             ))}
             {upcoming.length === 0 && <NoTickets />}
+            {sent.length > 0 && <SentTickets tickets={sent} />}
             {past.length > 0 && <PastTickets tickets={past} />}
           </div>
         </main>
@@ -58,6 +59,36 @@ function NoTickets() {
       <Link href="/" className="mm-btn">
         {t('findClass')}
       </Link>
+    </section>
+  )
+}
+
+/** Paid by this person, but a friend goes. Shown so nobody wonders whether the link worked. */
+function SentTickets({ tickets }: { tickets: readonly Ticket[] }) {
+  const t = useTranslations('tickets')
+  const locale = useLocale()
+
+  return (
+    <section className="mt-4">
+      <h2 className="title-m mb-3">{t('sent')}</h2>
+      <ul className="flex flex-col gap-3">
+        {tickets.map(({ id, status, refundSatang, startsAt, workshop }) => (
+          <li key={id} className="mm-row">
+            <Image src={CRAFT_ART[workshop.craft]} alt="" width={64} height={64} />
+            <span className="mm-row__main">
+              {workshop.title}
+              <small>{formatRoundStart(startsAt, locale)}</small>
+              {status === 'cancelled' && (
+                <small>
+                  {refundSatang
+                    ? t('sentRefund', { amount: formatBaht(refundSatang) })
+                    : t('sentCancelled')}
+                </small>
+              )}
+            </span>
+          </li>
+        ))}
+      </ul>
     </section>
   )
 }

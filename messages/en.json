@@ -156,7 +156,12 @@
     "emptyBody": "Shall we find them a class?",
     "findClass": "Find a class",
     "openTitle": "View ticket: {title}",
-    "cancelTitle": "Cancel: {title}"
+    "cancelTitle": "Cancel: {title}",
+    "send": "Send to a friend",
+    "sendTitle": "Send to a friend: {title}",
+    "sent": "Sent to a friend",
+    "sentRefund": "Your friend cancelled. We’re sending {amount} back to you.",
+    "sentCancelled": "Your friend cancelled. There is no refund."
   },
   "cancel": {
     "title": "Cancel booking",
@@ -179,7 +184,53 @@
     "doneTitle": "Cancelled",
     "doneRefund": "We’re sending {amount} back to you",
     "doneNoRefund": "We hope to see you another time",
-    "findAnother": "Find another class"
+    "findAnother": "Find another class",
+    "resultGift": {
+      "full": "The person who paid gets a full refund",
+      "half": "The person who paid gets half back",
+      "none": "There is no refund"
+    },
+    "paidGift": "Your friend paid",
+    "refundGift": "They get back",
+    "sameWayGift": "Sent back to the person who paid, the same way they paid",
+    "submitGift": "Cancel booking",
+    "sendInstead": "Send to a friend instead",
+    "doneRefundGift": "We’re sending {amount} back to the person who paid"
+  },
+  "send": {
+    "title": "Send to a friend",
+    "rules": {
+      "whole": "Your friend gets the whole ticket ({people, plural, one {# person} other {# people}}). You can send it for free until the class starts.",
+      "once": "Anyone with the link can take the ticket, so send it to one friend only",
+      "refund": "Once they accept, the ticket is theirs. If they cancel, the refund goes to the person who paid."
+    },
+    "create": "Create a link",
+    "createNew": "Create a new link",
+    "alreadyOpen": "You already have a link that nobody has used. A new one stops the old one.",
+    "link": "Link for your friend",
+    "copy": "Copy link",
+    "share": "Share",
+    "shareText": "I have a ticket for you: {title}",
+    "withdraw": "Stop this link",
+    "copied": "Copied",
+    "withdrawn": "That link no longer works. The ticket is still yours.",
+    "failed": "That didn’t work. Please try again.",
+    "copyFailed": "We couldn’t copy it. Select the link and copy it yourself.",
+    "created": "Your link is ready. Copy it and send it to your friend.",
+    "gone": "This ticket is no longer with you, or the class has started."
+  },
+  "accept": {
+    "pageTitle": "A ticket for you",
+    "title": "{name} sent you a ticket",
+    "own": "This is your own ticket. Send this link to a friend so they can accept it.",
+    "signIn": "Log in to accept",
+    "signUp": "Sign up and accept",
+    "submit": "Accept ticket",
+    "pending": "Accepting",
+    "failed": "We couldn’t give you the ticket. Please try again.",
+    "invalidTitle": "This link no longer works",
+    "invalidBody": "Someone may have used it, or the class has started. Ask your friend.",
+    "home": "Go to Home"
   },
   "signIn": {
     "heading": "Back to get messy",

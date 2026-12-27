@@ -39,6 +39,38 @@ for (const colorScheme of ['light', 'dark'] as const) {
   })
 }
 
+test('send a ticket to a friend, who signs up to accept it', async ({ page, browser }) => {
+  await bookTwoSeats(page, 'curry-paste', 2)
+  await payOnFakeStripe(page)
+  await page.goto('/en/tickets')
+  await page.getByRole('link', { name: 'Send to a friend: Pound' }).click()
+  await page.getByRole('button', { name: 'Create a link' }).click()
+  const link = await page.getByLabel('Link for your friend').inputValue()
+  await expectNoProblems(page)
+
+  const friendContext = await browser.newContext()
+  const friend = await friendContext.newPage()
+  await friend.goto(link)
+  await expect(friend.getByRole('heading', { name: 'Fahsai sent you a ticket' })).toBeVisible()
+  await expectNoProblems(friend)
+  await friend.getByRole('link', { name: 'Sign up and accept' }).click()
+  await friend.waitForURL(/\/en\/signup/)
+  await signUp(friend, `${randomUUID()}@example.com`)
+  await friend.getByRole('button', { name: 'Accept ticket' }).click()
+  await expect(friend.getByRole('heading', { name: 'You’re in. See you!' })).toBeVisible()
+
+  // The refund would go to the person who paid, and the page says so.
+  await friend.goto('/en/tickets')
+  await friend.getByRole('link', { name: 'Cancel: Pound' }).click()
+  await expect(friend.getByRole('heading', { name: /person who paid gets/ })).toBeVisible()
+  await friendContext.close()
+
+  await page.goto(link)
+  await expect(page.getByRole('heading', { name: 'This link no longer works' })).toBeVisible()
+  await page.goto('/en/tickets')
+  await expect(page.getByRole('heading', { name: 'Sent to a friend' })).toBeVisible()
+})
+
 test('a visitor logs in first, and an unknown ticket is a 404', async ({ page }) => {
   await page.goto('/en/tickets')
   await expect(page).toHaveURL(/\/en\/login\?next=/)

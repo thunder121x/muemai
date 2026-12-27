@@ -46,6 +46,10 @@ export const bookings = pgTable(
     checkoutSessionId: text('checkout_session_id').unique(),
     paymentIntentId: text('payment_intent_id'),
     paidAt: timestamp('paid_at', { withTimezone: true }),
+    /** Set once a ticket is sent to a friend. Refunds still go to this person. */
+    paidByUserId: text('paid_by_user_id').references(() => user.id, { onDelete: 'restrict' }),
+    /** Of the link that lets a friend take over the ticket. The link itself is never saved. */
+    transferTokenHash: text('transfer_token_hash').unique(),
     cancelledAt: timestamp('cancelled_at', { withTimezone: true }),
     /** What a cancelled booking gives back, decided when it was cancelled. */
     refundSatang: integer('refund_satang'),
@@ -56,6 +60,7 @@ export const bookings = pgTable(
   (table) => [
     index('bookings_round_id_idx').on(table.roundId),
     index('bookings_user_id_idx').on(table.userId, table.createdAt),
+    index('bookings_paid_by_user_id_idx').on(table.paidByUserId),
     // One hold at a time, so nobody can keep seats in many rounds.
     uniqueIndex('bookings_one_hold_per_user')
       .on(table.userId)

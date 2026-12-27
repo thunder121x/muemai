@@ -9,7 +9,7 @@ import { CancelButton } from './cancel-button'
 
 const mocks = vi.hoisted(() => ({
   cancelTicket: vi.fn(),
-  router: { push: vi.fn(), refresh: vi.fn() },
+  router: { push: vi.fn(), replace: vi.fn(), refresh: vi.fn() },
 }))
 
 vi.mock('./actions', () => ({ cancelTicket: mocks.cancelTicket }))
@@ -23,7 +23,7 @@ const text = messages.cancel
 async function press(refundSatang = 65_000, name = text.submit) {
   render(
     <NextIntlClientProvider locale="en" messages={messages}>
-      <CancelButton bookingId="b1" refundSatang={refundSatang} />
+      <CancelButton bookingId="b1" refundSatang={refundSatang} isPaidByOther={false} />
     </NextIntlClientProvider>,
   )
   await userEvent.click(screen.getByRole('button', { name }))
@@ -54,6 +54,13 @@ test('asks to check the new amount when the refund has changed', async () => {
 
   expect(await screen.findByRole('alert')).toHaveTextContent(text.changed)
   expect(mocks.router.refresh).toHaveBeenCalled()
+})
+
+test('goes to the list when the ticket can no longer be cancelled', async () => {
+  mocks.cancelTicket.mockResolvedValue('closed')
+  await press()
+
+  expect(mocks.router.replace).toHaveBeenCalledWith('/tickets')
 })
 
 test('explains a lost connection', async () => {

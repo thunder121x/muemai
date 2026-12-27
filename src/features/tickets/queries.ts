@@ -1,11 +1,14 @@
-import { and, asc, desc, eq, gt, lte } from 'drizzle-orm'
+import { and, asc, desc, eq, gt, inArray, lte, ne } from 'drizzle-orm'
 import { db } from '@/db/client'
 import { bookings, houses, workshopRounds, workshops } from '@/db/schema'
 import type { Locale } from '@/i18n/routing'
 
 const MAX_TICKETS = 50
 
-/** Paid classes: the ones to come, soonest first, and the ones that are over, latest first. */
+/**
+ * Paid classes: the ones to come, soonest first, the ones that are over, latest first,
+ * and the ones to come that this person paid for but sent to a friend, who may have cancelled.
+ */
 export async function getTickets(userId: string, locale: Locale, now = new Date()) {
   const isThai = locale === 'th'
   const selectTickets = () =>
@@ -13,6 +16,8 @@ export async function getTickets(userId: string, locale: Locale, now = new Date(
       .select({
         id: bookings.id,
         people: bookings.people,
+        status: bookings.status,
+        refundSatang: bookings.refundSatang,
         startsAt: workshopRounds.startsAt,
         workshop: {
           slug: workshops.slug,
@@ -31,7 +36,13 @@ export async function getTickets(userId: string, locale: Locale, now = new Date(
       .innerJoin(houses, eq(houses.id, workshops.houseId))
   const isMine = and(eq(bookings.userId, userId), eq(bookings.status, 'confirmed'))
 
-  const [upcoming, past] = await Promise.all([
+  const isSent = and(
+    eq(bookings.paidByUserId, userId),
+    ne(bookings.userId, userId),
+    inArray(bookings.status, ['confirmed', 'cancelled']),
+  )
+
+  const [upcoming, past, sent] = await Promise.all([
     selectTickets()
       .where(and(isMine, gt(workshopRounds.endsAt, now)))
       .orderBy(asc(workshopRounds.startsAt))
@@ -40,8 +51,12 @@ export async function getTickets(userId: string, locale: Locale, now = new Date(
       .where(and(isMine, lte(workshopRounds.endsAt, now)))
       .orderBy(desc(workshopRounds.startsAt))
       .limit(MAX_TICKETS),
+    selectTickets()
+      .where(and(isSent, gt(workshopRounds.endsAt, now)))
+      .orderBy(asc(workshopRounds.startsAt))
+      .limit(MAX_TICKETS),
   ])
-  return { upcoming, past }
+  return { upcoming, past, sent }
 }
 
 export type Ticket = Awaited<ReturnType<typeof getTickets>>['upcoming'][number]

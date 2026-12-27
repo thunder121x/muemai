@@ -5,11 +5,18 @@ import { bookingGuests, bookings, houses, user, workshopRounds, workshops } from
 import { env } from '@/env'
 import { saveGuests } from '@/features/booking/guests'
 import { holdSeats } from '@/features/booking/hold'
+import { getBooking } from '@/features/booking/queries'
 import { reopenRefund, settlePayment } from '@/features/payment/settle-payment'
 import { startPayment } from '@/features/payment/start-payment'
 import { retryRefunds } from '@/features/payment/unfinished'
 import { cancelBooking } from '@/features/tickets/cancel-booking'
 import { getTickets } from '@/features/tickets/queries'
+import {
+  acceptTransfer,
+  createTransfer,
+  getTransfer,
+  revokeTransfer,
+} from '@/features/tickets/transfer'
 import { getUpcomingBeginnerWorkshops, getWorkshop } from '@/features/workshops/queries'
 import { createFakeStripe } from '../fake-stripe/server'
 
@@ -239,6 +246,133 @@ describe('my tickets', () => {
     await holdSeats({ userId: 'user-1', roundId, people: 1, now })
 
     expect(await list()).toEqual([0, 0])
+  })
+})
+
+describe('sending a ticket to a friend', () => {
+  const create = async (bookingId: string, change = {}) =>
+    (await createTransfer({ bookingId, userId: 'user-1', now, ...change }))!
+  const accept = (token: string, change = {}) =>
+    acceptTransfer({ token, userId: 'user-2', now, ...change })
+
+  test('moves the whole ticket, once, and keeps nothing the sender wrote for the teacher', async () => {
+    const { bookingId } = await book(1)
+    const token = await create(bookingId)
+
+    expect(await getTransfer(token, 'en', now)).toMatchObject({
+      senderName: 'user-1',
+      ownerId: 'user-1',
+      people: 2,
+      workshop: { title: 'Kanom' },
+    })
+    expect(await accept(token)).toEqual({ status: 'accepted', bookingId })
+    expect(await accept(token)).toEqual({ status: 'invalid' })
+    expect(await getTransfer(token, 'en', now)).toBeNull()
+
+    expect(await getBooking(bookingId, 'user-1', 'en', now)).toBeNull()
+    expect(await getBooking(bookingId, 'user-2', 'en', now)).toMatchObject({
+      status: 'confirmed',
+      isPaidByOther: true,
+      noteToTeacher: null,
+    })
+    expect((await getTickets('user-2', 'en', now)).upcoming).toHaveLength(1)
+    const mine = await getTickets('user-1', 'en', now)
+    expect([mine.upcoming.length, mine.sent.length]).toEqual([0, 1])
+  })
+
+  test('does not store the secret part of the link', async () => {
+    const { bookingId } = await book(1)
+    const token = await create(bookingId)
+
+    expect(JSON.stringify(await getSaved(bookingId))).not.toContain(token)
+  })
+
+  test('a new link stops the old one, and a link can be withdrawn', async () => {
+    const { bookingId } = await book(1)
+    const first = await create(bookingId)
+    const second = await create(bookingId)
+    expect(await accept(first)).toEqual({ status: 'invalid' })
+
+    expect(await revokeTransfer({ bookingId, userId: 'user-2' })).toBe(false)
+    expect(await getTransfer(second, 'en', now)).not.toBeNull()
+    expect(await revokeTransfer({ bookingId, userId: 'user-1' })).toBe(true)
+    expect(await accept(second)).toEqual({ status: 'invalid' })
+  })
+
+  test('refuses other people’s tickets, a started class, a cancelled ticket and your own link', async () => {
+    const { bookingId } = await book(8)
+    expect(await createTransfer({ bookingId, userId: 'user-2', now })).toBeUndefined()
+
+    const token = await create(bookingId)
+    expect(await accept(token, { userId: 'user-1' })).toEqual({ status: 'own' })
+    expect(await accept(token, { now: inDays(8) })).toEqual({ status: 'invalid' })
+    expect(await createTransfer({ bookingId, userId: 'user-1', now: inDays(8) })).toBeUndefined()
+
+    await cancel(bookingId, TOTAL)
+    expect(await accept(token)).toEqual({ status: 'invalid' })
+  })
+
+  test('cancelling and accepting at the same moment ends in one of the two', async () => {
+    const { bookingId, sessionId } = await book(8)
+    const token = await create(bookingId)
+
+    const [cancelled, accepted] = await Promise.all([cancel(bookingId, TOTAL), accept(token)])
+
+    const saved = await getSaved(bookingId)
+    if (cancelled === 'cancelled') {
+      expect(accepted).toEqual({ status: 'invalid' })
+      expect(saved).toMatchObject({ status: 'cancelled', userId: 'user-1' })
+      expect(fake.getRefunded(sessionId)).toBe(TOTAL)
+    } else {
+      expect(accepted).toMatchObject({ status: 'accepted' })
+      expect(saved).toMatchObject({ status: 'confirmed', userId: 'user-2' })
+      expect(fake.getRefunded(sessionId)).toBe(0)
+    }
+  })
+
+  test('refunds the original payment when the friend cancels, and tells the payer', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    const { bookingId, sessionId } = await book(4)
+    await accept(await create(bookingId))
+    expect(await db.$count(bookingGuests)).toBe(1)
+    expect(await cancel(bookingId, TOTAL / 2)).toBe('closed')
+
+    fake.setDown(true)
+    expect(await cancel(bookingId, TOTAL / 2, { userId: 'user-2' })).toBe('cancelled')
+    fake.setDown(false)
+
+    // The payer opening their tickets is enough to send it.
+    expect(await retryRefunds('user-1')).toEqual({ done: 1, failed: 0 })
+    expect(fake.getRefunded(sessionId)).toBe(TOTAL / 2)
+    expect((await getTickets('user-1', 'en', now)).sent).toMatchObject([
+      { status: 'cancelled', refundSatang: TOTAL / 2 },
+    ])
+  })
+
+  test('two friends opening the link at once: only one gets it', async () => {
+    const { bookingId } = await book(1)
+    await db.insert(user).values({
+      id: 'user-3',
+      name: 'user-3',
+      lastName: 'Jaidee',
+      email: 'user-3@example.com',
+      phone: '0812345678',
+      termsAcceptedAt: now,
+    })
+    const token = await create(bookingId)
+
+    const results = await Promise.all([accept(token), accept(token, { userId: 'user-3' })])
+
+    expect(results.map(({ status }) => status).toSorted()).toEqual(['accepted', 'invalid'])
+  })
+
+  test('sent back to the person who paid, it is a normal ticket again', async () => {
+    const { bookingId } = await book(1)
+    await accept(await create(bookingId))
+    await accept(await create(bookingId, { userId: 'user-2' }), { userId: 'user-1' })
+
+    expect(await getBooking(bookingId, 'user-1', 'en', now)).toMatchObject({ isPaidByOther: false })
+    expect((await getTickets('user-1', 'en', now)).sent).toHaveLength(0)
   })
 })
 

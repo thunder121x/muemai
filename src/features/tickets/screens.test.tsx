@@ -1,0 +1,128 @@
+// @vitest-environment jsdom
+import { cleanup, render, screen } from '@testing-library/react'
+import { NextIntlClientProvider } from 'next-intl'
+import type { ComponentProps, ReactNode } from 'react'
+import { afterEach, describe, expect, test, vi } from 'vitest'
+import type { BookingDetail } from '@/features/booking/queries'
+import messages from '../../../messages/en.json'
+import { CancelScreen } from './cancel-screen'
+import { CancelledScreen } from './cancelled-screen'
+import type { Ticket } from './queries'
+import { TicketsScreen } from './tickets-screen'
+
+vi.mock('@/components/layout/site-header', () => ({ SiteHeader: () => null }))
+vi.mock('@/components/layout/tab-bar', () => ({ TabBar: () => null }))
+vi.mock('./actions', () => ({ cancelTicket: vi.fn() }))
+vi.mock('@/i18n/navigation', () => ({
+  useRouter: () => ({}),
+  Link: (props: ComponentProps<'a'>) => <a {...props} />,
+}))
+
+const NOW = new Date('2027-01-04T03:00:00Z')
+const WORKSHOP: Ticket['workshop'] = {
+  slug: 'kanom',
+  craft: 'cooking',
+  title: 'Kanom',
+  imagePath: '/x.jpg',
+  imageAlt: 'Photo',
+  house: 'Baan',
+  district: 'Mueang',
+  province: 'Loei',
+}
+
+const ticket = (startsAt: string, change: Partial<Ticket> = {}): Ticket => ({
+  id: startsAt,
+  people: 2,
+  status: 'confirmed',
+  refundSatang: null,
+  startsAt: new Date(startsAt),
+  workshop: WORKSHOP,
+  ...change,
+})
+
+const show = (ui: ReactNode) =>
+  render(
+    <NextIntlClientProvider locale="en" messages={messages}>
+      {ui}
+    </NextIntlClientProvider>,
+  )
+
+afterEach(cleanup)
+
+describe('TicketsScreen', () => {
+  test('counts the days by the calendar in Thailand', () => {
+    const upcoming = [
+      ticket('2027-01-04T10:00:00Z'),
+      // Still 4 January in London, already the 5th in Bangkok.
+      ticket('2027-01-04T17:30:00Z'),
+      ticket('2027-01-09T03:00:00Z'),
+    ]
+    show(<TicketsScreen upcoming={upcoming} past={[]} sent={[]} now={NOW} />)
+
+    expect(screen.getByText('3 classes coming up')).toBeVisible()
+    for (const text of ['Today', 'Tomorrow', 'In 5 days']) {
+      expect(screen.getByText(text)).toBeVisible()
+    }
+  })
+
+  test('can’t be cancelled or sent once the class has started', () => {
+    show(
+      <TicketsScreen upcoming={[ticket('2027-01-04T02:00:00Z')]} past={[]} sent={[]} now={NOW} />,
+    )
+
+    expect(screen.getAllByRole('link').map((link) => link.textContent)).toEqual(['View ticket'])
+  })
+
+  test('tells the person who paid what happened to a ticket they sent', () => {
+    const start = '2027-01-09T03:00:00Z'
+    const sent = [
+      ticket(start, { id: 'a' }),
+      ticket(start, { id: 'b', status: 'cancelled', refundSatang: 65_000 }),
+      ticket(start, { id: 'c', status: 'cancelled', refundSatang: 0 }),
+    ]
+    show(<TicketsScreen upcoming={[]} past={[]} sent={sent} now={NOW} />)
+
+    expect(screen.getByText(/We’re sending ฿650 back to you/)).toBeVisible()
+    expect(screen.getByText(messages.tickets.sentCancelled)).toBeVisible()
+    expect(screen.getByRole('heading', { name: messages.tickets.emptyTitle })).toBeVisible()
+  })
+})
+
+describe('cancelling', () => {
+  const booking = (change: Partial<BookingDetail>) =>
+    ({
+      id: 'b1',
+      people: 2,
+      priceSatang: 65_000,
+      startsAt: new Date('2027-01-08T03:00:00Z'),
+      workshop: WORKSHOP,
+      isPaidByOther: false,
+      refundSatang: null,
+      ...change,
+    }) as BookingDetail
+
+  test.each([
+    [false, messages.cancel.result.half, messages.cancel.refund, messages.cancel.submit],
+    [true, messages.cancel.resultGift.half, messages.cancel.refundGift, messages.cancel.submitGift],
+  ])('says who gets the money (paid by a friend: %s)', (isPaidByOther, title, label, button) => {
+    show(<CancelScreen booking={booking({ isPaidByOther })} now={NOW} />)
+
+    expect(screen.getByRole('heading', { name: title })).toBeVisible()
+    expect(screen.getByText(label).nextSibling).toHaveTextContent('฿650')
+    expect(screen.getByRole('button', { name: button })).toBeVisible()
+  })
+
+  test.each([
+    [{ refundSatang: 65_000 }, 'We’re sending ฿650 back to you'],
+    [
+      { refundSatang: 65_000, isPaidByOther: true },
+      'We’re sending ฿650 back to the person who paid',
+    ],
+    [{ refundSatang: 0 }, messages.cancel.doneNoRefund],
+  ])('afterwards, %j reads "%s"', (change, text) => {
+    show(<CancelledScreen booking={booking(change)} />)
+
+    expect(screen.getByText(text)).toBeVisible()
+    expect(screen.getByRole('heading', { name: messages.cancel.doneTitle })).toHaveFocus()
+  })
+})

@@ -44,6 +44,15 @@ export function TicketCard({ ticket, now }: { ticket: Ticket; now: Date }) {
             </Link>
             {startsAt > now && (
               <Link
+                href={`/tickets/${id}/send`}
+                aria-label={t('sendTitle', { title: workshop.title })}
+                className="mm-btn mm-btn--soft mm-btn--s"
+              >
+                {t('send')}
+              </Link>
+            )}
+            {startsAt > now && (
+              <Link
                 href={`/tickets/${id}/cancel`}
                 aria-label={t('cancelTitle', { title: workshop.title })}
                 className="mm-btn mm-btn--soft mm-btn--s"

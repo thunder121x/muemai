@@ -2,7 +2,7 @@
 
 Book hands-on workshops with Thai makers. _Muemai_ means "beginner", literally "new hands".
 
-This is a full rebuild of EventHub, an earlier React and Firebase app. So far you can sign up, pick a workshop, hold seats, pay in Stripe's test mode, and see or cancel your tickets, in Thai and English, in light and dark.
+This is a full rebuild of EventHub, an earlier React and Firebase app. So far you can sign up, pick a workshop, hold seats, pay in Stripe's test mode, and see, cancel or send on your tickets, in Thai and English, in light and dark.
 
 ## Stack
 
@@ -79,5 +79,6 @@ Everything else works without this step.
 - **Paying too late never loses money.** If the seats are gone, the payment is refunded automatically. `pnpm payments:retry-refunds` repeats refunds that failed, and should run on a schedule once deployed.
 - **Booking closes two hours before a class** (`src/features/booking/cutoff.ts`).
 - **Cancelling refunds what the page showed**, or nothing is cancelled. Before each refund the app asks Stripe what was already sent, so half is never sent twice.
+- **A ticket is sent with a secret link** that works once. Only its hash is saved, and refunds still go to the person who paid.
 - **Tests never reach Stripe.** The real Stripe library talks to a small stand-in server (`tests/fake-stripe`).
 - **Login never says which part was wrong**, so it does not reveal who has an account. Sign up does say when an email is taken.

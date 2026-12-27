@@ -1,4 +1,4 @@
-import { and, asc, eq } from 'drizzle-orm'
+import { and, asc, eq, sql } from 'drizzle-orm'
 import { db } from '@/db/client'
 import { bookingGuests, bookings, houses, user, workshopRounds, workshops } from '@/db/schema'
 import type { Locale } from '@/i18n/routing'
@@ -19,6 +19,8 @@ export async function getBooking(id: string, userId: string, locale: Locale, now
       paidAt: bookings.paidAt,
       refundedAt: bookings.refundedAt,
       refundSatang: bookings.refundSatang,
+      paidByUserId: bookings.paidByUserId,
+      hasTransferLink: sql<boolean>`${bookings.transferTokenHash} is not null`,
       roundId: bookings.roundId,
       startsAt: workshopRounds.startsAt,
       endsAt: workshopRounds.endsAt,
@@ -47,7 +49,14 @@ export async function getBooking(id: string, userId: string, locale: Locale, now
     .where(eq(bookingGuests.bookingId, id))
     .orderBy(asc(bookingGuests.position))
 
-  return { ...booking, guests, isHeld: booking.status === 'held' && booking.heldUntil > now }
+  const { paidByUserId, ...detail } = booking
+  return {
+    ...detail,
+    guests,
+    isHeld: booking.status === 'held' && booking.heldUntil > now,
+    /** A friend sent this ticket, so any refund goes to them. */
+    isPaidByOther: paidByUserId !== null && paidByUserId !== userId,
+  }
 }
 
 export type BookingDetail = NonNullable<Awaited<ReturnType<typeof getBooking>>>

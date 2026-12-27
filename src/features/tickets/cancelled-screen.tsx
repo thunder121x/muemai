@@ -7,12 +7,16 @@ import { formatBaht } from '@/lib/format'
 export function CancelledScreen({ booking }: { booking: BookingDetail }) {
   const t = useTranslations('cancel')
   const refund = booking.refundSatang ?? 0
+  const amount = formatBaht(refund)
+  const refundText = booking.isPaidByOther
+    ? t('doneRefundGift', { amount })
+    : t('doneRefund', { amount })
 
   return (
     <MessageScreen
       art="/brand/art/hand-clean.png"
       title={t('doneTitle')}
-      body={refund > 0 ? t('doneRefund', { amount: formatBaht(refund) }) : t('doneNoRefund')}
+      body={refund > 0 ? refundText : t('doneNoRefund')}
       action={
         <div className="flex flex-col gap-2.5 md:flex-row">
           <Link href="/" className="mm-btn">

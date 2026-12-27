@@ -48,7 +48,8 @@ export async function retryRefunds(userId?: string): Promise<{ done: number; fai
         ),
         isNotNull(bookings.paidAt),
         isNull(bookings.refundedAt),
-        userId ? eq(bookings.userId, userId) : undefined,
+        // A sent ticket is refunded to the person who paid, so they can ask for it too.
+        userId ? or(eq(bookings.userId, userId), eq(bookings.paidByUserId, userId)) : undefined,
       ),
     )
 
