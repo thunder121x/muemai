@@ -1,0 +1,1 @@
+ALTER TABLE "user" ADD COLUMN "hand_seen_at" timestamp with time zone;

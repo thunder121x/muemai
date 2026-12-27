@@ -66,8 +66,18 @@ test('a teacher checks someone in, who then writes a review', async ({ page, bro
   // The list has phone numbers, so nobody else can open it.
   expect((await page.goto(teacher.url()))?.status()).toBe(404)
 
-  await page.goto('/en/tickets')
-  await page.getByRole('link', { name: /Write a review/ }).click()
+  // The class left a stain, which is news only the first time they look.
+  await page.goto('/en/hand')
+  await expect(page.getByRole('heading', { name: 'You got messy' })).toBeVisible()
+  await expect(page.getByRole('img', { name: /^Your hand, with paint on/ })).toBeVisible()
+  await expectNoProblems(page)
+  await expect(async () => {
+    await page.reload()
+    await expect(page.getByRole('heading', { name: 'Fahsai’s hand' })).toBeVisible({ timeout: 500 })
+  }).toPass()
+  await expect(page.getByText('1 of 6 crafts tried')).toBeVisible()
+
+  await page.getByRole('link', { name: /^Write a review/ }).click()
   await page.getByRole('radio', { name: '4 stars' }).check()
   await page.getByRole('button', { name: 'Patient teacher' }).click()
   const words = `Lovely ${randomUUID()}`

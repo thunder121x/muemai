@@ -30,6 +30,8 @@ export const user = pgTable('user', {
   gender: genderEnum('gender'),
   birthDate: date('birth_date', { mode: 'string' }),
   termsAcceptedAt: timestamp('terms_accepted_at', { withTimezone: true }).notNull(),
+  /** When they last looked at their hand. Stains newer than this still have to drip on. */
+  handSeenAt: timestamp('hand_seen_at', { withTimezone: true }),
   createdAt,
   updatedAt,
 })

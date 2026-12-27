@@ -55,7 +55,7 @@ Sign up two accounts in the app, then:
 pnpm demo:attend teacher@example.com student@example.com
 ```
 
-The first now teaches at บ้านขนม, and the second has a paid class there that just ended. As the teacher, open `/teach` and check them in. As the student, open `/tickets` and write a review. This only works on a local database.
+The first now teaches at บ้านขนม, and the second has a paid class there that just ended. As the teacher, open `/teach` and check them in. As the student, open `/hand` to see the new stain drip onto a finger, then write a review. This only works on a local database.
 
 To make someone the teacher of a house for real, use `pnpm houses:owner <house> <email>`. It shows whose account it is, and changes nothing until you add `--yes`. Check with the teacher first: emails are not verified yet, and teachers see their students' phone numbers.
 
@@ -75,7 +75,7 @@ To make someone the teacher of a house for real, use `pnpm houses:owner <house> 
 ## Where things are
 
 - `src/app` – routes only. Screens are assembled from `src/features`.
-- `src/features` – auth, home, search, workshops, houses, teach, reviews, booking, payment and tickets, each with its own logic and components.
+- `src/features` – auth, home, search, workshops, houses, hand, teach, reviews, booking, payment and tickets, each with its own logic and components.
 - `src/db` – schema, client and demo data.
 - `src/styles` – copied unchanged from the design system. Replace these files to update it.
 - `src/lib/planned-pages.ts` – screens that are designed but not built. They show a "coming soon" page.

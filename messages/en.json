@@ -323,6 +323,63 @@
     "invalidBody": "Someone may have used it, or the class has started. Ask your friend.",
     "home": "Go to Home"
   },
+  "hand": {
+    "title": "{name}’s hand",
+    "metaTitle": "My hand",
+    "count": "{count} of {total} crafts tried",
+    "countNone": "Still clean. Start with anything you like",
+    "countAll": "Every craft tried. No other hand looks like this one",
+    "newTitle": "You got messy",
+    "newMany": "{count} new colors on your hand",
+    "altNone": "Your hand, still clean",
+    "altSome": "Your hand, with paint on: {parts}",
+    "partsLabel": "Each part of your hand",
+    "notYet": "Not tried yet",
+    "booked": "Booked",
+    "findNext": "Find a class for the next finger",
+    "findFirst": "Find a first class",
+    "findMore": "Find another class",
+    "review": "Tell us how it went",
+    "part": {
+      "pottery": "Thumb",
+      "dyeing": "Index finger",
+      "cooking": "Middle finger",
+      "painting": "Ring finger",
+      "weaving": "Little finger",
+      "muaythai": "Palm"
+    },
+    "dripped": {
+      "pottery": "Orange from {title}, on your thumb",
+      "dyeing": "Blue from {title}, on your index finger",
+      "cooking": "Yellow from {title}, on your middle finger",
+      "painting": "Purple from {title}, on your ring finger",
+      "weaving": "Green from {title}, on your little finger",
+      "muaythai": "Sky blue from {title}, on your palm"
+    },
+    "suggest": {
+      "pottery": "Your thumb is still clean. Try pottery?",
+      "dyeing": "Your index finger is still clean. Try dyeing?",
+      "cooking": "Your middle finger is still clean. Try cooking?",
+      "painting": "Your ring finger is still clean. Try painting?",
+      "weaving": "Your little finger is still clean. Try weaving?",
+      "muaythai": "Your palm is still clean. Try Muay Thai?"
+    },
+    "suggestFirst": "Which finger goes first?",
+    "lands": {
+      "pottery": "Colors your thumb",
+      "dyeing": "Colors your index finger",
+      "cooking": "Colors your middle finger",
+      "painting": "Colors your ring finger",
+      "weaving": "Colors your little finger",
+      "muaythai": "Colors your palm"
+    },
+    "nextAt": "Next class {date}",
+    "noRound": "No classes planned right now",
+    "classes": "My classes",
+    "upcoming": "Coming up",
+    "went": "Went on {date}",
+    "allTickets": "See all tickets"
+  },
   "signIn": {
     "heading": "Back to get messy",
     "body": "Your tickets, wallet and the colors on your hand are waiting",

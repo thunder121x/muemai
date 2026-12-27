@@ -59,7 +59,7 @@ async function run(emails: readonly string[]) {
         .returning({ id: bookings.id })
       await tx.insert(bookingGuests).values({ bookingId: booking!.id, position: 2, name: 'ต้น' })
     })
-    console.log('Done. Teacher: open /teach. Student: open /tickets after being checked in.')
+    console.log('Done. Teacher: open /teach. Student: open /hand after being checked in.')
   } finally {
     await closeDb()
   }

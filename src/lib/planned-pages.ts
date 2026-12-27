@@ -3,7 +3,6 @@ const PLANNED_PAGES: ReadonlySet<string> = new Set([
   'about',
   'cookies',
   'forgot-password',
-  'hand',
   'privacy',
   'terms',
 ])

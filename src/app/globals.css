@@ -3,6 +3,7 @@
 /* Layered below utilities, so a Tailwind class can adjust an mm-* component. */
 @import '../styles/tokens.css' layer(components);
 @import '../styles/muemai.css' layer(components);
+@import '../styles/hand.css' layer(components);
 
 /* Colors only. Use the other tokens directly, e.g. rounded-(--radius-l):
    their names would clash with Tailwind's own --radius-* and --font-*. */
