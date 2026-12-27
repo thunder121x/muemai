@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { getLocale, getTranslations } from 'next-intl/server'
 import { getSession } from '@/features/auth/session'
 import { retryRefunds, settleOwnPayment } from '@/features/payment/unfinished'
+import { getOwnHouse } from '@/features/teach/queries'
 import { getTickets } from '@/features/tickets/queries'
 import { TicketsScreen } from '@/features/tickets/tickets-screen'
 import { redirect } from '@/i18n/navigation'
@@ -20,5 +21,9 @@ export default async function TicketsPage() {
   // for a refund that could not be sent before.
   await Promise.all([settleOwnPayment(session.user.id), retryRefunds(session.user.id)])
   const now = new Date()
-  return <TicketsScreen {...await getTickets(session.user.id, locale, now)} now={now} />
+  const [tickets, house] = await Promise.all([
+    getTickets(session.user.id, locale, now),
+    getOwnHouse(session.user.id, locale),
+  ])
+  return <TicketsScreen {...tickets} now={now} ownHouse={house?.name} />
 }

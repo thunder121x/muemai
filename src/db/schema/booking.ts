@@ -42,6 +42,8 @@ export const bookings = pgTable(
     priceSatang: integer('price_satang').notNull(),
     heldUntil: timestamp('held_until', { withTimezone: true }).notNull(),
     noteToTeacher: text('note_to_teacher'),
+    /** When the teacher marked the person who booked as present. */
+    checkedInAt: timestamp('checked_in_at', { withTimezone: true }),
     /** Stripe's payment page. Once set, the round, group size and price can't change. */
     checkoutSessionId: text('checkout_session_id').unique(),
     paymentIntentId: text('payment_intent_id'),
@@ -80,6 +82,7 @@ export const bookingGuests = pgTable(
     position: integer('position').notNull(),
     name: text('name').notNull(),
     phone: text('phone'),
+    checkedInAt: timestamp('checked_in_at', { withTimezone: true }),
   },
   (table) => [
     primaryKey({ columns: [table.bookingId, table.position] }),

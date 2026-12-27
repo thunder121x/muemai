@@ -57,6 +57,13 @@
       "when": 1798365229328,
       "tag": "0007_house_stories",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1798365984002,
+      "tag": "0008_check_in_and_reviews",
+      "breakpoints": true
     }
   ]
 }

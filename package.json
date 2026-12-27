@@ -23,6 +23,8 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "db:seed": "tsx src/db/seed.ts",
+    "houses:owner": "tsx src/features/teach/set-owner.ts",
+    "demo:attend": "tsx src/db/demo-attend.ts",
     "payments:retry-refunds": "tsx src/features/payment/retry-refunds.ts"
   },
   "dependencies": {

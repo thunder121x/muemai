@@ -18,7 +18,11 @@ export default defineConfig({
   test: {
     coverage: {
       include: ['src/features/**', 'src/lib/**'],
-      exclude: ['**/*.test.*', 'src/features/payment/retry-refunds.ts'],
+      exclude: [
+        '**/*.test.*',
+        'src/features/payment/retry-refunds.ts',
+        'src/features/teach/set-owner.ts',
+      ],
       thresholds: { statements: 80, branches: 80, functions: 80, lines: 80 },
     },
     projects: [

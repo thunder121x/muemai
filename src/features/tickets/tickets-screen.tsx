@@ -2,6 +2,7 @@ import Image from 'next/image'
 import { useLocale, useTranslations } from 'next-intl'
 import { SiteHeader } from '@/components/layout/site-header'
 import { TabBar } from '@/components/layout/tab-bar'
+import { Icon } from '@/components/ui/icon'
 import { CRAFT_ART } from '@/features/workshops/crafts'
 import { Link } from '@/i18n/navigation'
 import { formatBaht, formatDay, formatRoundStart } from '@/lib/format'
@@ -10,9 +11,13 @@ import { TicketCard } from './ticket-card'
 
 const ART_SIZE = 150
 
-type TicketsScreenProps = Awaited<ReturnType<typeof getTickets>> & { now: Date }
+type TicketsScreenProps = Awaited<ReturnType<typeof getTickets>> & {
+  now: Date
+  /** Only for teachers. */
+  ownHouse?: string
+}
 
-export function TicketsScreen({ upcoming, past, sent, now }: TicketsScreenProps) {
+export function TicketsScreen({ upcoming, past, sent, now, ownHouse }: TicketsScreenProps) {
   const t = useTranslations('tickets')
 
   return (
@@ -35,6 +40,7 @@ export function TicketsScreen({ upcoming, past, sent, now }: TicketsScreenProps)
             {upcoming.length > 0 && t('waiting', { count: upcoming.length })}
           </p>
           <div className="relative flex max-w-[960px] flex-col gap-3 md:gap-5">
+            {ownHouse && <TeacherEntry house={ownHouse} />}
             {upcoming.map((ticket) => (
               <TicketCard key={ticket.id} ticket={ticket} now={now} />
             ))}
@@ -46,6 +52,21 @@ export function TicketsScreen({ upcoming, past, sent, now }: TicketsScreenProps)
       </div>
       <TabBar current="tickets" />
     </>
+  )
+}
+
+function TeacherEntry({ house }: { house: string }) {
+  const t = useTranslations('teach')
+
+  return (
+    <Link href="/teach" className="mm-row">
+      <Image src="/brand/art/house.png" alt="" width={64} height={64} />
+      <span className="mm-row__main">
+        {t('entry', { house })}
+        <small>{t('entryHint')}</small>
+      </span>
+      <Icon name="next" size={20} />
+    </Link>
   )
 }
 
@@ -96,13 +117,14 @@ function SentTickets({ tickets }: { tickets: readonly Ticket[] }) {
 function PastTickets({ tickets }: { tickets: readonly Ticket[] }) {
   const t = useTranslations('tickets')
   const tWorkshop = useTranslations('workshop')
+  const tReview = useTranslations('review')
   const locale = useLocale()
 
   return (
     <section className="mt-4">
       <h2 className="title-m mb-3">{t('past')}</h2>
       <ul className="flex flex-col gap-3">
-        {tickets.map(({ id, people, startsAt, workshop }) => (
+        {tickets.map(({ id, people, startsAt, workshop, canReview }) => (
           <li key={id} className="mm-row">
             <Image src={CRAFT_ART[workshop.craft]} alt="" width={64} height={64} />
             <span className="mm-row__main">
@@ -111,13 +133,23 @@ function PastTickets({ tickets }: { tickets: readonly Ticket[] }) {
                 {formatDay(startsAt, locale)} · {tWorkshop('people', { count: people })}
               </small>
             </span>
-            <Link
-              href={`/workshops/${workshop.slug}`}
-              aria-label={t('goAgainTo', { title: workshop.title })}
-              className="mm-btn mm-btn--soft mm-btn--s"
-            >
-              {t('goAgain')}
-            </Link>
+            {canReview ? (
+              <Link
+                href={`/tickets/${id}/review`}
+                aria-label={tReview('writeFor', { title: workshop.title })}
+                className="mm-btn mm-btn--s"
+              >
+                {tReview('write')}
+              </Link>
+            ) : (
+              <Link
+                href={`/workshops/${workshop.slug}`}
+                aria-label={t('goAgainTo', { title: workshop.title })}
+                className="mm-btn mm-btn--soft mm-btn--s"
+              >
+                {t('goAgain')}
+              </Link>
+            )}
           </li>
         ))}
       </ul>

@@ -12,6 +12,7 @@ import {
   uuid,
 } from 'drizzle-orm/pg-core'
 import { CRAFTS } from '../../features/workshops/crafts'
+import { user } from './auth'
 
 const createdAt = timestamp('created_at', { withTimezone: true }).notNull().defaultNow()
 
@@ -21,6 +22,10 @@ export const craftEnum = pgEnum('craft', CRAFTS)
 export const houses = pgTable('houses', {
   id: uuid('id').primaryKey().defaultRandom(),
   slug: text('slug').notNull().unique(),
+  /** The teacher's account. Set with `pnpm houses:owner`. One house for each person. */
+  ownerId: text('owner_id')
+    .unique()
+    .references(() => user.id, { onDelete: 'set null' }),
   nameTh: text('name_th').notNull(),
   nameEn: text('name_en').notNull(),
   districtTh: text('district_th').notNull(),

@@ -2,8 +2,12 @@ import { and, eq, gt, max, sql } from 'drizzle-orm'
 import { db } from '@/db/client'
 import { houses, workshopRounds, workshops } from '@/db/schema'
 import { getBookingCutoff } from '@/features/booking/cutoff'
+import { getReviews, getReviewSummary } from '@/features/reviews/queries'
 import { searchWorkshops } from '@/features/search/queries'
 import type { Locale } from '@/i18n/routing'
+
+/** The rest are on their own page. */
+const REVIEWS_SHOWN = 4
 
 type HouseOptions = { now?: Date; userId?: string }
 
@@ -42,8 +46,12 @@ export async function getHouse(
   if (!house) return null
 
   const { id, ...details } = house
-  const classes = await searchWorkshops({}, locale, { now, userId, houseId: id })
-  return { ...details, classes }
+  const [classes, summary, reviews] = await Promise.all([
+    searchWorkshops({}, locale, { now, userId, houseId: id }),
+    getReviewSummary(id),
+    getReviews(id, REVIEWS_SHOWN),
+  ])
+  return { ...details, slug, classes, summary, reviews }
 }
 
 export type House = NonNullable<Awaited<ReturnType<typeof getHouse>>>

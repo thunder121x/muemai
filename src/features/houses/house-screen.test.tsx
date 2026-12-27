@@ -21,6 +21,9 @@ const HOUSE: House = {
   teachesInEnglish: true,
   groupSize: 8,
   isSoloFriendly: true,
+  slug: 'baan-kanom',
+  summary: { count: 0, average: 0, ratings: [], tags: [] },
+  reviews: [],
   classes: [
     {
       slug: 'kanom-krok',
@@ -44,6 +47,16 @@ const show = (change: Partial<House> = {}) =>
     </NextIntlClientProvider>,
   )
 
+const REVIEW: House['reviews'][number] = {
+  id: 'r1',
+  rating: 4,
+  tags: ['patient'],
+  body: '',
+  name: 'Fah',
+  people: 1,
+  startsAt: new Date('2026-12-19T03:00:00Z'),
+}
+
 const getFacts = () => screen.getAllByRole('listitem').map(({ textContent }) => textContent)
 
 afterEach(cleanup)
@@ -63,4 +76,25 @@ test('leaves out what is not known or not true', () => {
   expect(screen.queryByText(t.storyTitle)).toBeNull()
   expect(getFacts()).toEqual(['Thaitaught in'])
   expect(screen.getByText(t.noClasses)).toBeInTheDocument()
+})
+
+test('shows ratings only once there are reviews', () => {
+  show()
+  expect(screen.getByText(messages.review.none)).toBeInTheDocument()
+  expect(screen.queryByText(/from \d+ who went/)).toBeNull()
+
+  cleanup()
+  const summary: House['summary'] = {
+    count: 6,
+    average: 4.25,
+    ratings: [{ rating: 4, count: 6 }],
+    tags: [{ tag: 'patient', count: 6 }],
+  }
+  show({ summary, reviews: [REVIEW] })
+  expect(screen.getAllByText('4.3 from 6 who went')).toHaveLength(2)
+  expect(screen.getByText('Fah, went alone on 19 Dec')).toBeInTheDocument()
+  // Without words of their own, the things they liked stand in.
+  expect(screen.getByText('Patient teacher')).toBeInTheDocument()
+  expect(screen.getByText('Patient teacher 6')).toBeInTheDocument()
+  expect(screen.getByRole('link', { name: messages.review.all })).toBeInTheDocument()
 })

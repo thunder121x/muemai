@@ -1,6 +1,6 @@
-import { and, asc, desc, eq, gt, inArray, lte, ne } from 'drizzle-orm'
+import { and, asc, desc, eq, gt, inArray, lte, ne, sql } from 'drizzle-orm'
 import { db } from '@/db/client'
-import { bookings, houses, workshopRounds, workshops } from '@/db/schema'
+import { bookings, houses, reviews, workshopRounds, workshops } from '@/db/schema'
 import type { Locale } from '@/i18n/routing'
 
 const MAX_TICKETS = 50
@@ -18,6 +18,8 @@ export async function getTickets(userId: string, locale: Locale, now = new Date(
         people: bookings.people,
         status: bookings.status,
         refundSatang: bookings.refundSatang,
+        /** The teacher checked them in, and they have not written one yet. */
+        canReview: sql<boolean>`${bookings.checkedInAt} is not null and ${reviews.id} is null and ${houses.ownerId} is distinct from ${userId}`,
         startsAt: workshopRounds.startsAt,
         workshop: {
           slug: workshops.slug,
@@ -34,6 +36,7 @@ export async function getTickets(userId: string, locale: Locale, now = new Date(
       .innerJoin(workshopRounds, eq(workshopRounds.id, bookings.roundId))
       .innerJoin(workshops, eq(workshops.id, workshopRounds.workshopId))
       .innerJoin(houses, eq(houses.id, workshops.houseId))
+      .leftJoin(reviews, eq(reviews.bookingId, bookings.id))
   const isMine = and(eq(bookings.userId, userId), eq(bookings.status, 'confirmed'))
 
   const isSent = and(

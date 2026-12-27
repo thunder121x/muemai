@@ -35,6 +35,7 @@ const ticket = (startsAt: string, change: Partial<Ticket> = {}): Ticket => ({
   people: 2,
   status: 'confirmed',
   refundSatang: null,
+  canReview: false,
   startsAt: new Date(startsAt),
   workshop: WORKSHOP,
   ...change,
@@ -71,6 +72,30 @@ describe('TicketsScreen', () => {
     )
 
     expect(screen.getAllByRole('link').map((link) => link.textContent)).toEqual(['View ticket'])
+  })
+
+  test('asks for a review only after a class that can be reviewed', () => {
+    const past = [
+      ticket('2027-01-02T03:00:00Z', { id: 'a', canReview: true }),
+      ticket('2027-01-01T03:00:00Z', { id: 'b' }),
+    ]
+    show(<TicketsScreen upcoming={[]} past={past} sent={[]} now={NOW} />)
+
+    expect(screen.getByRole('link', { name: 'Write a review: Kanom' })).toHaveAttribute(
+      'href',
+      '/tickets/a/review',
+    )
+    expect(screen.getAllByRole('link', { name: /Write a review/ })).toHaveLength(1)
+    expect(screen.queryByText(messages.teach.entryHint)).toBeNull()
+  })
+
+  test('shows teachers the way to their classes', () => {
+    show(<TicketsScreen upcoming={[]} past={[]} sent={[]} now={NOW} ownHouse="Baan" />)
+
+    expect(screen.getByRole('link', { name: /You teach at Baan/ })).toHaveAttribute(
+      'href',
+      '/teach',
+    )
   })
 
   test('tells the person who paid what happened to a ticket they sent', () => {

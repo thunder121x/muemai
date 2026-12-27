@@ -1,7 +1,7 @@
 import { createHash, randomBytes } from 'node:crypto'
 import { and, eq, gt, inArray, sql } from 'drizzle-orm'
 import { db } from '@/db/client'
-import { bookings, workshopRounds } from '@/db/schema'
+import { bookingGuests, bookings, workshopRounds } from '@/db/schema'
 import { getBooking } from '@/features/booking/queries'
 import { lockPerson } from '@/features/booking/seats'
 import type { Locale } from '@/i18n/routing'
@@ -113,9 +113,16 @@ export async function acceptTransfer({
         transferTokenHash: null,
         // It was about the person who no longer comes.
         noteToTeacher: null,
+        checkedInAt: null,
       })
       .where(and(isWaitingFor(token, now), eq(bookings.userId, found.ownerId)))
       .returning({ bookingId: bookings.id })
-    return accepted ? { status: 'accepted', ...accepted } : { status: 'invalid' }
+    if (!accepted) return { status: 'invalid' }
+
+    await tx
+      .update(bookingGuests)
+      .set({ checkedInAt: null })
+      .where(eq(bookingGuests.bookingId, accepted.bookingId))
+    return { status: 'accepted', ...accepted }
   })
 }

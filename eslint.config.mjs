@@ -8,7 +8,11 @@ export default defineConfig([
   ...nextTypescript,
   prettier,
   { rules: { 'no-console': ['error', { allow: ['warn', 'error'] }] } },
-  { files: ['src/db/seed.ts'], rules: { 'no-console': 'off' } },
+  // Scripts that report to the person who runs them.
+  {
+    files: ['src/db/{seed,demo-attend}.ts', 'src/features/teach/set-owner.ts'],
+    rules: { 'no-console': 'off' },
+  },
   globalIgnores([
     'ref/**',
     '.next/**',

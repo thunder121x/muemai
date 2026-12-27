@@ -2,13 +2,17 @@ import Image from 'next/image'
 import { useTranslations } from 'next-intl'
 import { SiteHeader } from '@/components/layout/site-header'
 import { Icon } from '@/components/ui/icon'
+import { RatingBreakdown, RatingLink } from '@/features/reviews/rating'
+import { ReviewCard } from '@/features/reviews/review-card'
 import { WorkshopCard } from '@/features/workshops/workshop-card'
 import { Link } from '@/i18n/navigation'
 import type { House } from './queries'
 
-/** A teacher's page. Reviews join it once people can write them. */
+/** A teacher's page. On phones the reviews have their own page, except when there are none. */
 export function HouseScreen({ house }: { house: House }) {
   const t = useTranslations('house')
+  const hasReviews = house.summary.count > 0
+  const reviewsHref = `/houses/${house.slug}/reviews`
 
   return (
     <>
@@ -18,6 +22,11 @@ export function HouseScreen({ house }: { house: House }) {
         className="gutter relative -mt-20 flex flex-col gap-[22px] pb-10 md:mt-0 md:gap-10 md:pt-12 md:pb-[72px] lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(300px,380px)] lg:items-start"
       >
         <div className="flex flex-col gap-3 md:gap-7">
+          {hasReviews && (
+            <div className="mm-glass mm-glass--panel -order-1 px-5 py-3 md:hidden">
+              <RatingLink summary={house.summary} href={reviewsHref} />
+            </div>
+          )}
           {house.story && (
             <section className="order-1 rounded-(--radius-l) bg-surface px-4 py-[18px] md:order-none md:rounded-none md:bg-transparent md:p-0">
               <h2 className="title-s mb-3 md:mb-2 md:text-[28px] md:leading-[1.4]">
@@ -27,6 +36,9 @@ export function HouseScreen({ house }: { house: House }) {
             </section>
           )}
           <HouseFacts house={house} />
+          <div className={hasReviews ? 'order-2 max-md:hidden' : 'order-2'}>
+            <HouseReviewList house={house} href={reviewsHref} />
+          </div>
         </div>
 
         <section>
@@ -40,9 +52,39 @@ export function HouseScreen({ house }: { house: House }) {
               ))}
             </div>
           )}
+          {hasReviews && (
+            <div className="mt-5 rounded-(--radius-l) bg-surface p-5 max-md:hidden">
+              <RatingBreakdown summary={house.summary} />
+            </div>
+          )}
         </section>
       </main>
     </>
+  )
+}
+
+function HouseReviewList({ house, href }: { house: House; href: string }) {
+  const t = useTranslations('review')
+
+  return (
+    <section>
+      <h2 className="title-m mb-1">{t('heading')}</h2>
+      <p className="mb-3.5 text-base text-ink-muted">{t('rule')}</p>
+      {house.reviews.length === 0 ? (
+        <p className="mm-note">{t('none')}</p>
+      ) : (
+        <div className="grid gap-3.5 md:grid-cols-2">
+          {house.reviews.map((review) => (
+            <ReviewCard key={review.id} review={review} />
+          ))}
+        </div>
+      )}
+      {house.summary.count > house.reviews.length && (
+        <Link href={href} className="mm-btn mm-btn--soft mt-4">
+          {t('all')}
+        </Link>
+      )}
+    </section>
   )
 }
 
@@ -65,6 +107,11 @@ function HouseHeader({ house }: { house: House }) {
           <p className="md:text-[19px]">
             {house.district} {house.province}
           </p>
+          {house.summary.count > 0 && (
+            <div className="mm-glass mt-4 hidden w-fit rounded-(--radius-l) px-5 py-1 md:block">
+              <RatingLink summary={house.summary} href={`/houses/${house.slug}/reviews`} />
+            </div>
+          )}
         </div>
         <Image
           src="/brand/art/house.png"

@@ -14,6 +14,9 @@ const PATHS = {
   ),
   minus: <path d="M6 12h12" />,
   next: <path d="M9 5l7 7-7 7" />,
+  phone: (
+    <path d="M6 4h3l1.5 4-2 1.5a11 11 0 0 0 6 6l1.5-2 4 1.5v3a1.5 1.5 0 0 1-1.5 1.5A15.5 15.5 0 0 1 4.5 5.5 1.5 1.5 0 0 1 6 4z" />
+  ),
   plus: <path d="M6 12h12M12 6v12" />,
   search: (
     <>
