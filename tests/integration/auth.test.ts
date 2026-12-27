@@ -201,10 +201,44 @@ describe('sign in', () => {
     expect(saved?.phone).toBe('0812345678')
   })
 
-  test.each(['/change-password', '/revoke-sessions', '/request-password-reset', '/sign-in/social'])(
+  test.each(['/revoke-sessions', '/request-password-reset', '/sign-in/social'])(
     '%s stays off until a screen needs it',
     async (path) => {
       expect((await post(path, {})).status).toBe(404)
     },
   )
+})
+
+describe('changing the password', () => {
+  const signIn = (password: string) => post('/sign-in/email', { email: newUser.email, password })
+  const change = (cookie: string, body: object) => post('/change-password', body, { cookie })
+
+  test('needs the old one, and logs out every other device', async () => {
+    await post('/sign-up/email', newUser)
+    const cookie = cookieFrom(await signIn(newUser.password))
+
+    const wrong = await change(cookie, { currentPassword: 'nope', newPassword: 'battery-staple' })
+    expect(wrong.status).toBe(400)
+    expect(await db.$count(session)).toBe(2)
+
+    // The other devices are logged out even when the request asks for something else.
+    const changed = await change(cookie, {
+      currentPassword: newUser.password,
+      newPassword: 'battery-staple',
+      revokeOtherSessions: false,
+    })
+    expect(changed.status).toBe(200)
+    expect(await db.$count(session)).toBe(1)
+    expect((await signIn(newUser.password)).status).toBe(401)
+    expect((await signIn('battery-staple')).status).toBe(200)
+  })
+
+  test('refuses a short password and visitors who are not logged in', async () => {
+    await post('/sign-up/email', newUser)
+    const cookie = cookieFrom(await signIn(newUser.password))
+    const body = { currentPassword: newUser.password, newPassword: 'short' }
+
+    expect((await change(cookie, body)).status).toBe(400)
+    expect((await change('', { ...body, newPassword: 'battery-staple' })).status).toBe(401)
+  })
 })

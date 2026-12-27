@@ -75,7 +75,7 @@ To make someone the teacher of a house for real, use `pnpm houses:owner <house> 
 ## Where things are
 
 - `src/app` – routes only. Screens are assembled from `src/features`.
-- `src/features` – auth, home, search, workshops, houses, hand, teach, reviews, booking, payment and tickets, each with its own logic and components.
+- `src/features` – auth, account, home, search, workshops, houses, hand, teach, reviews, booking, payment and tickets, each with its own logic and components.
 - `src/db` – schema, client and demo data.
 - `src/styles` – copied unchanged from the design system. Replace these files to update it.
 - `src/lib/planned-pages.ts` – screens that are designed but not built. They show a "coming soon" page.
@@ -94,3 +94,4 @@ To make someone the teacher of a house for real, use `pnpm houses:owner <house> 
 - **A ticket is sent with a secret link** that works once. Only its hash is saved, and refunds still go to the person who paid.
 - **Tests never reach Stripe.** The real Stripe library talks to a small stand-in server (`tests/fake-stripe`).
 - **Login never says which part was wrong**, so it does not reveal who has an account. Sign up does say when an email is taken.
+- **Changing the password logs out every other device**, in case someone else knew the old one.

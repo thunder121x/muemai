@@ -57,7 +57,7 @@ function bySoonest(a: Suggestion, b: Suggestion) {
 }
 
 /** The first class of each craft this person went to. */
-async function getStains(userId: string, locale: Locale, now: Date) {
+export async function getStains(userId: string, locale: Locale, now: Date) {
   const [stains, [viewer]] = await Promise.all([
     db
       .selectDistinctOn([workshops.craft], {

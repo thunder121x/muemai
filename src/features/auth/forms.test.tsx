@@ -176,12 +176,13 @@ describe('SignUpForm', () => {
 })
 
 describe('SignOutButton', () => {
-  test('refreshes the page after logging out', async () => {
+  test('goes to the home page after logging out', async () => {
     mocks.signOut.mockResolvedValue({ error: null })
     show(<SignOutButton />)
 
     await press('Log out')
 
+    expect(mocks.router.replace).toHaveBeenCalledWith('/')
     expect(mocks.router.refresh).toHaveBeenCalled()
   })
 

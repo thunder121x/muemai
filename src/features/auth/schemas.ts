@@ -40,11 +40,16 @@ export const phoneNumber = z
   .transform((value) => value.replace(PHONE_SEPARATORS, ''))
   .pipe(z.string().regex(PHONE_PATTERN, key('phoneInvalid')))
 
+const newPassword = z
+  .string()
+  .min(PASSWORD_MIN, key('passwordTooShort'))
+  .max(PASSWORD_MAX, key('tooLong'))
+
 const signUpFields = {
   lastName: personName,
   email,
   phone: phoneNumber,
-  password: z.string().min(PASSWORD_MIN, key('passwordTooShort')).max(PASSWORD_MAX, key('tooLong')),
+  password: newPassword,
   // An untouched optional control sends "", which means "not given".
   gender: z
     .union([z.literal('').transform(() => undefined), z.enum(GENDERS)], key('invalid'))
@@ -69,6 +74,18 @@ export const signInSchema = z.object({
   password: z.string().min(1, key('required')).max(PASSWORD_MAX, key('tooLong')),
 })
 
+export const passwordChangeSchema = z.object({
+  currentPassword: z.string().min(1, key('required')).max(PASSWORD_MAX, key('tooLong')),
+  newPassword,
+})
+
+/** Other devices are always logged out, in case someone else knew the old password. */
+export const passwordChangeBodySchema = passwordChangeSchema.transform((values) => ({
+  ...values,
+  revokeOtherSessions: true,
+}))
+
+export type PasswordChange = z.output<typeof passwordChangeSchema>
 export type SignUpInput = z.input<typeof signUpSchema>
 export type SignUpValues = z.output<typeof signUpSchema>
 export type SignInInput = z.input<typeof signInSchema>

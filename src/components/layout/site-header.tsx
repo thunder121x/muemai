@@ -2,7 +2,7 @@ import Image from 'next/image'
 import { getTranslations } from 'next-intl/server'
 import { getSession } from '@/features/auth/session'
 import { SessionRefresh } from '@/features/auth/session-refresh'
-import { SignOutButton } from '@/features/auth/sign-out-button'
+import { Icon } from '@/components/ui/icon'
 import { Link } from '@/i18n/navigation'
 import { LocaleSwitch } from './locale-switch'
 
@@ -32,7 +32,7 @@ export async function SiteHeader() {
           <LocaleSwitch />
           {session ? (
             <>
-              <SignOutButton />
+              <AccountLink label={t('account')} />
               <Link href="/hand" className="mm-btn mm-btn--soft mm-btn--s min-w-0">
                 <span className="max-w-48 truncate">
                   {t('handOf', { name: session.user.name })}
@@ -52,7 +52,7 @@ export async function SiteHeader() {
         <div className="flex items-center gap-3">
           <LocaleSwitch />
           {session ? (
-            <SignOutButton />
+            <AccountLink label={t('account')} />
           ) : (
             <Link href="/login" className="inline-flex min-h-11 items-center font-semibold">
               {t('signIn')}
@@ -61,6 +61,18 @@ export async function SiteHeader() {
         </div>
       </div>
     </nav>
+  )
+}
+
+function AccountLink({ label }: { label: string }) {
+  return (
+    <Link
+      href="/account"
+      aria-label={label}
+      className="inline-flex size-11 flex-none items-center justify-center rounded-full"
+    >
+      <Icon name="person" size={24} />
+    </Link>
   )
 }
 

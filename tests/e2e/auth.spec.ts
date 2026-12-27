@@ -15,8 +15,10 @@ test('sign up, log out, then log back in', async ({ page }) => {
   const logOut = page.getByRole('button', { name: 'Log out' })
 
   await signUp(page, email, password)
+  await page.getByRole('link', { name: 'My account' }).click()
   await logOut.click()
-  await expect(logOut).toBeHidden()
+  await expect(page).toHaveURL('/en')
+  await expect(page.getByRole('link', { name: 'My account' })).toHaveCount(0)
 
   await page.goto('/en/login?next=/tickets')
   await page.getByLabel('Email').fill(email)
@@ -24,7 +26,8 @@ test('sign up, log out, then log back in', async ({ page }) => {
   await page.getByRole('button', { name: 'Log in' }).click()
 
   await expect(page).toHaveURL('/en/tickets')
-  await expect(logOut).toBeVisible()
+  await page.goto('/en/account')
+  await expect(logOut.filter({ visible: true })).toBeVisible()
 
   await page.goto('/en/login')
   await expect(page).toHaveURL('/en')

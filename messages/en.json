@@ -17,7 +17,8 @@
     "signOut": "Log out",
     "handOf": "{name}’s hand",
     "back": "Back",
-    "skip": "Skip to content"
+    "skip": "Skip to content",
+    "account": "My account"
   },
   "home": {
     "heroTitle": "Everyone <phone></phone>was <desktop></desktop>a beginner <phone></phone>once",
@@ -380,6 +381,28 @@
     "went": "Went on {date}",
     "allTickets": "See all tickets"
   },
+  "account": {
+    "title": "My account",
+    "menu": "Account",
+    "profile": "My details",
+    "profileHint": "Name, phone, password",
+    "noTickets": "No classes waiting",
+    "teach": "Switch to teaching",
+    "teachHint": "Classes and people at {house}",
+    "emailHint": "You can’t change your email yet",
+    "save": "Save",
+    "saving": "Saving",
+    "cancel": "Cancel",
+    "saved": "Saved",
+    "password": "Password",
+    "passwordHint": "Change it whenever you like",
+    "change": "Change",
+    "changePassword": "Change password",
+    "currentPassword": "Current password",
+    "newPassword": "New password",
+    "passwordNote": "Your other devices will be logged out",
+    "passwordSaved": "Password changed. Your other devices are logged out"
+  },
   "signIn": {
     "heading": "Back to get messy",
     "body": "Your tickets, wallet and the colors on your hand are waiting",
@@ -432,7 +455,10 @@
     "signOutFailed": "We couldn’t log you out. Please try again.",
     "guestsFailed": "We couldn’t save this. Please try again.",
     "payFailed": "We couldn’t open the payment page, and you haven’t been charged. Please try again.",
-    "payUnavailable": "Payments aren’t available right now. Please try again later."
+    "payUnavailable": "Payments aren’t available right now. Please try again later.",
+    "profileFailed": "We couldn’t save that. Your old details are still there. Please try again",
+    "passwordWrong": "That isn’t your current password. Please try again",
+    "passwordFailed": "We couldn’t change it. Your old password still works. Please try again"
   },
   "comingSoon": {
     "title": "This page still has clean hands",

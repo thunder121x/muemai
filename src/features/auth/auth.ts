@@ -6,11 +6,18 @@ import { db } from '@/db/client'
 import * as schema from '@/db/schema'
 import { env } from '@/env'
 import { describeError, hideQueryValues } from '@/lib/describe-error'
-import { PASSWORD_MAX, PASSWORD_MIN, signInSchema, signUpBodySchema } from './schemas'
+import {
+  PASSWORD_MAX,
+  PASSWORD_MIN,
+  passwordChangeBodySchema,
+  signInSchema,
+  signUpBodySchema,
+} from './schemas'
 
 const BODY_SCHEMAS: Readonly<Record<string, z.ZodType<Record<string, unknown>>>> = {
   '/sign-in/email': signInSchema,
   '/sign-up/email': signUpBodySchema,
+  '/change-password': passwordChangeBodySchema,
 }
 
 /** Better Auth ships many more. Add one here together with the screen that needs it. */
@@ -58,7 +65,11 @@ export const auth = betterAuth({
   // On in production. Kept in the database so every server instance shares the counts.
   rateLimit: {
     storage: 'database',
-    customRules: { '/sign-in/email': PASSWORD_ATTEMPTS, '/sign-up/email': PASSWORD_ATTEMPTS },
+    customRules: {
+      '/sign-in/email': PASSWORD_ATTEMPTS,
+      '/sign-up/email': PASSWORD_ATTEMPTS,
+      '/change-password': PASSWORD_ATTEMPTS,
+    },
   },
   user: {
     additionalFields: {
