@@ -59,6 +59,8 @@ The first now teaches at บ้านขนม, and the second has a paid class 
 
 Teachers make classes at `/teach/classes`. A new class, or a change to an open one, waits until an admin approves it at `/admin/classes`. To make an account an admin, use `pnpm admin:add <email>`, which also changes nothing until you add `--yes`.
 
+Teachers open and cancel dates at `/teach/rounds`. Cancelling a date gives everyone all their money back. If a refund can't be sent right away, `pnpm payments:retry-refunds` or the person's next visit to their tickets sends it.
+
 Photos go to any S3-compatible storage. `pnpm db:up` starts one on your computer, and `.env.example` has its settings. Without them everything works except adding photos.
 
 To make someone the teacher of a house for real, use `pnpm houses:owner <house> <email>`. It shows whose account it is, and changes nothing until you add `--yes`. Check with the teacher first: emails are not verified yet, and teachers see their students' phone numbers.
@@ -99,5 +101,6 @@ To make someone the teacher of a house for real, use `pnpm houses:owner <house> 
 - **Tests never reach Stripe.** The real Stripe library talks to a small stand-in server (`tests/fake-stripe`).
 - **Login never says which part was wrong**, so it does not reveal who has an account. Sign up does say when an email is taken.
 - **Unapproved classes are kept in their own table**, so they can't be found or booked by mistake.
+- **A cancelled date closes first, then each booking is refunded on its own**, so stopping halfway loses nothing and nobody is refunded twice.
 - **Added photos are made again from scratch**, which removes the place where a phone took them.
 - **Changing the password logs out every other device**, in case someone else knew the old one.

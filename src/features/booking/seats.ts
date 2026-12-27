@@ -1,6 +1,14 @@
-import { and, eq, gt, ne, or, sql } from 'drizzle-orm'
+import { and, eq, gt, isNull, ne, or, sql } from 'drizzle-orm'
 import type { db } from '@/db/client'
 import { bookings, user, workshopRounds, workshops } from '@/db/schema'
+import { getBookingCutoff } from './cutoff'
+
+/** Not cancelled by the teacher. */
+export const isRoundOn = isNull(workshopRounds.cancelledAt)
+
+/** Rounds that anyone can still book. */
+export const isRoundBookable = (now: Date) =>
+  and(isRoundOn, gt(workshopRounds.startsAt, getBookingCutoff(now)))
 
 export type Transaction = Parameters<Parameters<typeof db.transaction>[0]>[0]
 
@@ -24,6 +32,7 @@ export const seatsTaken = sql<number>`coalesce(sum(${bookings.people}), 0)::int`
 export const lockPerson = (tx: Transaction, userId: string) =>
   tx.select({ id: user.id }).from(user).where(eq(user.id, userId)).for('no key update')
 
+/** Finds nothing once the round is cancelled, so it can't be booked, paid for or confirmed. */
 export async function lockRound(tx: Transaction, roundId: string) {
   const [round] = await tx
     .select({
@@ -34,7 +43,7 @@ export async function lockRound(tx: Transaction, roundId: string) {
     })
     .from(workshopRounds)
     .innerJoin(workshops, eq(workshops.id, workshopRounds.workshopId))
-    .where(eq(workshopRounds.id, roundId))
+    .where(and(eq(workshopRounds.id, roundId), isRoundOn))
     .for('no key update', { of: workshopRounds })
   return round
 }

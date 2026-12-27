@@ -31,6 +31,10 @@ export function formatBaht(satang: number): string {
 /** Counts whole days, so two dates can be compared by their day in Thailand (UTC+7 all year). */
 export const getBangkokDay = (date: Date) => Math.floor((date.getTime() + 7 * HOUR_MS) / DAY_MS)
 
+/** "2027-01-09", the date in Thailand, as date fields use it. */
+export const getBangkokDate = (date: Date) =>
+  new Date(date.getTime() + 7 * HOUR_MS).toISOString().slice(0, 10)
+
 function getParts(date: Date, locale: Locale) {
   const parts = new Intl.DateTimeFormat(DATE_LOCALES[locale], {
     timeZone: TIME_ZONE,

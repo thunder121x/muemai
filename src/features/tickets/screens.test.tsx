@@ -36,6 +36,9 @@ const ticket = (startsAt: string, change: Partial<Ticket> = {}): Ticket => ({
   status: 'confirmed',
   refundSatang: null,
   canReview: false,
+  isClassCancelled: false,
+  cancelReason: null,
+  isPaidByOther: false,
   startsAt: new Date(startsAt),
   workshop: WORKSHOP,
   ...change,
@@ -58,7 +61,7 @@ describe('TicketsScreen', () => {
       ticket('2027-01-04T17:30:00Z'),
       ticket('2027-01-09T03:00:00Z'),
     ]
-    show(<TicketsScreen upcoming={upcoming} past={[]} sent={[]} now={NOW} />)
+    show(<TicketsScreen upcoming={upcoming} past={[]} sent={[]} cancelled={[]} now={NOW} />)
 
     expect(screen.getByText('3 classes coming up')).toBeVisible()
     for (const text of ['Today', 'Tomorrow', 'In 5 days']) {
@@ -68,7 +71,13 @@ describe('TicketsScreen', () => {
 
   test('can’t be cancelled or sent once the class has started', () => {
     show(
-      <TicketsScreen upcoming={[ticket('2027-01-04T02:00:00Z')]} past={[]} sent={[]} now={NOW} />,
+      <TicketsScreen
+        upcoming={[ticket('2027-01-04T02:00:00Z')]}
+        past={[]}
+        sent={[]}
+        cancelled={[]}
+        now={NOW}
+      />,
     )
 
     expect(screen.getAllByRole('link').map((link) => link.textContent)).toEqual(['View ticket'])
@@ -79,7 +88,7 @@ describe('TicketsScreen', () => {
       ticket('2027-01-02T03:00:00Z', { id: 'a', canReview: true }),
       ticket('2027-01-01T03:00:00Z', { id: 'b' }),
     ]
-    show(<TicketsScreen upcoming={[]} past={past} sent={[]} now={NOW} />)
+    show(<TicketsScreen upcoming={[]} past={past} sent={[]} cancelled={[]} now={NOW} />)
 
     expect(screen.getByRole('link', { name: 'Write a review: Kanom' })).toHaveAttribute(
       'href',
@@ -90,12 +99,28 @@ describe('TicketsScreen', () => {
   })
 
   test('shows teachers the way to their classes', () => {
-    show(<TicketsScreen upcoming={[]} past={[]} sent={[]} now={NOW} ownHouse="Baan" />)
+    show(
+      <TicketsScreen upcoming={[]} past={[]} sent={[]} cancelled={[]} now={NOW} ownHouse="Baan" />,
+    )
 
     expect(screen.getByRole('link', { name: /You teach at Baan/ })).toHaveAttribute(
       'href',
       '/teach',
     )
+  })
+
+  test('says why the teacher cancelled, and who gets the money', () => {
+    const change = { status: 'cancelled', refundSatang: 130_000, isClassCancelled: true } as const
+    const cancelled = [
+      ticket('2027-01-09T03:00:00Z', { ...change, cancelReason: 'Teacher is ill' }),
+      ticket('2027-01-10T03:00:00Z', { ...change, isPaidByOther: true }),
+    ]
+    show(<TicketsScreen upcoming={[]} past={[]} sent={[]} cancelled={cancelled} now={NOW} />)
+
+    expect(screen.getByText('Baan says: Teacher is ill')).toBeVisible()
+    expect(screen.getByText('You get all of it back: ฿1,300')).toBeVisible()
+    expect(screen.getByText('The person who paid gets all of it back: ฿1,300')).toBeVisible()
+    expect(screen.queryByText(messages.tickets.emptyTitle)).toBeNull()
   })
 
   test('tells the person who paid what happened to a ticket they sent', () => {
@@ -104,11 +129,18 @@ describe('TicketsScreen', () => {
       ticket(start, { id: 'a' }),
       ticket(start, { id: 'b', status: 'cancelled', refundSatang: 65_000 }),
       ticket(start, { id: 'c', status: 'cancelled', refundSatang: 0 }),
+      ticket(start, {
+        id: 'd',
+        status: 'cancelled',
+        refundSatang: 90_000,
+        isClassCancelled: true,
+      }),
     ]
-    show(<TicketsScreen upcoming={[]} past={[]} sent={sent} now={NOW} />)
+    show(<TicketsScreen upcoming={[]} past={[]} sent={sent} cancelled={[]} now={NOW} />)
 
     expect(screen.getByText(/We’re sending ฿650 back to you/)).toBeVisible()
     expect(screen.getByText(messages.tickets.sentCancelled)).toBeVisible()
+    expect(screen.getByText(/The teacher cancelled this date.*฿900/)).toBeVisible()
     expect(screen.getByRole('heading', { name: messages.tickets.emptyTitle })).toBeVisible()
   })
 })

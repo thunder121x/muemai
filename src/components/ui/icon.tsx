@@ -2,6 +2,12 @@ import type { ReactNode } from 'react'
 
 const PATHS = {
   back: <path d="M15 5l-7 7 7 7" />,
+  calendar: (
+    <>
+      <rect x="4" y="5.5" width="16" height="15" rx="3" />
+      <path d="M4 10h16M8.5 3.5v4M15.5 3.5v4" />
+    </>
+  ),
   check: <path d="M5 12.5l4.5 4.5L19 7.5" />,
   hand: (
     <path d="M8 13V6a1.5 1.5 0 0 1 3 0v5M11 11V4.5a1.5 1.5 0 0 1 3 0V11M14 11V6a1.5 1.5 0 0 1 3 0v8a7 7 0 0 1-7 7c-2.5 0-3.8-1.2-5-3l-2-3.3a1.5 1.5 0 0 1 2.5-1.6L8 15" />

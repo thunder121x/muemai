@@ -6,13 +6,15 @@ import { CheckoutScreen } from '@/features/booking/checkout-screen'
 import type { BookingDetail } from '@/features/booking/queries'
 import { findOwnBooking } from '@/features/payment/find-booking'
 import { CancelledScreen } from '@/features/tickets/cancelled-screen'
+import { ClassCancelledScreen } from '@/features/tickets/class-cancelled-screen'
 import { Link } from '@/i18n/navigation'
 
 type CheckoutPageProps = { params: Promise<{ id: string }> }
 
-type View = 'booked' | 'cancelled' | 'held' | 'refunded' | 'expired'
+type View = 'classCancelled' | 'booked' | 'cancelled' | 'held' | 'refunded' | 'expired'
 
-function getView({ status, isHeld, paidAt }: BookingDetail): View {
+function getView({ status, isHeld, paidAt, isClassCancelled }: BookingDetail): View {
+  if (isClassCancelled) return 'classCancelled'
   if (status === 'confirmed') return 'booked'
   if (status === 'cancelled') return 'cancelled'
   if (isHeld) return 'held'
@@ -25,6 +27,7 @@ const findBooking = async (params: CheckoutPageProps['params']) =>
 export async function generateMetadata({ params }: CheckoutPageProps): Promise<Metadata> {
   const [booking, t] = await Promise.all([findBooking(params), getTranslations()])
   const title = {
+    classCancelled: () => t('tickets.classCancelled'),
     booked: () => t('booked.title'),
     cancelled: () => t('cancel.doneTitle'),
     held: () => t('checkout.title'),
@@ -37,6 +40,7 @@ export async function generateMetadata({ params }: CheckoutPageProps): Promise<M
 export default async function CheckoutPage({ params }: CheckoutPageProps) {
   const [booking, t] = await Promise.all([findBooking(params), getTranslations('checkout')])
   const view = getView(booking)
+  if (view === 'classCancelled') return <ClassCancelledScreen booking={booking} />
   if (view === 'booked') return <BookedScreen booking={booking} />
   if (view === 'cancelled') return <CancelledScreen booking={booking} />
   if (view === 'held') return <CheckoutScreen booking={booking} now={new Date()} />

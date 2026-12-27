@@ -2,7 +2,7 @@ import { and, eq } from 'drizzle-orm'
 import { db } from '@/db/client'
 import { bookings, workshopRounds } from '@/db/schema'
 import { releaseBooking } from '@/features/booking/hold'
-import { lockPerson } from '@/features/booking/seats'
+import { isRoundOn, lockPerson } from '@/features/booking/seats'
 import { settlePayment } from '@/features/payment/settle-payment'
 import { getRefundSatang } from '@/features/workshops/refund'
 import { describeError } from '@/lib/describe-error'
@@ -57,8 +57,11 @@ async function saveCancellation({
           eq(bookings.id, bookingId),
           eq(bookings.userId, userId),
           eq(bookings.status, 'confirmed'),
+          // The teacher's own cancellation gives back everything, so this waits for it.
+          isRoundOn,
         ),
       )
+      .for('no key update', { of: workshopRounds })
     if (!booking || booking.startsAt <= now) return { result: 'closed' }
 
     const refundSatang = getRefundSatang(

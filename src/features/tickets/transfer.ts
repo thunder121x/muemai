@@ -3,7 +3,7 @@ import { and, eq, gt, inArray, sql } from 'drizzle-orm'
 import { db } from '@/db/client'
 import { bookingGuests, bookings, workshopRounds } from '@/db/schema'
 import { getBooking } from '@/features/booking/queries'
-import { lockPerson } from '@/features/booking/seats'
+import { isRoundOn, lockPerson } from '@/features/booking/seats'
 import type { Locale } from '@/i18n/routing'
 
 const TOKEN_BYTES = 32
@@ -15,7 +15,10 @@ const hashToken = (token: string) => createHash('sha256').update(token).digest('
 
 /** Rounds that have not started. A ticket can change hands until then. */
 const openRounds = (now: Date) =>
-  db.select({ id: workshopRounds.id }).from(workshopRounds).where(gt(workshopRounds.startsAt, now))
+  db
+    .select({ id: workshopRounds.id })
+    .from(workshopRounds)
+    .where(and(isRoundOn, gt(workshopRounds.startsAt, now)))
 
 /** Makes the secret part of a link that hands over a ticket. Any earlier link stops working. */
 export async function createTransfer({

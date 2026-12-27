@@ -8,7 +8,7 @@ import {
   pgTable,
   text,
   timestamp,
-  unique,
+  uniqueIndex,
   uuid,
 } from 'drizzle-orm/pg-core'
 import { CRAFTS } from '../../features/workshops/crafts'
@@ -88,10 +88,17 @@ export const workshopRounds = pgTable(
     startsAt: timestamp('starts_at', { withTimezone: true }).notNull(),
     endsAt: timestamp('ends_at', { withTimezone: true }).notNull(),
     capacity: integer('capacity').notNull(),
+    /** Set when the teacher cancels it. Nobody can book it any more, and everyone gets their money back. */
+    cancelledAt: timestamp('cancelled_at', { withTimezone: true }),
+    /** The teacher's words to the people who booked. */
+    cancelReason: text('cancel_reason'),
     createdAt,
   },
   (table) => [
-    unique('workshop_rounds_workshop_start_unique').on(table.workshopId, table.startsAt),
+    // A cancelled time can be opened again.
+    uniqueIndex('workshop_rounds_workshop_start_unique')
+      .on(table.workshopId, table.startsAt)
+      .where(sql`${table.cancelledAt} is null`),
     index('workshop_rounds_starts_at_idx').on(table.startsAt),
     check('workshop_rounds_capacity_positive', sql`${table.capacity} > 0`),
     check('workshop_rounds_ends_after_start', sql`${table.endsAt} > ${table.startsAt}`),

@@ -1,8 +1,7 @@
 import { and, asc, eq, exists, gte, inArray, lt, lte, not, sql, type SQL } from 'drizzle-orm'
 import { db } from '@/db/client'
 import { bookings, houses, workshopRounds, workshops } from '@/db/schema'
-import { getBookingCutoff } from '@/features/booking/cutoff'
-import { seatsTaken, takesSeats } from '@/features/booking/seats'
+import { isRoundBookable, seatsTaken, takesSeats } from '@/features/booking/seats'
 import type { Locale } from '@/i18n/routing'
 import { BUDGET_SATANG, type Filters } from './filters'
 import { getPeriodRange } from './period'
@@ -81,7 +80,7 @@ function getRoundConditions({ when, weekends }: Filters, now: Date, userId?: str
   )
 
   return [
-    sql`${workshopRounds.startsAt} > ${getBookingCutoff(now)}`,
+    isRoundBookable(now),
     range && gte(workshopRounds.startsAt, range.from),
     range && lt(workshopRounds.startsAt, range.to),
     weekends && inArray(weekday, SATURDAY_AND_SUNDAY),

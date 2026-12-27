@@ -5,9 +5,13 @@ import type { Locale } from '@/i18n/routing'
 
 const MAX_TICKETS = 50
 
+/** Both are set to the same moment. Someone who had already cancelled has an earlier one. */
+const isCancelledByHouse = sql`${workshopRounds.cancelledAt} is not null and ${bookings.cancelledAt} = ${workshopRounds.cancelledAt}`
+
 /**
  * Paid classes: the ones to come, soonest first, the ones that are over, latest first,
- * and the ones to come that this person paid for but sent to a friend, who may have cancelled.
+ * the ones to come that this person paid for but sent to a friend, who may have cancelled,
+ * and the ones to come that the teacher cancelled.
  */
 export async function getTickets(userId: string, locale: Locale, now = new Date()) {
   const isThai = locale === 'th'
@@ -18,6 +22,11 @@ export async function getTickets(userId: string, locale: Locale, now = new Date(
         people: bookings.people,
         status: bookings.status,
         refundSatang: bookings.refundSatang,
+        /** The teacher cancelled the class, rather than the person who booked. */
+        isClassCancelled: sql<boolean>`${isCancelledByHouse}`,
+        cancelReason: workshopRounds.cancelReason,
+        /** Sent by a friend, so any refund goes to them. */
+        isPaidByOther: sql<boolean>`${bookings.paidByUserId} is not null and ${bookings.paidByUserId} <> ${userId}`,
         /** The teacher checked them in, and they have not written one yet. */
         canReview: sql<boolean>`${bookings.checkedInAt} is not null and ${reviews.id} is null and ${houses.ownerId} is distinct from ${userId}`,
         startsAt: workshopRounds.startsAt,
@@ -45,7 +54,7 @@ export async function getTickets(userId: string, locale: Locale, now = new Date(
     inArray(bookings.status, ['confirmed', 'cancelled']),
   )
 
-  const [upcoming, past, sent] = await Promise.all([
+  const [upcoming, past, sent, cancelled] = await Promise.all([
     selectTickets()
       .where(and(isMine, gt(workshopRounds.endsAt, now)))
       .orderBy(asc(workshopRounds.startsAt))
@@ -58,8 +67,19 @@ export async function getTickets(userId: string, locale: Locale, now = new Date(
       .where(and(isSent, gt(workshopRounds.endsAt, now)))
       .orderBy(asc(workshopRounds.startsAt))
       .limit(MAX_TICKETS),
+    selectTickets()
+      .where(
+        and(
+          eq(bookings.userId, userId),
+          eq(bookings.status, 'cancelled'),
+          isCancelledByHouse,
+          gt(workshopRounds.endsAt, now),
+        ),
+      )
+      .orderBy(asc(workshopRounds.startsAt))
+      .limit(MAX_TICKETS),
   ])
-  return { upcoming, past, sent }
+  return { upcoming, past, sent, cancelled }
 }
 
 export type Ticket = Awaited<ReturnType<typeof getTickets>>['upcoming'][number]

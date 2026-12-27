@@ -1,8 +1,7 @@
-import { and, asc, eq, gt, min } from 'drizzle-orm'
+import { and, asc, eq, min } from 'drizzle-orm'
 import { db } from '@/db/client'
 import { bookings, houses, workshopRounds, workshops } from '@/db/schema'
-import { getBookingCutoff } from '@/features/booking/cutoff'
-import { seatsTaken, takesSeats } from '@/features/booking/seats'
+import { isRoundBookable, seatsTaken, takesSeats } from '@/features/booking/seats'
 import type { Locale } from '@/i18n/routing'
 
 const DEFAULT_LIMIT = 3
@@ -31,12 +30,7 @@ export async function getUpcomingBeginnerWorkshops(
     .from(workshops)
     .innerJoin(houses, eq(houses.id, workshops.houseId))
     .innerJoin(workshopRounds, eq(workshopRounds.workshopId, workshops.id))
-    .where(
-      and(
-        eq(workshops.isBeginnerFriendly, true),
-        gt(workshopRounds.startsAt, getBookingCutoff(now)),
-      ),
-    )
+    .where(and(eq(workshops.isBeginnerFriendly, true), isRoundBookable(now)))
     .groupBy(workshops.id, houses.id)
     .orderBy(asc(nextStart), asc(workshops.slug))
     .limit(limit)
@@ -116,7 +110,7 @@ function getRounds(workshopId: string, { now, roundLimit, userId, roundId }: Rou
     .where(
       and(
         eq(workshopRounds.workshopId, workshopId),
-        gt(workshopRounds.startsAt, getBookingCutoff(now)),
+        isRoundBookable(now),
         roundId ? eq(workshopRounds.id, roundId) : undefined,
       ),
     )

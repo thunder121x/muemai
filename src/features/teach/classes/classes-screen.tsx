@@ -1,8 +1,8 @@
 import Image from 'next/image'
 import { useTranslations } from 'next-intl'
-import { WideScreen } from '@/components/layout/wide-screen'
 import { Icon } from '@/components/ui/icon'
 import { Link } from '@/i18n/navigation'
+import { TeachFrame } from '../teach-frame'
 import type { OwnClass } from './queries'
 import { StatusTags } from './status-tag'
 
@@ -12,7 +12,7 @@ export function ClassesScreen({ house, classes }: ClassesScreenProps) {
   const t = useTranslations('classes')
 
   return (
-    <WideScreen title={t('title')} lead={house} backHref="/teach">
+    <TeachFrame title={t('title')} lead={house} current="house">
       <div className="flex max-w-[820px] flex-col items-start gap-5">
         <Link href="/teach/classes/new" className="mm-btn">
           <Icon name="plus" />
@@ -30,7 +30,7 @@ export function ClassesScreen({ house, classes }: ClassesScreenProps) {
           </ul>
         )}
       </div>
-    </WideScreen>
+    </TeachFrame>
   )
 }
 

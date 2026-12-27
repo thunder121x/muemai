@@ -1,7 +1,7 @@
-import { and, eq, gt, max, sql } from 'drizzle-orm'
+import { and, eq, max, sql } from 'drizzle-orm'
 import { db } from '@/db/client'
 import { houses, workshopRounds, workshops } from '@/db/schema'
-import { getBookingCutoff } from '@/features/booking/cutoff'
+import { isRoundBookable } from '@/features/booking/seats'
 import { getReviews, getReviewSummary } from '@/features/reviews/queries'
 import { searchWorkshops } from '@/features/search/queries'
 import type { Locale } from '@/i18n/routing'
@@ -36,10 +36,7 @@ export async function getHouse(
     .leftJoin(workshops, eq(workshops.houseId, houses.id))
     .leftJoin(
       workshopRounds,
-      and(
-        eq(workshopRounds.workshopId, workshops.id),
-        gt(workshopRounds.startsAt, getBookingCutoff(now)),
-      ),
+      and(eq(workshopRounds.workshopId, workshops.id), isRoundBookable(now)),
     )
     .where(eq(houses.slug, slug))
     .groupBy(houses.id)

@@ -18,7 +18,7 @@ export async function GET(_request: Request, { params }: CalendarContext): Promi
 
   const session = await getSession()
   const booking = session && (await getBooking(bookingId.data, session.user.id, locale))
-  if (booking?.status !== 'confirmed') return notFound()
+  if (booking?.status !== 'confirmed' || booking.isClassCancelled) return notFound()
 
   const { workshop, startsAt, endsAt } = booking
   const file = buildCalendar({

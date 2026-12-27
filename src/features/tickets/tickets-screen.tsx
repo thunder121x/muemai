@@ -6,6 +6,7 @@ import { Icon } from '@/components/ui/icon'
 import { CRAFT_ART } from '@/features/workshops/crafts'
 import { Link } from '@/i18n/navigation'
 import { formatBaht, formatDay, formatRoundStart } from '@/lib/format'
+import { CancelledClasses } from './cancelled-classes'
 import type { getTickets, Ticket } from './queries'
 import { TicketCard } from './ticket-card'
 
@@ -17,7 +18,14 @@ type TicketsScreenProps = Awaited<ReturnType<typeof getTickets>> & {
   ownHouse?: string
 }
 
-export function TicketsScreen({ upcoming, past, sent, now, ownHouse }: TicketsScreenProps) {
+export function TicketsScreen({
+  upcoming,
+  past,
+  sent,
+  cancelled,
+  now,
+  ownHouse,
+}: TicketsScreenProps) {
   const t = useTranslations('tickets')
 
   return (
@@ -41,10 +49,11 @@ export function TicketsScreen({ upcoming, past, sent, now, ownHouse }: TicketsSc
           </p>
           <div className="relative flex max-w-[960px] flex-col gap-3 md:gap-5">
             {ownHouse && <TeacherEntry house={ownHouse} />}
+            <CancelledClasses tickets={cancelled} />
             {upcoming.map((ticket) => (
               <TicketCard key={ticket.id} ticket={ticket} now={now} />
             ))}
-            {upcoming.length === 0 && <NoTickets />}
+            {upcoming.length + cancelled.length === 0 && <NoTickets />}
             {sent.length > 0 && <SentTickets tickets={sent} />}
             {past.length > 0 && <PastTickets tickets={past} />}
           </div>
@@ -93,7 +102,7 @@ function SentTickets({ tickets }: { tickets: readonly Ticket[] }) {
     <section className="mt-4">
       <h2 className="title-m mb-3">{t('sent')}</h2>
       <ul className="flex flex-col gap-3">
-        {tickets.map(({ id, status, refundSatang, startsAt, workshop }) => (
+        {tickets.map(({ id, status, refundSatang, isClassCancelled, startsAt, workshop }) => (
           <li key={id} className="mm-row">
             <Image src={CRAFT_ART[workshop.craft]} alt="" width={64} height={64} />
             <span className="mm-row__main">
@@ -102,7 +111,9 @@ function SentTickets({ tickets }: { tickets: readonly Ticket[] }) {
               {status === 'cancelled' && (
                 <small>
                   {refundSatang
-                    ? t('sentRefund', { amount: formatBaht(refundSatang) })
+                    ? t(isClassCancelled ? 'sentClassCancelled' : 'sentRefund', {
+                        amount: formatBaht(refundSatang),
+                      })
                     : t('sentCancelled')}
                 </small>
               )}

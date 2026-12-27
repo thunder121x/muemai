@@ -76,7 +76,8 @@ test('checks in a guest, and says so when it could not be saved', async () => {
   expect(setAttendance).toHaveBeenCalledWith({ bookingId: 'b1', position: 2, isPresent: true })
   expect(await screen.findByRole('alert')).toHaveTextContent(t.gone)
 
-  await userEvent.click(screen.getByRole('button', { name: 'Check in: Ton' }))
+  // The button goes back a moment after the message appears.
+  await userEvent.click(await screen.findByRole('button', { name: 'Check in: Ton' }))
   expect(push).toHaveBeenCalledWith('/login?next=%2Fteach%2Fr1')
 })
 

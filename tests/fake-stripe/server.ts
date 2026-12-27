@@ -186,6 +186,7 @@ export function createFakeStripe() {
     /** Satang given back for a session. */
     getRefunded: (sessionId: string) => getRefunded(`pi_${sessionId}`),
     countRefunds: () => refunds.length,
+    getRefunds: (): readonly number[] => refunds.map(({ amount }) => amount),
     sessions: () => [...sessions.values()],
     setDown: (value: boolean) => {
       isDown = value

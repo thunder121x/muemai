@@ -1,6 +1,7 @@
 import { and, asc, desc, eq, gt, isNotNull, isNull, lte, or, sql } from 'drizzle-orm'
 import { db } from '@/db/client'
 import { bookings, houses, reviews, user, workshopRounds, workshops } from '@/db/schema'
+import { isRoundOn } from '@/features/booking/seats'
 import { searchWorkshops } from '@/features/search/queries'
 import { getOldestEnd } from '@/features/teach/check-in-window'
 import type { Craft } from '@/features/workshops/crafts'
@@ -16,7 +17,7 @@ const appearedAt = sql<Date>`greatest(${bookings.checkedInAt}, ${workshopRounds.
 )
 
 const isPaidBy = (userId: string) =>
-  and(eq(bookings.userId, userId), eq(bookings.status, 'confirmed'))
+  and(eq(bookings.userId, userId), eq(bookings.status, 'confirmed'), isRoundOn)
 const isAttended = (now: Date) =>
   and(isNotNull(bookings.checkedInAt), lte(workshopRounds.endsAt, now))
 const canReview = (userId: string) =>

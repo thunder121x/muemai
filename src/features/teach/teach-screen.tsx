@@ -2,11 +2,11 @@ import Image from 'next/image'
 import { useLocale, useTranslations } from 'next-intl'
 import { Icon } from '@/components/ui/icon'
 import { Meter } from '@/components/ui/meter'
-import { PanelScreen } from '@/features/tickets/panel-screen'
 import { CRAFT_ART } from '@/features/workshops/crafts'
 import { Link } from '@/i18n/navigation'
 import { formatRoundStart, formatTime, getBangkokDay } from '@/lib/format'
 import type { TeachingRound } from './queries'
+import { TeachFrame } from './teach-frame'
 
 type TeachScreenProps = { house: string; rounds: readonly TeachingRound[]; now: Date }
 
@@ -20,24 +20,24 @@ export function TeachScreen({ house, rounds, now }: TeachScreenProps) {
   const recent = rounds.filter(isOver).toReversed()
 
   return (
-    <PanelScreen title={teachesToday || today.length > 0 ? t('today') : t('noToday')}>
-      <p className="-mt-4 mb-4">{house}</p>
+    <TeachFrame
+      title={teachesToday || today.length > 0 ? t('today') : t('noToday')}
+      lead={house}
+      current="today"
+    >
       <div className="flex flex-col gap-3">
         {today.map((round) => (
           <TodayCard key={round.id} round={round} />
         ))}
         <RoundList title={t('recent')} rounds={recent} />
         <RoundList title={t('coming')} rounds={coming} />
-        <Link href="/teach/classes" className="mm-row order-last mt-3">
-          <span className="mm-row__main">
-            {t('classes')}
-            <small>{t('classesHint')}</small>
-          </span>
-          <Icon name="next" size={20} />
-        </Link>
         {today.length + coming.length === 0 && <p className="mm-note">{t('noRounds')}</p>}
+        <Link href="/teach/rounds" className="mm-btn mm-btn--soft mt-2 self-start">
+          <Icon name="plus" size={20} />
+          {t('openRound')}
+        </Link>
       </div>
-    </PanelScreen>
+    </TeachFrame>
   )
 }
 

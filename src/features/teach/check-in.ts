@@ -3,6 +3,7 @@ import { z } from 'zod'
 import { db } from '@/db/client'
 import { bookingGuests, bookings, houses, workshopRounds, workshops } from '@/db/schema'
 import { bookingIdSchema } from '@/features/booking/schemas'
+import { isRoundOn } from '@/features/booking/seats'
 import { getLatestStart, getOldestEnd } from './check-in-window'
 
 /** The person who booked is number 1. Their guests follow. */
@@ -32,6 +33,7 @@ export async function checkIn({
     .where(
       and(
         eq(houses.ownerId, teacherId),
+        isRoundOn,
         lte(workshopRounds.startsAt, getLatestStart(now)),
         gt(workshopRounds.endsAt, getOldestEnd(now)),
       ),

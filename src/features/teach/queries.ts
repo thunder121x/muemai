@@ -1,7 +1,7 @@
 import { and, asc, eq, gt, lt } from 'drizzle-orm'
 import { db } from '@/db/client'
 import { bookingGuests, bookings, houses, user, workshopRounds, workshops } from '@/db/schema'
-import { seatsTaken } from '@/features/booking/seats'
+import { isRoundOn, seatsTaken } from '@/features/booking/seats'
 import type { Locale } from '@/i18n/routing'
 import { getOldestEnd, isCheckInOpen } from './check-in-window'
 
@@ -42,6 +42,7 @@ export async function getTeachingRounds(houseId: string, locale: Locale, now = n
     .where(
       and(
         eq(workshops.houseId, houseId),
+        isRoundOn,
         gt(workshopRounds.endsAt, getOldestEnd(now)),
         lt(workshopRounds.startsAt, new Date(now.getTime() + DAYS_AHEAD_MS)),
       ),
@@ -79,6 +80,7 @@ export async function getAttendance({
       and(
         eq(workshopRounds.id, roundId),
         eq(houses.ownerId, userId),
+        isRoundOn,
         gt(workshopRounds.endsAt, getOldestEnd(now)),
       ),
     )

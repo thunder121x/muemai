@@ -78,6 +78,13 @@
       "when": 1798382097873,
       "tag": "0010_classes_and_photos",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1798383451868,
+      "tag": "0011_cancelled_rounds",
+      "breakpoints": true
     }
   ]
 }
