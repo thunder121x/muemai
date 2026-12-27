@@ -27,6 +27,9 @@ export const houses = pgTable('houses', {
   districtEn: text('district_en').notNull(),
   provinceTh: text('province_th').notNull(),
   provinceEn: text('province_en').notNull(),
+  /** The teacher's own words: what they do and why they teach. */
+  storyTh: text('story_th').notNull().default(''),
+  storyEn: text('story_en').notNull().default(''),
   /** Every house teaches in Thai. */
   teachesInEnglish: boolean('teaches_in_english').notNull().default(false),
   createdAt,

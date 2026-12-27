@@ -10,7 +10,5 @@ const PLANNED_PAGES: ReadonlySet<string> = new Set([
 
 export function isPlannedPage(segments: readonly string[]): boolean {
   const [first = '', ...rest] = segments
-  if (first === 'houses') return rest.length === 1
-
   return PLANNED_PAGES.has(first) && rest.length === 0
 }

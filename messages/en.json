@@ -120,6 +120,19 @@
     "pickAgain": "The day you picked is no longer free. Pick another one.",
     "tooManyHolds": "You’ve held seats too many times. Try again in a while."
   },
+  "house": {
+    "storyTitle": "The teacher’s story",
+    "people": "{count}",
+    "perRound": "people at most",
+    "alone": "Solo",
+    "aloneOk": "is fine",
+    "thai": "Thai",
+    "thaiEnglish": "Thai, English",
+    "languages": "taught in",
+    "classes": "Classes at this house",
+    "noClasses": "No open classes here right now. Come back soon.",
+    "description": "Workshops with {name}, {province}"
+  },
   "checkout": {
     "title": "Who’s coming?",
     "back": "Back to the workshop",

@@ -15,13 +15,15 @@ type SearchOptions = {
   now?: Date
   /** Seats this person is holding still count as free for them, as on the workshop page. */
   userId?: string
+  /** Only the classes of this house. */
+  houseId?: string
 }
 
 /** Workshops with a round that fits the search and still has a seat, soonest first. */
 export async function searchWorkshops(
   filters: Filters,
   locale: Locale,
-  { now = new Date(), userId }: SearchOptions = {},
+  { now = new Date(), userId, houseId }: SearchOptions = {},
 ) {
   const isThai = locale === 'th'
 
@@ -42,7 +44,13 @@ export async function searchWorkshops(
     .from(workshops)
     .innerJoin(houses, eq(houses.id, workshops.houseId))
     .innerJoin(workshopRounds, eq(workshopRounds.workshopId, workshops.id))
-    .where(and(...getWorkshopConditions(filters), ...getRoundConditions(filters, now, userId)))
+    .where(
+      and(
+        houseId ? eq(workshops.houseId, houseId) : undefined,
+        ...getWorkshopConditions(filters),
+        ...getRoundConditions(filters, now, userId),
+      ),
+    )
     .orderBy(workshops.id, asc(workshopRounds.startsAt))
     .as('found')
 

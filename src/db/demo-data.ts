@@ -20,6 +20,10 @@ export const DEMO_HOUSES = [
     districtEn: 'Phra Nakhon',
     provinceTh: 'กรุงเทพฯ',
     provinceEn: 'Bangkok',
+    storyTh:
+      'บ้านเราทำขนมครกกินกันมาตั้งแต่รุ่นยาย เตาถ่านใบเดิมยังใช้อยู่ทุกวัน อยากให้คนที่ไม่เคยเข้าครัวได้ลองแคะขนมร้อน ๆ จากเตาเองสักครั้ง',
+    storyEn:
+      'Our family has made kanom krok since my grandmother’s time, and we still light the same charcoal stove. I want people who never cook to lift a hot one off the stove themselves.',
     teachesInEnglish: true,
   },
   {
@@ -30,6 +34,9 @@ export const DEMO_HOUSES = [
     districtEn: 'Mueang',
     provinceTh: 'เชียงใหม่',
     provinceEn: 'Chiang Mai',
+    storyTh: 'ครัวนี้เริ่มจากการสอนเพื่อนบ้านทำกับข้าว เราเชื่อว่าอาหารไทยไม่ได้ยาก แค่ต้องมีคนยืนข้าง ๆ ตอนลองครั้งแรก',
+    storyEn:
+      'This kitchen began with teaching the neighbours to cook. Thai food isn’t hard. You just need someone beside you the first time.',
     teachesInEnglish: true,
   },
   {
@@ -40,6 +47,10 @@ export const DEMO_HOUSES = [
     districtEn: 'Mueang',
     provinceTh: 'ภูเก็ต',
     provinceEn: 'Phuket',
+    storyTh:
+      'เราตำพริกแกงเองทุกเช้า เสียงครกคือเสียงของบ้านนี้ อยากให้ทุกคนได้รู้ว่าพริกแกงสดหอมต่างจากของในซองแค่ไหน',
+    storyEn:
+      'We pound our curry paste every morning, and the mortar is the sound of this house. Come and smell how different a fresh paste is from a packet.',
     teachesInEnglish: false,
   },
   {
@@ -50,6 +61,9 @@ export const DEMO_HOUSES = [
     districtEn: 'Pak Kret',
     provinceTh: 'นนทบุรี',
     provinceEn: 'Nonthaburi',
+    storyTh: 'ใบแรกที่เราปั้นก็เบี้ยวเหมือนกัน ทุกวันนี้ยังเก็บไว้บนชั้น ที่นี่ไม่มีหม้อที่ผิด มีแต่หม้อใบแรกกับใบต่อไป',
+    storyEn:
+      'My first pot was wonky too, and it still sits on the shelf. There are no wrong pots here, only first ones and next ones.',
     teachesInEnglish: true,
   },
   {
@@ -60,6 +74,9 @@ export const DEMO_HOUSES = [
     districtEn: 'Mueang',
     provinceTh: 'สกลนคร',
     provinceEn: 'Sakon Nakhon',
+    storyTh: 'เราดูแลหม้อครามเหมือนดูแลต้นไม้ ต้องคุยกับมันทุกวัน อยากชวนมาดูสีน้ำเงินที่เกิดจากใบไม้จริง ๆ',
+    storyEn:
+      'We look after our indigo pot like a plant, a little every day. Come and see a blue that really does come from leaves.',
     teachesInEnglish: false,
   },
   {
@@ -70,6 +87,9 @@ export const DEMO_HOUSES = [
     districtEn: 'San Kamphaeng',
     provinceTh: 'เชียงใหม่',
     provinceEn: 'Chiang Mai',
+    storyTh: 'เราวาดร่มมาตั้งแต่ยังถือพู่กันไม่ถนัด ชอบตอนที่คนบอกว่าวาดรูปไม่เป็น แล้วกางร่มของตัวเองออกมายิ้ม',
+    storyEn:
+      'I have painted umbrellas since I could barely hold a brush. My favourite moment is when someone who “can’t draw” opens their own umbrella and smiles.',
     teachesInEnglish: true,
   },
   {
@@ -80,6 +100,9 @@ export const DEMO_HOUSES = [
     districtEn: 'Pak Thong Chai',
     provinceTh: 'นครราชสีมา',
     provinceEn: 'Nakhon Ratchasima',
+    storyTh: 'กี่ตัวนี้อยู่ใต้ถุนบ้านมาก่อนเราเกิด เราทอผ้าช้า ๆ และสอนช้า ๆ เหมือนกัน',
+    storyEn:
+      'This loom stood under the house before I was born. We weave slowly, and we teach slowly too.',
     teachesInEnglish: false,
   },
   {
@@ -90,6 +113,9 @@ export const DEMO_HOUSES = [
     districtEn: 'Hua Hin',
     provinceTh: 'ประจวบคีรีขันธ์',
     provinceEn: 'Prachuap Khiri Khan',
+    storyTh: 'เราสอนมวยแบบไม่ต้องเจ็บตัว เริ่มจากยืนให้มั่น หายใจให้เป็น แล้วค่อยออกหมัดแรก',
+    storyEn:
+      'We teach Muay Thai without anyone getting hurt. First you stand firm, then you breathe, then you throw your first punch.',
     teachesInEnglish: true,
   },
 ] as const

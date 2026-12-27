@@ -16,7 +16,11 @@ async function seed() {
         .values([...DEMO_HOUSES])
         .onConflictDoUpdate({
           target: houses.slug,
-          set: { teachesInEnglish: sql`excluded.teaches_in_english` },
+          set: {
+            storyTh: sql`excluded.story_th`,
+            storyEn: sql`excluded.story_en`,
+            teachesInEnglish: sql`excluded.teaches_in_english`,
+          },
         })
         .returning({ id: houses.id, slug: houses.slug })
       const houseIds = new Map(savedHouses.map(({ id, slug }) => [slug, id]))
