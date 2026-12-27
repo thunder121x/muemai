@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { getLocale, getTranslations } from 'next-intl/server'
 import { AccountScreen } from '@/features/account/account-screen'
+import { getIsAdmin } from '@/features/admin/admins'
 import { getProfile } from '@/features/account/profile'
 import { getSession } from '@/features/auth/session'
 import { getStains } from '@/features/hand/queries'
@@ -20,11 +21,12 @@ export default async function AccountPage() {
 
   const { id } = session.user
   const now = new Date()
-  const [profile, stains, tickets, house] = await Promise.all([
+  const [profile, stains, tickets, house, isAdmin] = await Promise.all([
     getProfile(id),
     getStains(id, locale, now),
     getTickets(id, locale, now),
     getOwnHouse(id, locale),
+    getIsAdmin(id),
   ])
   return (
     <AccountScreen
@@ -33,6 +35,7 @@ export default async function AccountPage() {
       crafts={stains.map(({ craft }) => craft)}
       waitingClasses={tickets.upcoming.length}
       ownHouse={house?.name}
+      isAdmin={isAdmin}
     />
   )
 }

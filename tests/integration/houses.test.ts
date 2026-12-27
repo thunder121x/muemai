@@ -41,6 +41,8 @@ async function addClass(houseId: string, slug: string, { start, capacity, isSolo
       imageAltTh: 'ภาพ',
       imageAltEn: 'Photo',
       priceSatang: 65_000,
+      durationMinutes: 180,
+      groupSize: 8,
     })
     .returning()
   const startsAt = new Date(start)

@@ -16,10 +16,11 @@ type AccountScreenProps = {
   waitingClasses: number
   /** Only for teachers. */
   ownHouse?: string
+  isAdmin?: boolean
 }
 
 export function AccountScreen(props: AccountScreenProps) {
-  const { fullName, email, crafts, waitingClasses, ownHouse } = props
+  const { fullName, email, crafts, waitingClasses, ownHouse, isAdmin } = props
   const t = useTranslations()
 
   return (
@@ -62,6 +63,14 @@ export function AccountScreen(props: AccountScreenProps) {
                   icon="home"
                   title={t('account.teach')}
                   hint={t('account.teachHint', { house: ownHouse })}
+                />
+              )}
+              {isAdmin && (
+                <Row
+                  href="/admin/classes"
+                  icon="check"
+                  title={t('admin.title')}
+                  hint={t('admin.hint')}
                 />
               )}
               <SignOutButton className="mm-row w-full text-left">

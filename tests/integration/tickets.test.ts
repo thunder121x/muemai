@@ -98,6 +98,8 @@ beforeEach(async () => {
       imageAltTh: 'ภาพ',
       imageAltEn: 'Photo',
       priceSatang: TOTAL / 2,
+      durationMinutes: 180,
+      groupSize: 8,
       isBeginnerFriendly: true,
     })
     .returning()

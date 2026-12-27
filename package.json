@@ -24,11 +24,13 @@
     "db:migrate": "drizzle-kit migrate",
     "db:seed": "tsx src/db/seed.ts",
     "houses:owner": "tsx src/features/teach/set-owner.ts",
+    "admin:add": "tsx src/features/admin/set-admin.ts",
     "demo:attend": "tsx src/db/demo-attend.ts",
     "payments:retry-refunds": "tsx src/features/payment/retry-refunds.ts"
   },
   "dependencies": {
     "@hookform/resolvers": "^7.0.29",
+    "aws4fetch": "^1.0.20",
     "better-auth": "~1.7.32",
     "dotenv": "^18.0.10",
     "drizzle-orm": "~0.45.4",
@@ -38,6 +40,7 @@
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-hook-form": "^7.94.0",
+    "sharp": "^0.35.6",
     "stripe": "^23.4.0",
     "zod": "^4.6.7"
   },

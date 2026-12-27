@@ -7,6 +7,10 @@ const VALID = {
   STRIPE_SECRET_KEY: '',
   STRIPE_WEBHOOK_SECRET: '',
   STRIPE_API_URL: '',
+  S3_ENDPOINT: '',
+  S3_BUCKET: '',
+  S3_ACCESS_KEY_ID: '',
+  S3_SECRET_ACCESS_KEY: '',
 }
 const KEYS = { STRIPE_SECRET_KEY: 'sk_test_1', STRIPE_WEBHOOK_SECRET: 'whsec_1' }
 
@@ -32,4 +36,17 @@ test.each([
 ])('refuses %s, without repeating the value', async (_, change) => {
   await expect(readEnv(change)).rejects.toThrow(/STRIPE_/)
   await expect(readEnv(change)).rejects.not.toThrow(/live_secret|evil/)
+})
+
+test('needs all of the photo storage settings, or none', async () => {
+  const storage = {
+    S3_ENDPOINT: 'http://127.0.0.1:8333',
+    S3_BUCKET: 'photos',
+    S3_ACCESS_KEY_ID: 'id',
+    S3_SECRET_ACCESS_KEY: 'secret-value',
+  }
+  expect(await readEnv(storage)).toMatchObject(storage)
+
+  vi.resetModules()
+  await expect(readEnv({ ...storage, S3_BUCKET: '' })).rejects.toThrow(/S3_ENDPOINT: set all four/)
 })

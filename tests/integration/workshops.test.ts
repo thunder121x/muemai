@@ -24,6 +24,8 @@ async function addWorkshop(
       imageAltTh: 'ภาพ',
       imageAltEn: 'Photo',
       priceSatang: 65_000,
+      durationMinutes: 180,
+      groupSize: 8,
       descriptionTh: `เกี่ยวกับ ${slug}`,
       descriptionEn: `About ${slug}`,
       includedTh: ['ผ้ากันเปื้อน', 'ขนม'],

@@ -30,6 +30,8 @@ async function addRound(craft: Craft, days: number, slug = `${craft}${days}`) {
       imageAltTh: 'ภาพ',
       imageAltEn: 'Photo',
       priceSatang: 65_000,
+      durationMinutes: 180,
+      groupSize: 8,
     })
     .returning()
   const [round] = await db

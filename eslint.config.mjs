@@ -10,7 +10,11 @@ export default defineConfig([
   { rules: { 'no-console': ['error', { allow: ['warn', 'error'] }] } },
   // Scripts that report to the person who runs them.
   {
-    files: ['src/db/{seed,demo-attend}.ts', 'src/features/teach/set-owner.ts'],
+    files: [
+      'src/db/{seed,demo-attend}.ts',
+      'src/features/teach/set-owner.ts',
+      'src/features/admin/set-admin.ts',
+    ],
     rules: { 'no-console': 'off' },
   },
   globalIgnores([

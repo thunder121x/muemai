@@ -1,6 +1,6 @@
 import { config } from 'dotenv'
 import { sql } from 'drizzle-orm'
-import { DEMO_HOUSES, DEMO_WORKSHOPS, getDemoRounds } from './demo-data'
+import { CAPACITY, DEMO_HOUSES, DEMO_WORKSHOPS, getDemoRounds } from './demo-data'
 import { houses, workshopRounds, workshops } from './schema'
 
 config({ path: '.env.local', quiet: true })
@@ -32,6 +32,8 @@ async function seed() {
         const values = {
           ...workshop,
           houseId,
+          durationMinutes: firstRound.durationHours * 60,
+          groupSize: CAPACITY,
           includedTh: [...workshop.includedTh],
           includedEn: [...workshop.includedEn],
         }

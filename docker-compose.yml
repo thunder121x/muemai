@@ -19,5 +19,24 @@ services:
       timeout: 3s
       retries: 30
 
+  # Stands in for S3 or Cloudflare R2. It keeps the photos that teachers add.
+  photos:
+    image: chrislusf/seaweedfs:4.59
+    command: mini -dir=/data -bucket=muemai,muemai-test
+    environment:
+      # Local only, like the database password above.
+      AWS_ACCESS_KEY_ID: muemai
+      AWS_SECRET_ACCESS_KEY: muemai-local-only
+    ports:
+      - '127.0.0.1:8333:8333'
+    volumes:
+      - photo-data:/data
+    healthcheck:
+      test: ['CMD', 'wget', '-q', '-O', '/dev/null', 'http://127.0.0.1:8333/healthz']
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
 volumes:
   db-data:
+  photo-data:

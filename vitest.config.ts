@@ -11,6 +11,11 @@ const testEnv = {
   STRIPE_WEBHOOK_SECRET: 'whsec_fake',
   // The tests start a stand-in for Stripe here.
   STRIPE_API_URL: 'http://127.0.0.1:3219',
+  // The container from docker-compose.yml, with a bucket only for tests.
+  S3_ENDPOINT: 'http://127.0.0.1:8333',
+  S3_BUCKET: 'muemai-test',
+  S3_ACCESS_KEY_ID: 'muemai',
+  S3_SECRET_ACCESS_KEY: 'muemai-local-only',
 }
 
 export default defineConfig({
@@ -22,6 +27,7 @@ export default defineConfig({
         '**/*.test.*',
         'src/features/payment/retry-refunds.ts',
         'src/features/teach/set-owner.ts',
+        'src/features/admin/set-admin.ts',
       ],
       thresholds: { statements: 80, branches: 80, functions: 80, lines: 80 },
     },

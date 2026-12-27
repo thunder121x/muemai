@@ -28,6 +28,13 @@ export function TeachScreen({ house, rounds, now }: TeachScreenProps) {
         ))}
         <RoundList title={t('recent')} rounds={recent} />
         <RoundList title={t('coming')} rounds={coming} />
+        <Link href="/teach/classes" className="mm-row order-last mt-3">
+          <span className="mm-row__main">
+            {t('classes')}
+            <small>{t('classesHint')}</small>
+          </span>
+          <Icon name="next" size={20} />
+        </Link>
         {today.length + coming.length === 0 && <p className="mm-note">{t('noRounds')}</p>}
       </div>
     </PanelScreen>

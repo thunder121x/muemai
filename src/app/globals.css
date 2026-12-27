@@ -14,6 +14,8 @@
   --color-ink: var(--ink);
   --color-ink-muted: var(--ink-muted);
   --color-on-hero: var(--on-hero);
+  --color-primary-soft: var(--primary-soft);
+  --color-focus: var(--focus);
   --color-on-primary-soft: var(--on-primary-soft);
   --color-danger: var(--danger);
 }

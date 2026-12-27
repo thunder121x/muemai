@@ -86,6 +86,8 @@ beforeEach(async () => {
       imageAltTh: 'ภาพ',
       imageAltEn: 'Photo',
       priceSatang: 65_000,
+      durationMinutes: 180,
+      groupSize: 8,
     })
     .returning()
   const [round] = await db
@@ -174,7 +176,7 @@ describe('checking in', () => {
 })
 
 test('the teacher sees recent classes with people and all coming ones', async () => {
-  expect(await getOwnHouse('teacher', 'th')).toEqual({ id: houseId, name: 'บ้าน' })
+  expect(await getOwnHouse('teacher', 'th')).toMatchObject({ id: houseId, name: 'บ้าน' })
   expect(await getOwnHouse('fah', 'th')).toBeNull()
   expect(await getTeachingRounds(houseId, 'en', after(START, -24))).toMatchObject([
     { id: roundId, title: 'Kanom', people: 2, capacity: 8 },

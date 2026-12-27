@@ -6,6 +6,17 @@ const MIN_SECRET_LENGTH = 32
 const optional = <T extends z.ZodType>(schema: T) =>
   z.preprocess((value) => value || undefined, schema.optional())
 
+const STORAGE_KEYS = [
+  'S3_ENDPOINT',
+  'S3_BUCKET',
+  'S3_ACCESS_KEY_ID',
+  'S3_SECRET_ACCESS_KEY',
+] as const
+
+function hasAllOrNoStorage(values: Partial<Record<(typeof STORAGE_KEYS)[number], string>>) {
+  return new Set(STORAGE_KEYS.map((name) => Boolean(values[name]))).size === 1
+}
+
 const envSchema = z
   .object({
     DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }),
@@ -18,6 +29,15 @@ const envSchema = z
     STRIPE_WEBHOOK_SECRET: optional(z.string().startsWith('whsec_')),
     /** Tests replace Stripe with a server on this computer. It can't point anywhere else. */
     STRIPE_API_URL: optional(z.url({ protocol: /^http$/, hostname: /^127\.0\.0\.1$/ })),
+    /** Any S3-compatible storage, for photos. Without it everything works except adding photos. */
+    S3_ENDPOINT: optional(z.url({ protocol: /^https?$/ })),
+    S3_BUCKET: optional(z.string()),
+    S3_ACCESS_KEY_ID: optional(z.string()),
+    S3_SECRET_ACCESS_KEY: optional(z.string()),
+  })
+  .refine(hasAllOrNoStorage, {
+    path: ['S3_ENDPOINT'],
+    message: 'set all four S3 values, or none',
   })
   .refine((values) => !values.STRIPE_SECRET_KEY === !values.STRIPE_WEBHOOK_SECRET, {
     path: ['STRIPE_WEBHOOK_SECRET'],

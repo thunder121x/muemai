@@ -10,7 +10,12 @@ const DAYS_AHEAD_MS = 14 * 86_400_000
 /** The house this person teaches at, or null for everyone who is not a teacher. */
 export async function getOwnHouse(userId: string, locale: Locale) {
   const [house] = await db
-    .select({ id: houses.id, name: locale === 'th' ? houses.nameTh : houses.nameEn })
+    .select({
+      id: houses.id,
+      name: locale === 'th' ? houses.nameTh : houses.nameEn,
+      district: locale === 'th' ? houses.districtTh : houses.districtEn,
+      province: locale === 'th' ? houses.provinceTh : houses.provinceEn,
+    })
     .from(houses)
     .where(eq(houses.ownerId, userId))
   return house ?? null

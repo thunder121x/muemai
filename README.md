@@ -57,6 +57,10 @@ pnpm demo:attend teacher@example.com student@example.com
 
 The first now teaches at บ้านขนม, and the second has a paid class there that just ended. As the teacher, open `/teach` and check them in. As the student, open `/hand` to see the new stain drip onto a finger, then write a review. This only works on a local database.
 
+Teachers make classes at `/teach/classes`. A new class, or a change to an open one, waits until an admin approves it at `/admin/classes`. To make an account an admin, use `pnpm admin:add <email>`, which also changes nothing until you add `--yes`.
+
+Photos go to any S3-compatible storage. `pnpm db:up` starts one on your computer, and `.env.example` has its settings. Without them everything works except adding photos.
+
 To make someone the teacher of a house for real, use `pnpm houses:owner <house> <email>`. It shows whose account it is, and changes nothing until you add `--yes`. Check with the teacher first: emails are not verified yet, and teachers see their students' phone numbers.
 
 ## Commands
@@ -75,7 +79,7 @@ To make someone the teacher of a house for real, use `pnpm houses:owner <house> 
 ## Where things are
 
 - `src/app` – routes only. Screens are assembled from `src/features`.
-- `src/features` – auth, account, home, search, workshops, houses, hand, teach, reviews, booking, payment and tickets, each with its own logic and components.
+- `src/features` – auth, account, home, search, workshops, houses, hand, teach, admin, photos, reviews, booking, payment and tickets, each with its own logic and components.
 - `src/db` – schema, client and demo data.
 - `src/styles` – copied unchanged from the design system. Replace these files to update it.
 - `src/lib/planned-pages.ts` – screens that are designed but not built. They show a "coming soon" page.
@@ -94,4 +98,6 @@ To make someone the teacher of a house for real, use `pnpm houses:owner <house> 
 - **A ticket is sent with a secret link** that works once. Only its hash is saved, and refunds still go to the person who paid.
 - **Tests never reach Stripe.** The real Stripe library talks to a small stand-in server (`tests/fake-stripe`).
 - **Login never says which part was wrong**, so it does not reveal who has an account. Sign up does say when an email is taken.
+- **Unapproved classes are kept in their own table**, so they can't be found or booked by mistake.
+- **Added photos are made again from scratch**, which removes the place where a phone took them.
 - **Changing the password logs out every other device**, in case someone else knew the old one.

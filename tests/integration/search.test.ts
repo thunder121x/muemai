@@ -41,6 +41,8 @@ async function addWorkshop(houseId: string, { starts, ...change }: Workshop) {
       imageAltTh: 'ภาพ',
       imageAltEn: 'Photo',
       priceSatang: 65_000,
+      durationMinutes: 180,
+      groupSize: 8,
       ...change,
     })
     .returning()

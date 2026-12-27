@@ -1,7 +1,7 @@
 const DAY_MS = 86_400_000
 const HOUR_MS = 3_600_000
 const WEEKS_OF_ROUNDS = 8
-const CAPACITY = 8
+export const CAPACITY = 8
 
 const SUNDAY = 0
 const TUESDAY = 2

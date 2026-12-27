@@ -66,6 +66,8 @@ beforeEach(async () => {
       imageAltTh: 'ภาพ',
       imageAltEn: 'Photo',
       priceSatang: 65_000,
+      durationMinutes: 180,
+      groupSize: 8,
     })
     .returning()
   const rounds = await db

@@ -40,6 +40,7 @@ export const houses = pgTable('houses', {
   createdAt,
 })
 
+/** Only approved classes. New ones and changes wait in `class_proposals`. */
 export const workshops = pgTable(
   'workshops',
   {
@@ -61,6 +62,9 @@ export const workshops = pgTable(
     imageAltEn: text('image_alt_en').notNull(),
     /** Price per person in satang (1 baht = 100 satang), so totals stay exact. */
     priceSatang: integer('price_satang').notNull(),
+    /** What the teacher usually does. Each round has its own times and seats. */
+    durationMinutes: integer('duration_minutes').notNull(),
+    groupSize: integer('group_size').notNull(),
     isBeginnerFriendly: boolean('is_beginner_friendly').notNull().default(false),
     isSoloFriendly: boolean('is_solo_friendly').notNull().default(false),
     createdAt,
@@ -68,6 +72,8 @@ export const workshops = pgTable(
   (table) => [
     index('workshops_house_id_idx').on(table.houseId),
     check('workshops_price_positive', sql`${table.priceSatang} > 0`),
+    check('workshops_duration_positive', sql`${table.durationMinutes} > 0`),
+    check('workshops_group_size_positive', sql`${table.groupSize} > 0`),
   ],
 )
 
