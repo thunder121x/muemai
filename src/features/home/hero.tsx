@@ -1,10 +1,16 @@
 import Image from 'next/image'
 import { useTranslations } from 'next-intl'
 import { SiteHeader } from '@/components/layout/site-header'
+import { Icon } from '@/components/ui/icon'
+import type { Province } from '@/features/search/queries'
+import { SearchForm } from '@/features/search/search-form'
 import { CraftTiles } from '@/features/workshops/craft-tiles'
-import { SearchPanel } from '@/features/workshops/search-panel'
+import { Link } from '@/i18n/navigation'
 
-export function Hero() {
+/** The design suggests a class for this weekend. */
+const FIRST_SEARCH = { when: 'weekend' } as const
+
+export function Hero({ provinces }: { provinces: readonly Province[] }) {
   const t = useTranslations('home')
 
   return (
@@ -26,7 +32,18 @@ export function Hero() {
       </div>
 
       <div className="gutter relative md:-mt-5">
-        <SearchPanel />
+        <search aria-label={t('searchLabel')}>
+          <Link
+            href="/workshops"
+            className="mm-glass flex min-h-[60px] items-center gap-3 px-5 font-semibold md:hidden"
+          >
+            <Icon name="search" />
+            {t('searchPrompt')}
+          </Link>
+          <div className="hidden md:block">
+            <SearchForm filters={FIRST_SEARCH} provinces={provinces} />
+          </div>
+        </search>
       </div>
       <div className="gutter pt-[42px] md:pt-[58px]">
         <CraftTiles />

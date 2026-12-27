@@ -4,8 +4,15 @@ import { Link } from '@/i18n/navigation'
 import { formatBaht, formatRoundStart } from '@/lib/format'
 import type { WorkshopSummary } from './queries'
 
-export function WorkshopCard({ workshop }: { workshop: WorkshopSummary }) {
+type WorkshopCardProps = {
+  workshop: WorkshopSummary
+  /** Chosen on the workshop page. Without it, that page picks the first free round. */
+  roundId?: string
+}
+
+export function WorkshopCard({ workshop, roundId }: WorkshopCardProps) {
   const locale = useLocale()
+  const pathname = `/workshops/${workshop.slug}`
 
   return (
     <article className="mm-card">
@@ -20,7 +27,9 @@ export function WorkshopCard({ workshop }: { workshop: WorkshopSummary }) {
         <span className="mm-glass mm-card__price">{formatBaht(workshop.priceSatang)}</span>
       </div>
       <h3 className="mm-card__title">
-        <Link href={`/workshops/${workshop.slug}`}>{workshop.title}</Link>
+        <Link href={roundId ? { pathname, query: { round: roundId, people: 1 } } : pathname}>
+          {workshop.title}
+        </Link>
       </h3>
       <p className="mm-card__meta">
         {workshop.house} · {workshop.district} {workshop.province}

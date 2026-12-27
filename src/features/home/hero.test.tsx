@@ -10,6 +10,7 @@ import { Hero } from './hero'
 
 vi.mock('@/components/layout/site-header', () => ({ SiteHeader: () => null }))
 vi.mock('@/i18n/navigation', () => ({
+  getPathname: ({ href }: { href: string }) => href,
   Link: ({ children }: { children: ReactNode }) => <a href="#link">{children}</a>,
 }))
 
@@ -23,12 +24,14 @@ const show = (ui: ReactNode) =>
 afterEach(cleanup)
 
 test('offers every craft and a search', () => {
-  show(<Hero />)
+  show(<Hero provinces={[{ value: 'Loei', name: 'เลย' }]} />)
 
   for (const craft of CRAFTS) {
     expect(screen.getByRole('link', { name: messages.crafts[craft] })).toBeInTheDocument()
   }
   expect(screen.getByLabelText(messages.home.searchLabel)).toBeInTheDocument()
+  expect(screen.getByLabelText(messages.home.whereLabel)).toHaveTextContent('เลย')
+  expect(screen.getByLabelText(messages.home.whenLabel)).toHaveValue('weekend')
 })
 
 test('tells the hand story in four steps', () => {

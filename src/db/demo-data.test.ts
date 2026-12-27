@@ -1,5 +1,7 @@
+import { existsSync } from 'node:fs'
 import { expect, test } from 'vitest'
-import { getDemoRounds } from './demo-data'
+import { CRAFTS } from '@/features/workshops/crafts'
+import { DEMO_HOUSES, DEMO_WORKSHOPS, getDemoRounds } from './demo-data'
 
 const SATURDAY_AT_TEN = { weekday: 6, hour: 10, weeksAhead: 0, durationHours: 3 }
 
@@ -15,4 +17,14 @@ test('uses the Bangkok day when it is already Saturday there but Friday in UTC',
   const [first] = getDemoRounds(SATURDAY_AT_TEN, new Date('2027-01-08T20:00:00Z'))
 
   expect(first?.startsAt.toISOString()).toBe('2027-01-16T03:00:00.000Z')
+})
+
+test('has a class for every craft, in a house that exists', () => {
+  const houses = DEMO_HOUSES.map(({ slug }) => slug)
+
+  expect(new Set(DEMO_WORKSHOPS.map(({ craft }) => craft))).toEqual(new Set(CRAFTS))
+  for (const { houseSlug, imagePath } of DEMO_WORKSHOPS) {
+    expect(houses).toContain(houseSlug)
+    expect(existsSync(`public${imagePath}`), imagePath).toBe(true)
+  }
 })

@@ -50,6 +50,8 @@ export type WorkshopSummary = Awaited<ReturnType<typeof getUpcomingBeginnerWorks
 type WorkshopOptions = {
   now?: Date
   roundLimit?: number
+  /** Listed even when it comes after the limit, because a link can point to it. */
+  roundId?: string
   /** Leaves out this visitor's own hold, which they can still change. */
   userId?: string
 }
@@ -58,7 +60,7 @@ type WorkshopOptions = {
 export async function getWorkshop(
   slug: string,
   locale: Locale,
-  { now = new Date(), roundLimit = DEFAULT_ROUND_LIMIT, userId }: WorkshopOptions = {},
+  { now = new Date(), roundLimit = DEFAULT_ROUND_LIMIT, userId, roundId }: WorkshopOptions = {},
 ) {
   const isThai = locale === 'th'
 
@@ -87,7 +89,21 @@ export async function getWorkshop(
     .where(eq(workshops.slug, slug))
   if (!workshop) return null
 
-  const rounds = await db
+  const rounds = await getRounds(workshop.id, { now, roundLimit, userId })
+  if (!roundId || rounds.some(({ id }) => id === roundId)) return { ...workshop, rounds }
+
+  const chosen = await getRounds(workshop.id, { now, roundLimit: 1, userId, roundId })
+  return { ...workshop, rounds: [...rounds, ...chosen] }
+}
+
+type RoundOptions = Omit<WorkshopOptions, 'now' | 'roundLimit'> & {
+  now: Date
+  roundLimit: number
+}
+
+/** The coming rounds, or only `roundId` when it is given. */
+function getRounds(workshopId: string, { now, roundLimit, userId, roundId }: RoundOptions) {
+  return db
     .select({
       id: workshopRounds.id,
       startsAt: workshopRounds.startsAt,
@@ -99,15 +115,14 @@ export async function getWorkshop(
     .leftJoin(bookings, and(eq(bookings.roundId, workshopRounds.id), takesSeats(now, userId)))
     .where(
       and(
-        eq(workshopRounds.workshopId, workshop.id),
+        eq(workshopRounds.workshopId, workshopId),
         gt(workshopRounds.startsAt, getBookingCutoff(now)),
+        roundId ? eq(workshopRounds.id, roundId) : undefined,
       ),
     )
     .groupBy(workshopRounds.id)
     .orderBy(asc(workshopRounds.startsAt))
     .limit(roundLimit)
-
-  return { ...workshop, rounds }
 }
 
 export type WorkshopDetail = NonNullable<Awaited<ReturnType<typeof getWorkshop>>>

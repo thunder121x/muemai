@@ -126,6 +126,19 @@ test('limits how many rounds are offered', async () => {
   expect(workshop?.rounds).toHaveLength(1)
 })
 
+test('also lists the round a link points to, but only one of this workshop', async () => {
+  await addWorkshop(houseId, 'kanom', ['2027-01-09T03:00:00Z', '2027-01-16T03:00:00Z'])
+  await addWorkshop(houseId, 'other', ['2027-01-23T03:00:00Z'])
+  const [other] = (await getWorkshop('other', 'th', { now: NOW }))!.rounds
+  const [first, second] = (await getWorkshop('kanom', 'th', { now: NOW }))!.rounds
+  const open = async (roundId: string) =>
+    (await getWorkshop('kanom', 'th', { now: NOW, roundLimit: 1, roundId }))!.rounds
+
+  expect(await open(first!.id)).toEqual([first])
+  expect(await open(second!.id)).toEqual([first, second])
+  expect(await open(other!.id)).toEqual([first])
+})
+
 test('still opens a workshop without coming rounds, but not one that does not exist', async () => {
   await addWorkshop(houseId, 'resting', [])
 

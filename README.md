@@ -63,7 +63,7 @@ Everything else works without this step.
 ## Where things are
 
 - `src/app` – routes only. Screens are assembled from `src/features`.
-- `src/features` – auth, home, workshops, booking, payment and tickets, each with its own logic and components.
+- `src/features` – auth, home, search, workshops, booking, payment and tickets, each with its own logic and components.
 - `src/db` – schema, client and demo data.
 - `src/styles` – copied unchanged from the design system. Replace these files to update it.
 - `src/lib/planned-pages.ts` – screens that are designed but not built. They show a "coming soon" page.

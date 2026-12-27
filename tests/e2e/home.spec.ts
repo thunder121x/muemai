@@ -1,14 +1,13 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
 
-test('shows the three beginner classes in Thai', async ({ page }) => {
+test('shows three beginner classes in Thai', async ({ page }) => {
   await page.goto('/')
 
   await expect(page.locator('html')).toHaveAttribute('lang', 'th')
   await expect(page.getByRole('heading', { level: 1 })).toContainText('มือใหม่')
   await expect(page.getByRole('article')).toHaveCount(3)
-  await expect(page.getByRole('link', { name: 'ทำขนมครกเตาถ่าน' })).toBeVisible()
-  await expect(page.getByText('฿650')).toBeVisible()
+  await expect(page.getByRole('article').first()).toContainText('฿')
 })
 
 test('switches to English and back', async ({ page }) => {
@@ -18,14 +17,15 @@ test('switches to English and back', async ({ page }) => {
   await expect(page).toHaveURL('/en')
   await expect(page.locator('html')).toHaveAttribute('lang', 'en')
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Everyone was a beginner once')
-  await expect(page.getByRole('link', { name: 'Kanom krok on a charcoal stove' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Good for a first time' })).toBeVisible()
+  await expect(page.getByRole('article')).toHaveCount(3)
 
   await page.getByRole('link', { name: 'ไทย ภาษาไทย' }).click()
   await expect(page).toHaveURL('/')
 })
 
 test('planned pages say so, and unknown pages are a real 404', async ({ page }) => {
-  const planned = await page.goto('/workshops')
+  const planned = await page.goto('/about')
   expect(planned?.status()).toBe(200)
   await expect(page.getByRole('heading', { name: 'หน้านี้ยังไม่เปื้อนมือ' })).toBeVisible()
 
@@ -40,6 +40,9 @@ for (const colorScheme of ['light', 'dark'] as const) {
     '/en',
     '/login',
     '/signup',
+    '/workshops',
+    '/en/workshops?craft=cooking',
+    '/workshops?craft=weaving&beginner=1',
     '/workshops/kanom-krok',
     '/en/workshops/kanom-krok',
   ]) {

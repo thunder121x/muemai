@@ -6,7 +6,6 @@ const PLANNED_PAGES: ReadonlySet<string> = new Set([
   'hand',
   'privacy',
   'terms',
-  'workshops',
 ])
 
 export function isPlannedPage(segments: readonly string[]): boolean {

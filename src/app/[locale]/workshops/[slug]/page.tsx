@@ -14,24 +14,28 @@ type WorkshopPageProps = {
 }
 
 /** Shared by the page and its metadata, so the database is read once. */
-const loadWorkshop = cache(async (slug: string) => {
+const loadWorkshop = cache(async (slug: string, roundId?: string) => {
   const [locale, session] = await Promise.all([getLocale(), getSession()])
-  return getWorkshop(slug, locale, { userId: session?.user.id })
+  return getWorkshop(slug, locale, { userId: session?.user.id, roundId })
 })
 
-export async function generateMetadata({ params }: WorkshopPageProps): Promise<Metadata> {
-  const workshop = await loadWorkshop((await params).slug)
+async function readPage({ params, searchParams }: WorkshopPageProps) {
+  const [{ slug }, query] = await Promise.all([params, searchParams])
+  const choice = choiceSchema.safeParse(query).data
+  return { workshop: await loadWorkshop(slug, choice?.round), choice }
+}
+
+export async function generateMetadata(props: WorkshopPageProps): Promise<Metadata> {
+  const { workshop } = await readPage(props)
   return workshop ? { title: workshop.title, description: workshop.description } : {}
 }
 
-export default async function WorkshopPage({ params, searchParams }: WorkshopPageProps) {
-  const workshop = await loadWorkshop((await params).slug)
+export default async function WorkshopPage(props: WorkshopPageProps) {
+  const { workshop, choice } = await readPage(props)
   if (!workshop) notFound()
 
   const [locale, t] = await Promise.all([getLocale(), getTranslations('workshop')])
   const rounds = toRoundOptions(workshop.rounds, locale, new Date(), t)
 
-  const choice = choiceSchema.safeParse(await searchParams)
-
-  return <WorkshopScreen workshop={workshop} rounds={rounds} initialChoice={choice.data} />
+  return <WorkshopScreen workshop={workshop} rounds={rounds} initialChoice={choice} />
 }

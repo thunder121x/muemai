@@ -1,0 +1,47 @@
+import { expect, test } from '@playwright/test'
+
+test('from Home to a class: search, narrow down, open', async ({ page, isMobile }) => {
+  await page.goto('/en')
+  if (isMobile) {
+    await page.getByRole('link', { name: 'What shall we make this Saturday?' }).click()
+    await page.locator('summary').click()
+  }
+  const form = page.locator('form:visible')
+  await form.getByLabel('What to make').selectOption('Cooking')
+  await form.getByLabel('When').selectOption('Any day')
+  await form.getByRole('button', { name: 'Search' }).click()
+
+  await expect(page).toHaveURL(/\/en\/workshops\?craft=cooking/)
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('3 workshops found')
+
+  await page.getByRole('link', { name: 'Up to ฿1,000' }).click()
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('2 workshops found')
+
+  await page.goBack()
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('3 workshops found')
+
+  await page.getByRole('link', { name: 'Kanom krok on a charcoal stove' }).click()
+  await expect(page).toHaveURL(/\/en\/workshops\/kanom-krok\?round=[0-9a-f-]{36}&people=1$/)
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Kanom krok')
+})
+
+test('a search without results leads to one with results', async ({ page }) => {
+  await page.goto('/workshops?craft=weaving&beginner=1')
+  await expect(page.getByRole('heading', { name: 'ยังไม่มีคลาสแบบนี้' })).toBeVisible()
+
+  await page.getByRole('link', { name: 'ล้างตัวกรองทั้งหมด' }).click()
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('เจอ 8 เวิร์กช็อป')
+})
+
+test('the form follows the search after a filter is used', async ({ page, isMobile }) => {
+  await page.goto('/en/workshops?craft=pottery&province=Nowhere&page=9')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('1 workshop found')
+  await page.getByRole('link', { name: 'Taught in English' }).click()
+  await expect(page).toHaveURL('/en/workshops?craft=pottery&english=1')
+
+  if (isMobile) await page.locator('summary').click()
+  const form = page.locator('form:visible')
+  await expect(form.getByLabel('What to make')).toHaveValue('pottery')
+  await form.getByRole('button', { name: 'Search' }).click()
+  await expect(page).toHaveURL(/craft=pottery.*english=1/)
+})
