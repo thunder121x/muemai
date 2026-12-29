@@ -78,8 +78,8 @@ To make someone the teacher of a house for real, use `pnpm houses:owner <house> 
 The app runs on Vercel, with the database at Neon and photos in Cloudflare R2. Each push to `main` updates the site. The build first updates the database tables, and fills an empty database with the sample classes.
 
 1. **R2:** create a private bucket, then an API token with Object Read & Write for only that bucket.
-2. **Stripe:** in test mode, add a webhook to `https://<site>/api/stripe/webhook` for `checkout.session.completed`, `checkout.session.async_payment_succeeded` and `refund.failed`.
-3. **Vercel:** import the GitHub repository and add the settings below, for Production only. This first build fails, because there is no database yet.
+2. **Stripe:** in test mode, add a webhook to `https://<site>/api/stripe/webhook` for `checkout.session.completed`, `checkout.session.async_payment_succeeded` and `refund.failed`. Choose the **Snapshot** payload style, not Thin.
+3. **Vercel:** import the GitHub repository and add the settings below, for Production only. Also turn on **Enable access to System Environment Variables** there: the build needs it to know that it is the real site. This first build fails, because there is no database yet.
 
    | Name                                          | Value                                                |
    | --------------------------------------------- | ---------------------------------------------------- |
