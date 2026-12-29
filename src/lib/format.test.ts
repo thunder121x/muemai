@@ -3,6 +3,7 @@ import {
   formatBaht,
   formatDay,
   formatDayRange,
+  formatMonth,
   formatRoundStart,
   formatTime,
   formatWeekday,
@@ -47,6 +48,14 @@ describe('parts of a date', () => {
     expect(formatWeekday(start, 'en')).toBe('Sat')
     expect(formatTime(start)).toBe('10:00')
   })
+})
+
+test('formatMonth names the year only when it is another one', () => {
+  // Already January in Thailand.
+  const month = new Date('2026-12-31T17:00:00Z')
+  expect(formatMonth(month, 'th', new Date('2027-03-01T00:00:00Z'))).toBe('ม.ค.')
+  expect(formatMonth(month, 'th', new Date('2026-12-31T00:00:00Z'))).toBe('ม.ค. 2570')
+  expect(formatMonth(month, 'en', new Date('2028-03-01T00:00:00Z'))).toBe('Jan 2027')
 })
 
 describe('formatDayRange', () => {

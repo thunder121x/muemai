@@ -53,7 +53,7 @@ function toStagePart({ craft, stain, booking }: HandPart, isNext: boolean): Stag
       newStain: isNew ? { bookingId, appearedAt } : undefined,
     }
   }
-  if (booking) return { craft, state: 'booked', href: `/checkout/${booking.id}` }
+  if (booking) return { craft, state: 'booked', href: `/tickets/${booking.id}` }
   return { craft, state: isNext ? 'next' : 'empty', href: getSearchPath({ craft }) }
 }
 

@@ -12,7 +12,7 @@ type TeachScreenProps = { house: string; rounds: readonly TeachingRound[]; now: 
 
 export function TeachScreen({ house, rounds, now }: TeachScreenProps) {
   const t = useTranslations('teach')
-  const isOver = ({ endsAt }: TeachingRound) => endsAt <= now
+  const isOver = ({ endsAt, finishedAt }: TeachingRound) => endsAt <= now || finishedAt !== null
   const isToday = ({ startsAt }: TeachingRound) => getBangkokDay(startsAt) <= getBangkokDay(now)
   const teachesToday = rounds.some(({ startsAt }) => getBangkokDay(startsAt) === getBangkokDay(now))
   const today = rounds.filter((round) => !isOver(round) && isToday(round))

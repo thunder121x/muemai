@@ -1,8 +1,13 @@
 import { beforeEach, expect, test, vi } from 'vitest'
 import { sendReview } from '@/features/reviews/actions'
-import { setAttendance } from './actions'
+import { finishClassAction, setAttendance } from './actions'
 
-const mocks = vi.hoisted(() => ({ getSession: vi.fn(), checkIn: vi.fn(), writeReview: vi.fn() }))
+const mocks = vi.hoisted(() => ({
+  getSession: vi.fn(),
+  checkIn: vi.fn(),
+  finishClass: vi.fn(),
+  writeReview: vi.fn(),
+}))
 
 vi.mock('@/db/client', () => ({ db: {} }))
 vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }))
@@ -10,6 +15,10 @@ vi.mock('@/features/auth/session', () => ({ getSession: mocks.getSession }))
 vi.mock('./check-in', async (load) => ({
   ...(await load<typeof import('./check-in')>()),
   checkIn: mocks.checkIn,
+}))
+vi.mock('./finish-class', async (load) => ({
+  ...(await load<typeof import('./finish-class')>()),
+  finishClass: mocks.finishClass,
 }))
 vi.mock('@/features/reviews/write-review', async (load) => ({
   ...(await load<typeof import('@/features/reviews/write-review')>()),
@@ -67,4 +76,17 @@ test('hides the cause of a failure but logs it', async () => {
   expect(await setAttendance(CHECK_IN)).toBe('failed')
   expect(await sendReview(REVIEW)).toBe('failed')
   expect(log).toHaveBeenCalledTimes(2)
+})
+
+test('finishes a class as the logged-in teacher, and says when it failed', async () => {
+  vi.spyOn(console, 'error').mockImplementation(() => {})
+  mocks.finishClass.mockResolvedValueOnce('finished').mockRejectedValueOnce(new Error('down'))
+  const roundId = bookingId
+
+  expect(await finishClassAction({ roundId, teacherId: 'user-2', now: 0 })).toBe('finished')
+  expect(mocks.finishClass).toHaveBeenCalledWith({ roundId, teacherId: 'user-1' })
+  expect(await finishClassAction({ roundId })).toBe('failed')
+  expect(await finishClassAction({ roundId: 'x' })).toBe('failed')
+  mocks.getSession.mockResolvedValue(null)
+  expect(await finishClassAction({ roundId })).toBe('signedOut')
 })

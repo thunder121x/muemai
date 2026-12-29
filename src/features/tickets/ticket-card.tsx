@@ -36,7 +36,7 @@ export function TicketCard({ ticket, now }: { ticket: Ticket; now: Date }) {
           </div>
           <div className="flex flex-wrap gap-2">
             <Link
-              href={`/checkout/${id}`}
+              href={`/tickets/${id}`}
               aria-label={t('openTitle', { title: workshop.title })}
               className="mm-btn mm-btn--s"
             >

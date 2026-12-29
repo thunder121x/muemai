@@ -10,9 +10,11 @@ import {
   workshopRounds,
   workshops,
 } from '@/db/schema'
+import { getHand } from '@/features/hand/queries'
 import { getHouseReviews, getReviewSummary } from '@/features/reviews/queries'
 import { getReviewable, writeReview } from '@/features/reviews/write-review'
 import { checkIn } from '@/features/teach/check-in'
+import { finishClass } from '@/features/teach/finish-class'
 import { findTeacher, setHouseOwner } from '@/features/teach/owner'
 import { getAttendance, getOwnHouse, getTeachingRounds } from '@/features/teach/queries'
 import { getTickets } from '@/features/tickets/queries'
@@ -175,6 +177,63 @@ describe('checking in', () => {
   })
 })
 
+describe('finishing a class', () => {
+  const finish = (change: Partial<Parameters<typeof finishClass>[0]> = {}) =>
+    finishClass({ roundId, teacherId: 'teacher', now: DURING, ...change })
+  const canFinish = async (now: Date) => (await list('teacher', now))?.canFinish
+
+  test('gives the color once, to people who came', async () => {
+    expect(await canFinish(after(START, -1))).toBe(false)
+    expect(await canFinish(DURING)).toBe(true)
+    expect(await finish()).toBe('nobody')
+    await mark()
+    expect((await getHand('fah', 'en', DURING)).classes[0]?.isUpcoming).toBe(true)
+
+    expect(await finish()).toBe('finished')
+    expect(await finish({ now: LATER })).toBe('finished')
+    expect(await list()).toMatchObject({ canFinish: false, finishedAt: DURING })
+    const { parts, classes } = await getHand('fah', 'en', DURING)
+    expect(parts.find(({ craft }) => craft === 'cooking')?.stain?.appearedAt).toEqual(DURING)
+    expect(classes).toMatchObject([{ isUpcoming: false, canReview: true }])
+    expect((await getTickets('fah', 'en', DURING)).past).toMatchObject([{ canReview: true }])
+  })
+
+  test('changes nothing once the color came by itself', async () => {
+    await mark()
+    const dayLater = after(END, 25)
+    expect(await list('teacher', dayLater)).toMatchObject({ canFinish: false, isColorGiven: true })
+    expect(await finish({ now: dayLater })).toBe('finished')
+    const { parts } = await getHand('fah', 'en', dayLater)
+    expect(parts.find(({ craft }) => craft === 'cooking')?.stain?.appearedAt).toEqual(
+      after(END, 24),
+    )
+  })
+
+  test('someone who is late keeps their ticket until the class ends', async () => {
+    await addBooking('nok', { checkedInAt: START })
+    expect(await finish()).toBe('finished')
+    expect((await getTickets('fah', 'en', DURING)).upcoming).toHaveLength(1)
+    expect((await getHand('fah', 'en', DURING)).classes[0]?.isUpcoming).toBe(true)
+    expect((await getTickets('nok', 'en', DURING)).past).toHaveLength(1)
+    expect((await getTickets('fah', 'en', LATER)).past).toHaveLength(1)
+  })
+
+  test('counts a guest who came without the person who booked', async () => {
+    await mark({ position: 2 })
+    expect(await finish()).toBe('finished')
+    expect((await getHand('fah', 'en', LATER)).parts.some(({ stain }) => stain)).toBe(false)
+  })
+
+  test('is only for its own teacher, from the start until a week after', async () => {
+    await mark()
+    expect(await finish({ teacherId: 'other-teacher' })).toBe('gone')
+    expect(await finish({ now: after(START, -1) })).toBe('gone')
+    expect(await finish({ now: after(END, WEEK) })).toBe('gone')
+    await db.update(workshopRounds).set({ cancelledAt: START })
+    expect(await finish()).toBe('gone')
+  })
+})
+
 test('the teacher sees recent classes with people and all coming ones', async () => {
   expect(await getOwnHouse('teacher', 'th')).toMatchObject({ id: houseId, name: 'บ้าน' })
   expect(await getOwnHouse('fah', 'th')).toBeNull()
@@ -203,6 +262,7 @@ describe('reviews', () => {
   const REVIEW = { rating: 4, tags: ['patient' as const], body: 'Lovely' }
   const write = (change: Partial<Parameters<typeof writeReview>[0]> = {}) =>
     writeReview({ bookingId, userId: 'fah', now: LATER, ...REVIEW, ...change })
+  const giveColor = () => db.update(workshopRounds).set({ finishedAt: END })
 
   test('needs a check-in, a finished class and the person who booked', async () => {
     expect(await write()).toBe('closed')
@@ -210,7 +270,10 @@ describe('reviews', () => {
     expect(await write()).toBe('closed')
 
     await mark()
-    expect(await write({ now: DURING })).toBe('closed')
+    // The color comes first: from the teacher, or by itself a day later.
+    expect(await write()).toBe('closed')
+    expect((await getTickets('fah', 'en', LATER)).past).toMatchObject([{ canReview: false }])
+    await giveColor()
     expect(await write({ userId: 'nok' })).toBe('closed')
     expect((await getTickets('fah', 'en', LATER)).past).toMatchObject([{ canReview: true }])
     expect(await write()).toBe('saved')
@@ -218,6 +281,7 @@ describe('reviews', () => {
   })
 
   test('counts once, even with two presses at the same time', async () => {
+    await giveColor()
     await mark()
 
     expect((await Promise.all([write(), write()])).toSorted()).toEqual(['closed', 'saved'])
@@ -233,6 +297,7 @@ describe('reviews', () => {
   })
 
   test('stays when the teacher undoes the check-in', async () => {
+    await giveColor()
     await mark()
     await write({ rating: 1 })
     await mark({ isPresent: false, now: LATER })
@@ -241,6 +306,7 @@ describe('reviews', () => {
   })
 
   test('adds up for the house, with only a first name', async () => {
+    await giveColor()
     await mark()
     await write()
     const second = await addBooking('nok', { checkedInAt: DURING })

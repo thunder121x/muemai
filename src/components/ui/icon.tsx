@@ -45,6 +45,12 @@ const PATHS = {
       <path d="M14 6v2M14 11v2M14 16v2" />
     </>
   ),
+  wallet: (
+    <>
+      <rect x="3.5" y="6" width="17" height="13" rx="3" />
+      <path d="M15 12.5h5.5M6 6l9-2.5V6" />
+    </>
+  ),
 } satisfies Record<string, ReactNode>
 
 export type IconName = keyof typeof PATHS

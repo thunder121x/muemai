@@ -55,11 +55,13 @@ Sign up two accounts in the app, then:
 pnpm demo:attend teacher@example.com student@example.com
 ```
 
-The first now teaches at บ้านขนม, and the second has a paid class there that just ended. As the teacher, open `/teach` and check them in. As the student, open `/hand` to see the new stain drip onto a finger, then write a review. This only works on a local database.
+The first now teaches at บ้านขนม, and the second has a paid class there that just ended. As the teacher, open `/teach`, check them in, then finish the class to give out the color. If a teacher forgets, it comes by itself 24 hours after the class. As the student, open `/hand` to see the new stain drip onto a finger, then write a review. This only works on a local database.
 
 Teachers make classes at `/teach/classes`. A new class, or a change to an open one, waits until an admin approves it at `/admin/classes`. To make an account an admin, use `pnpm admin:add <email>`, which also changes nothing until you add `--yes`.
 
 Teachers open and cancel dates at `/teach/rounds`. Cancelling a date gives everyone all their money back. If a refund can't be sent right away, `pnpm payments:retry-refunds` or the person's next visit to their tickets sends it.
+
+The QR code on a ticket opens that booking on the teacher's check-in list, so any phone camera can scan it. The link only works for the teacher of that class. `/teach/income` adds up the classes that are over, minus a 15% service fee. The fee is saved with each booking. There are no payouts yet.
 
 Photos go to any S3-compatible storage. `pnpm db:up` starts one on your computer, and `.env.example` has its settings. Without them everything works except adding photos.
 

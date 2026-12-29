@@ -4,6 +4,7 @@ import { bookingGuests, bookings, houses, user, workshopRounds, workshops } from
 import { isRoundOn, seatsTaken } from '@/features/booking/seats'
 import type { Locale } from '@/i18n/routing'
 import { getOldestEnd, isCheckInOpen } from './check-in-window'
+import { wasColorGiven } from './class-over'
 
 const DAYS_AHEAD_MS = 14 * 86_400_000
 
@@ -30,6 +31,7 @@ export async function getTeachingRounds(houseId: string, locale: Locale, now = n
       craft: workshops.craft,
       startsAt: workshopRounds.startsAt,
       endsAt: workshopRounds.endsAt,
+      finishedAt: workshopRounds.finishedAt,
       capacity: workshopRounds.capacity,
       people: seatsTaken,
     })
@@ -70,8 +72,10 @@ export async function getAttendance({
     .select({
       id: workshopRounds.id,
       title: locale === 'th' ? workshops.titleTh : workshops.titleEn,
+      craft: workshops.craft,
       startsAt: workshopRounds.startsAt,
       endsAt: workshopRounds.endsAt,
+      finishedAt: workshopRounds.finishedAt,
     })
     .from(workshopRounds)
     .innerJoin(workshops, eq(workshops.id, workshopRounds.workshopId))
@@ -119,6 +123,8 @@ export async function getAttendance({
   return {
     ...round,
     isOpen: isCheckInOpen(round, now),
+    isColorGiven: wasColorGiven(round, now),
+    canFinish: round.startsAt <= now && !wasColorGiven(round, now),
     bookings: booked.map(({ checkedInAt, lastName, ...booking }) => ({
       ...booking,
       fullName: `${booking.name} ${lastName}`,
@@ -136,3 +142,9 @@ export async function getAttendance({
 }
 
 export type Attendance = NonNullable<Awaited<ReturnType<typeof getAttendance>>>
+
+/** Everyone who is coming, guests included, and how many of them are here. */
+export function countPresent({ bookings }: Pick<Attendance, 'bookings'>) {
+  const everyone = bookings.flatMap(({ isPresent, guests }) => [{ isPresent }, ...guests])
+  return { present: everyone.filter(({ isPresent }) => isPresent).length, total: everyone.length }
+}

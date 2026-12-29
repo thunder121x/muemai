@@ -88,8 +88,8 @@ function Ticket({ booking }: { booking: BookingDetail }) {
         >
           {t('calendar')}
         </a>
-        <Link href="/tickets" className="mm-btn mm-btn--soft max-md:hidden">
-          {t('allTickets')}
+        <Link href={`/tickets/${booking.id}`} className="mm-btn mm-btn--soft">
+          {t('ticket')}
         </Link>
       </div>
     </section>

@@ -85,6 +85,13 @@
       "when": 1798383451868,
       "tag": "0011_cancelled_rounds",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1798385350612,
+      "tag": "0012_class_day",
+      "breakpoints": true
     }
   ]
 }

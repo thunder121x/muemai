@@ -37,6 +37,7 @@ test('a teacher checks someone in, who then writes a review', async ({ page, bro
   await page.context().setExtraHTTPHeaders({ 'x-forwarded-for': address() })
   const student = await bookTwoSeats(page, workshop, 2)
   await payOnFakeStripe(page)
+  const booking = page.url()
 
   const teacherContext = await browser.newContext({
     extraHTTPHeaders: { 'x-forwarded-for': address() },
@@ -64,7 +65,32 @@ test('a teacher checks someone in, who then writes a review', async ({ page, bro
   await expectNoProblems(teacher)
 
   // The list has phone numbers, so nobody else can open it.
-  expect((await page.goto(teacher.url()))?.status()).toBe(404)
+  const list = teacher.url()
+  expect((await page.goto(list))?.status()).toBe(404)
+
+  // What the QR code opens: the scanned ticket comes first.
+  await page.goto(booking.replace('/checkout/', '/tickets/'))
+  await expect(page.getByRole('img', { name: 'QR code of this ticket' })).toBeVisible()
+  await expectNoProblems(page)
+  await teacher.goto(`${list}?booking=${booking.split('/').at(-1)}`)
+  await expect(teacher.getByRole('heading', { name: 'Scanned ticket' })).toBeVisible()
+  await expectNoProblems(teacher)
+
+  // The color waits for the teacher.
+  await page.goto('/en/hand')
+  await expect(page.getByRole('img', { name: 'Your hand, still clean' })).toBeVisible()
+  await teacher.getByRole('link', { name: 'Finish class' }).click()
+  await expect(teacher.getByText(/1 person came/)).toBeVisible()
+  await expectNoProblems(teacher)
+  await teacher.getByRole('button', { name: 'Give out the color' }).click()
+  await expect(teacher).toHaveURL('/en/teach')
+  await teacher.getByRole('link', { name: 'Income' }).filter({ visible: true }).click()
+  await expect(teacher.getByText('Class by class')).toBeVisible()
+  await expect(teacher.getByText('Yours')).toBeVisible()
+  for (const colorScheme of ['light', 'dark'] as const) {
+    await teacher.emulateMedia({ colorScheme })
+    await expectNoProblems(teacher)
+  }
 
   // The class left a stain, which is news only the first time they look.
   await page.goto('/en/hand')

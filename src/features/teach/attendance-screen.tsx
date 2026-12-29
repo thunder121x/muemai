@@ -2,18 +2,26 @@ import { useLocale, useTranslations } from 'next-intl'
 import { Icon } from '@/components/ui/icon'
 import { Meter } from '@/components/ui/meter'
 import { PanelScreen } from '@/features/tickets/panel-screen'
+import { Link } from '@/i18n/navigation'
 import { formatRoundStart } from '@/lib/format'
 import { CheckInButton } from './check-in-button'
-import type { Attendance } from './queries'
+import { countPresent, type Attendance } from './queries'
 
 /** The person who booked is number 1. Their guests follow. */
 const BOOKER_POSITION = 1
 
-export function AttendanceScreen({ round }: { round: Attendance }) {
+type AttendanceScreenProps = {
+  round: Attendance
+  /** The booking whose QR code was just scanned. */
+  scannedId?: string
+}
+
+export function AttendanceScreen({ round, scannedId }: AttendanceScreenProps) {
   const t = useTranslations('teach')
   const locale = useLocale()
-  const everyone = round.bookings.flatMap(({ isPresent, guests }) => [{ isPresent }, ...guests])
-  const present = everyone.filter(({ isPresent }) => isPresent).length
+  const { present, total } = countPresent(round)
+  const scanned = round.bookings.find(({ id }) => id === scannedId)
+  const others = round.bookings.filter((booking) => booking !== scanned)
 
   return (
     <PanelScreen title={t('title')} backHref="/teach">
@@ -23,24 +31,44 @@ export function AttendanceScreen({ round }: { round: Attendance }) {
             <h2 className="title-s">{round.title}</h2>
             <p className="text-base">{formatRoundStart(round.startsAt, locale)}</p>
           </div>
-          {everyone.length > 0 && (
+          {total > 0 && (
             <div aria-live="polite">
-              <Meter
-                label={t('present', { present, total: everyone.length })}
-                value={present}
-                max={everyone.length}
-              />
+              <Meter label={t('present', { present, total })} value={present} max={total} />
             </div>
           )}
+          {total > 0 && round.isOpen && !scannedId && <p className="text-base">{t('scanHint')}</p>}
         </section>
         {!round.isOpen && <p className="mm-note">{t('opens')}</p>}
-        {everyone.length === 0 && <p className="mm-note">{t('nobody')}</p>}
-        <ul className="flex flex-col gap-3">
-          {round.bookings.map((booking) => (
-            <BookingRows key={booking.id} booking={booking} isOpen={round.isOpen} />
-          ))}
-        </ul>
-        {everyone.length > 0 && <p className="text-base">{t('privacy')}</p>}
+        {total === 0 && <p className="mm-note">{t('nobody')}</p>}
+        {scannedId && !scanned && (
+          <p role="alert" className="mm-note mm-note--danger">
+            {t('notInClass')}
+          </p>
+        )}
+        {scanned && (
+          <section className="mm-glass mm-glass--panel flex flex-col gap-3 p-4">
+            <h2 className="title-s">{t('scanned')}</h2>
+            <ul className="flex flex-col gap-3">
+              <BookingRows booking={scanned} isOpen={round.isOpen} />
+            </ul>
+          </section>
+        )}
+        {others.length > 0 && (
+          <ul className="flex flex-col gap-3">
+            {others.map((booking) => (
+              <BookingRows key={booking.id} booking={booking} isOpen={round.isOpen} />
+            ))}
+          </ul>
+        )}
+        {total > 0 && <p className="text-base">{t('privacy')}</p>}
+        {round.isColorGiven && <p className="mm-note">{t('colorGiven')}</p>}
+        {round.canFinish && total > 0 && (
+          <div className="mm-glass sticky bottom-[max(18px,env(safe-area-inset-bottom))] z-10 flex rounded-[38px] p-2">
+            <Link href={`/teach/${round.id}/done`} className="mm-btn flex-1">
+              {t('finish')}
+            </Link>
+          </div>
+        )}
       </div>
     </PanelScreen>
   )

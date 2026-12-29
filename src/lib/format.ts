@@ -64,6 +64,18 @@ export function formatDay(date: Date, locale: Locale): string {
   return `${dayOfMonth} ${month}`
 }
 
+/** "ธ.ค." or "Dec", with the year when it is another one. Thai years count from 543 BC. */
+export function formatMonth(date: Date, locale: Locale, now: Date): string {
+  if (getBangkokDate(date).slice(0, 4) === getBangkokDate(now).slice(0, 4)) {
+    return getParts(date, locale).month
+  }
+  return new Intl.DateTimeFormat(DATE_LOCALES[locale], {
+    timeZone: TIME_ZONE,
+    month: 'short',
+    year: 'numeric',
+  }).format(date)
+}
+
 /** "ส." or "Sat" */
 export function formatWeekday(date: Date, locale: Locale): string {
   const weekday = new Intl.DateTimeFormat('en-GB', {

@@ -4,7 +4,7 @@ import { SideFrame, type SideLink } from '@/components/layout/side-frame'
 import { Icon } from '@/components/ui/icon'
 import { Link } from '@/i18n/navigation'
 
-type Section = 'today' | 'rounds' | 'house'
+type Section = 'today' | 'rounds' | 'income' | 'house'
 
 type TeachFrameProps = {
   title: string
@@ -24,6 +24,12 @@ export function TeachFrame({ title, lead, art, current, children }: TeachFramePr
       icon: 'calendar',
       label: t('tabRounds'),
       isCurrent: current === 'rounds',
+    },
+    {
+      href: '/teach/income',
+      icon: 'wallet',
+      label: t('tabIncome'),
+      isCurrent: current === 'income',
     },
     { href: '/teach/classes', icon: 'hand', label: t('tabHouse'), isCurrent: current === 'house' },
   ]

@@ -1,8 +1,9 @@
-import { and, eq, isNotNull, isNull, lte, sql } from 'drizzle-orm'
+import { and, eq, isNotNull, isNull, sql } from 'drizzle-orm'
 import { z } from 'zod'
 import { db } from '@/db/client'
 import { bookings, houses, reviews, workshopRounds, workshops } from '@/db/schema'
 import { bookingIdSchema } from '@/features/booking/schemas'
+import { isColorGiven } from '@/features/teach/class-over'
 import type { Locale } from '@/i18n/routing'
 import { MAX_BODY, MAX_RATING, REVIEW_TAGS } from './tags'
 
@@ -16,7 +17,7 @@ export const reviewSchema = z.object({
 type OwnBooking = { bookingId: string; userId: string; now?: Date }
 
 /**
- * The class someone may review: it is over, the teacher checked them in, there is no review
+ * The class someone may review: its color was given out, the teacher checked them in, there is no review
  * yet, and it is not their own house. Null in every other case.
  */
 export async function getReviewable(
@@ -41,7 +42,7 @@ export async function getReviewable(
         eq(bookings.userId, userId),
         eq(bookings.status, 'confirmed'),
         isNotNull(bookings.checkedInAt),
-        lte(workshopRounds.endsAt, now),
+        isColorGiven(now),
         isNull(reviews.id),
         sql`${houses.ownerId} is distinct from ${userId}`,
       ),

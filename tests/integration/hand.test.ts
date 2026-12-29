@@ -17,7 +17,13 @@ async function clear() {
   await db.delete(user)
 }
 
-async function addRound(craft: Craft, days: number, slug = `${craft}${days}`) {
+/** Without a time, the teacher finished it when it ended, or it is still to come. */
+async function addRound(
+  craft: Craft,
+  days: number,
+  finishedAt = days < -0.1 ? inDays(days + 0.1) : null,
+) {
+  const slug = `${craft}${days}`
   const [workshop] = await db
     .insert(workshops)
     .values({
@@ -40,6 +46,7 @@ async function addRound(craft: Craft, days: number, slug = `${craft}${days}`) {
       workshopId: workshop!.id,
       startsAt: inDays(days),
       endsAt: inDays(days + 0.1),
+      finishedAt,
       capacity: 8,
     })
     .returning()
@@ -130,6 +137,22 @@ test('only a finished class this person was seen at leaves a stain', async () =>
   await book('weaving', -3, { checkedInAt: inDays(-3), userId: 'nok' })
 
   expect(await stained()).toEqual(['cooking'])
+})
+
+test('without the teacher finishing the class, the stain comes a day after it', async () => {
+  await attend('cooking', -0.5)
+  await attend('pottery', -1.2)
+  await db.update(workshopRounds).set({ finishedAt: null })
+
+  const { parts, classes, suggestions } = await hand()
+  expect(await stained()).toEqual(['pottery'])
+  expect(parts.find(({ craft }) => craft === 'pottery')?.stain?.appearedAt).toEqual(inDays(-0.1))
+  // Still on its way, so it is not suggested as something new.
+  expect(suggestions.map(({ craft }) => craft)).not.toContain('cooking')
+  expect(classes).toMatchObject([
+    { craft: 'cooking', isUpcoming: false, canReview: false, hasColor: false },
+    { craft: 'pottery', isUpcoming: false, canReview: true, hasColor: true },
+  ])
 })
 
 test('the first class of a craft is the one that left the stain', async () => {

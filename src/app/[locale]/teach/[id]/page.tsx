@@ -1,28 +1,21 @@
 import type { Metadata } from 'next'
-import { getLocale, getTranslations } from 'next-intl/server'
-import { notFound } from 'next/navigation'
-import { z } from 'zod'
-import { getSession } from '@/features/auth/session'
+import { getTranslations } from 'next-intl/server'
+import { bookingIdSchema } from '@/features/booking/schemas'
 import { AttendanceScreen } from '@/features/teach/attendance-screen'
-import { getAttendance } from '@/features/teach/queries'
-import { redirect } from '@/i18n/navigation'
-import { withNext } from '@/lib/safe-redirect'
-
-type AttendancePageProps = { params: Promise<{ id: string }> }
+import { findOwnAttendance } from '@/features/teach/find-attendance'
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('teach')
   return { title: t('title'), robots: { index: false } }
 }
 
-export default async function AttendancePage({ params }: AttendancePageProps) {
-  const roundId = z.uuid().safeParse((await params).id)
-  if (!roundId.success) notFound()
+type AttendancePageProps = PageProps<'/[locale]/teach/[id]'>
 
-  const [locale, session] = await Promise.all([getLocale(), getSession()])
-  if (!session) return redirect({ href: withNext('/login', `/teach/${roundId.data}`), locale })
-
-  const round = await getAttendance({ roundId: roundId.data, userId: session.user.id, locale })
-  if (!round) notFound()
-  return <AttendanceScreen round={round} />
+export default async function AttendancePage({ params, searchParams }: AttendancePageProps) {
+  // From the QR code on a ticket. Anything else in its place is ignored.
+  const scanned = bookingIdSchema.safeParse((await searchParams).booking).data
+  const round = await findOwnAttendance((await params).id, (id) =>
+    scanned ? `/teach/${id}?booking=${scanned}` : `/teach/${id}`,
+  )
+  return <AttendanceScreen round={round} scannedId={scanned} />
 }

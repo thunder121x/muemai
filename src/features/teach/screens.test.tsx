@@ -23,9 +23,13 @@ const t = messages.teach
 const ROUND: Attendance = {
   id: 'r1',
   title: 'Kanom',
+  craft: 'cooking',
   startsAt: new Date('2027-01-09T03:00:00Z'),
   endsAt: new Date('2027-01-09T06:00:00Z'),
+  finishedAt: null,
   isOpen: true,
+  isColorGiven: false,
+  canFinish: false,
   bookings: [
     {
       id: 'b1',
@@ -81,6 +85,30 @@ test('checks in a guest, and says so when it could not be saved', async () => {
   expect(push).toHaveBeenCalledWith('/login?next=%2Fteach%2Fr1')
 })
 
+test('puts a scanned ticket first, and says when it is not in this class', () => {
+  const other = { ...ROUND.bookings[0]!, id: 'b2', name: 'Nok', fullName: 'Nok Jaidee', guests: [] }
+  const round = { ...ROUND, bookings: [...ROUND.bookings, other] }
+  show(<AttendanceScreen round={round} scannedId="b2" />)
+  expect(screen.getByRole('heading', { name: t.scanned })).toBeInTheDocument()
+  expect(screen.getAllByRole('listitem')[0]).toHaveTextContent('Nok Jaidee')
+  expect(screen.getAllByRole('listitem')).toHaveLength(3)
+
+  cleanup()
+  show(<AttendanceScreen round={round} scannedId="gone" />)
+  expect(screen.getByRole('alert')).toHaveTextContent(t.notInClass)
+  expect(screen.getAllByRole('listitem')).toHaveLength(3)
+})
+
+test('can be finished once it has started, and says when it is', () => {
+  show(<AttendanceScreen round={{ ...ROUND, canFinish: true }} />)
+  expect(screen.getByRole('link', { name: t.finish })).toHaveAttribute('href', '/teach/r1/done')
+
+  cleanup()
+  show(<AttendanceScreen round={{ ...ROUND, isColorGiven: true }} />)
+  expect(screen.queryByRole('link', { name: t.finish })).toBeNull()
+  expect(screen.getByText(t.colorGiven)).toBeInTheDocument()
+})
+
 test('has no check-in buttons before it opens, and says when nobody booked', () => {
   show(<AttendanceScreen round={{ ...ROUND, isOpen: false }} />)
   expect(screen.getByText(t.opens)).toBeInTheDocument()
@@ -99,6 +127,7 @@ test('sorts classes into today, just taught and coming up', () => {
     craft: 'cooking',
     startsAt: new Date(start),
     endsAt: new Date(new Date(start).getTime() + 10_800_000),
+    finishedAt: null,
     capacity: 8,
     people: 6,
   })

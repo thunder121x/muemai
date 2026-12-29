@@ -29,6 +29,7 @@ const makeClass = (craft: Craft, change: Partial<HandClass> = {}): HandClass => 
   title: `${craft} class`,
   house: 'Baan',
   canReview: false,
+  hasColor: false,
   ...change,
 })
 
@@ -96,7 +97,7 @@ test('shows which parts are stained, booked and still clean, each with its own l
   expect(screen.getByText('1 of 6 crafts tried')).toBeTruthy()
   expect(screen.getByRole('img', { name: 'Your hand, with paint on: Middle finger' })).toBeTruthy()
   expect(partLink('CookingMiddle finger').getAttribute('href')).toBe('/workshops/cooking-class')
-  expect(partLink('PotteryBooked').getAttribute('href')).toBe('/checkout/pottery-booking')
+  expect(partLink('PotteryBooked').getAttribute('href')).toBe('/tickets/pottery-booking')
   expect(partLink('WeavingNot tried yet').getAttribute('href')).toBe('/workshops?craft=weaving')
   expect(screen.getByRole('heading', { name: t.suggest.dyeing })).toBeTruthy()
   expect(container.querySelector('.hand-paint--new')).toBeNull()

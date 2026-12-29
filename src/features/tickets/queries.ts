@@ -1,6 +1,7 @@
-import { and, asc, desc, eq, gt, inArray, lte, ne, sql } from 'drizzle-orm'
+import { and, asc, desc, eq, gt, inArray, ne, not, sql } from 'drizzle-orm'
 import { db } from '@/db/client'
 import { bookings, houses, reviews, workshopRounds, workshops } from '@/db/schema'
+import { isBookingOver, isColorGiven } from '@/features/teach/class-over'
 import type { Locale } from '@/i18n/routing'
 
 const MAX_TICKETS = 50
@@ -28,7 +29,7 @@ export async function getTickets(userId: string, locale: Locale, now = new Date(
         /** Sent by a friend, so any refund goes to them. */
         isPaidByOther: sql<boolean>`${bookings.paidByUserId} is not null and ${bookings.paidByUserId} <> ${userId}`,
         /** The teacher checked them in, and they have not written one yet. */
-        canReview: sql<boolean>`${bookings.checkedInAt} is not null and ${reviews.id} is null and ${houses.ownerId} is distinct from ${userId}`,
+        canReview: sql<boolean>`${bookings.checkedInAt} is not null and ${isColorGiven(now)} and ${reviews.id} is null and ${houses.ownerId} is distinct from ${userId}`,
         startsAt: workshopRounds.startsAt,
         workshop: {
           slug: workshops.slug,
@@ -56,11 +57,11 @@ export async function getTickets(userId: string, locale: Locale, now = new Date(
 
   const [upcoming, past, sent, cancelled] = await Promise.all([
     selectTickets()
-      .where(and(isMine, gt(workshopRounds.endsAt, now)))
+      .where(and(isMine, not(isBookingOver(now)!)))
       .orderBy(asc(workshopRounds.startsAt))
       .limit(MAX_TICKETS),
     selectTickets()
-      .where(and(isMine, lte(workshopRounds.endsAt, now)))
+      .where(and(isMine, isBookingOver(now)))
       .orderBy(desc(workshopRounds.startsAt))
       .limit(MAX_TICKETS),
     selectTickets()

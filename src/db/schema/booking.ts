@@ -25,6 +25,9 @@ export const bookingStatusEnum = pgEnum('booking_status', [
   'cancelled',
 ])
 
+/** Our part of what people pay, in hundredths of a percent: 15%. */
+export const SERVICE_FEE_BASIS_POINTS = 1500
+
 export const bookings = pgTable(
   'bookings',
   {
@@ -40,6 +43,8 @@ export const bookings = pgTable(
     people: integer('people').notNull(),
     /** Price per person when the seats were held, so a later price change doesn't affect it. */
     priceSatang: integer('price_satang').notNull(),
+    /** Saved with each booking, so a later change of the fee doesn't affect it. */
+    feeBasisPoints: integer('fee_basis_points').notNull().default(SERVICE_FEE_BASIS_POINTS),
     heldUntil: timestamp('held_until', { withTimezone: true }).notNull(),
     noteToTeacher: text('note_to_teacher'),
     /** When the teacher marked the person who booked as present. */
@@ -69,6 +74,7 @@ export const bookings = pgTable(
       .where(sql`${table.status} = 'held'`),
     check('bookings_people_positive', sql`${table.people} > 0`),
     check('bookings_price_positive', sql`${table.priceSatang} > 0`),
+    check('bookings_fee_is_a_part', sql`${table.feeBasisPoints} between 0 and 10000`),
   ],
 )
 

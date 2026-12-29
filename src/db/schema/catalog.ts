@@ -92,6 +92,8 @@ export const workshopRounds = pgTable(
     cancelledAt: timestamp('cancelled_at', { withTimezone: true }),
     /** The teacher's words to the people who booked. */
     cancelReason: text('cancel_reason'),
+    /** When the teacher finished the class and gave out the color. */
+    finishedAt: timestamp('finished_at', { withTimezone: true }),
     createdAt,
   },
   (table) => [

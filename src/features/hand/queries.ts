@@ -1,8 +1,9 @@
-import { and, asc, desc, eq, gt, isNotNull, isNull, lte, or, sql } from 'drizzle-orm'
+import { and, asc, desc, eq, gt, isNotNull, isNull, not, or, sql } from 'drizzle-orm'
 import { db } from '@/db/client'
 import { bookings, houses, reviews, user, workshopRounds, workshops } from '@/db/schema'
 import { isRoundOn } from '@/features/booking/seats'
 import { searchWorkshops } from '@/features/search/queries'
+import { colorGivenAt, isBookingOver, isColorGiven } from '@/features/teach/class-over'
 import { getOldestEnd } from '@/features/teach/check-in-window'
 import type { Craft } from '@/features/workshops/crafts'
 import type { Locale } from '@/i18n/routing'
@@ -11,17 +12,16 @@ import { HAND_CRAFTS } from './fingers'
 const MAX_UPCOMING = 4
 const MAX_PAST = 8
 
-/** A stain shows once the class is over and the teacher has said this person was there. */
-const appearedAt = sql<Date>`greatest(${bookings.checkedInAt}, ${workshopRounds.endsAt})`.mapWith(
+/** A stain shows once the teacher gave out the color and has said this person was there. */
+const appearedAt = sql<Date>`greatest(${bookings.checkedInAt}, ${colorGivenAt})`.mapWith(
   workshopRounds.endsAt,
 )
 
 const isPaidBy = (userId: string) =>
   and(eq(bookings.userId, userId), eq(bookings.status, 'confirmed'), isRoundOn)
-const isAttended = (now: Date) =>
-  and(isNotNull(bookings.checkedInAt), lte(workshopRounds.endsAt, now))
-const canReview = (userId: string) =>
-  sql<boolean>`${bookings.checkedInAt} is not null and ${reviews.id} is null and ${houses.ownerId} is distinct from ${userId}`
+const isAttended = isNotNull(bookings.checkedInAt)
+const canReview = (userId: string, now: Date) =>
+  sql<boolean>`${bookings.checkedInAt} is not null and ${isColorGiven(now)} and ${reviews.id} is null and ${houses.ownerId} is distinct from ${userId}`
 
 /** Everything on "My hand": the stains, the classes behind them, and what to try next. */
 export async function getHand(userId: string, locale: Locale, now = new Date()) {
@@ -66,7 +66,7 @@ export async function getStains(userId: string, locale: Locale, now: Date) {
         bookingId: bookings.id,
         slug: workshops.slug,
         title: locale === 'th' ? workshops.titleTh : workshops.titleEn,
-        canReview: canReview(userId),
+        canReview: canReview(userId, now),
         appearedAt,
       })
       .from(bookings)
@@ -74,7 +74,7 @@ export async function getStains(userId: string, locale: Locale, now: Date) {
       .innerJoin(workshops, eq(workshops.id, workshopRounds.workshopId))
       .innerJoin(houses, eq(houses.id, workshops.houseId))
       .leftJoin(reviews, eq(reviews.bookingId, bookings.id))
-      .where(and(isPaidBy(userId), isAttended(now)))
+      .where(and(isPaidBy(userId), isAttended, isColorGiven(now)))
       .orderBy(workshops.craft, appearedAt),
     db.select({ handSeenAt: user.handSeenAt }).from(user).where(eq(user.id, userId)),
   ])
@@ -84,8 +84,8 @@ export async function getStains(userId: string, locale: Locale, now: Date) {
 }
 
 /**
- * One paid class of each craft that is still to come, or that just ended while the teacher
- * can still say who was there. Its craft should not be suggested as something new.
+ * One paid class of each craft that is still to come, or that just ended while its stain can
+ * still appear. Its craft should not be suggested as something new.
  */
 function getBooked(userId: string, now: Date) {
   return db
@@ -97,7 +97,7 @@ function getBooked(userId: string, now: Date) {
       and(
         isPaidBy(userId),
         or(
-          gt(workshopRounds.endsAt, now),
+          not(isColorGiven(now)!),
           and(isNull(bookings.checkedInAt), gt(workshopRounds.endsAt, getOldestEnd(now))),
         ),
       ),
@@ -117,7 +117,8 @@ async function getClasses(userId: string, locale: Locale, now: Date) {
         slug: workshops.slug,
         title: isThai ? workshops.titleTh : workshops.titleEn,
         house: isThai ? houses.nameTh : houses.nameEn,
-        canReview: canReview(userId),
+        hasColor: sql<boolean>`${isAttended} and ${isColorGiven(now)}`,
+        canReview: canReview(userId, now),
       })
       .from(bookings)
       .innerJoin(workshopRounds, eq(workshopRounds.id, bookings.roundId))
@@ -127,11 +128,11 @@ async function getClasses(userId: string, locale: Locale, now: Date) {
 
   const [upcoming, past] = await Promise.all([
     selectClasses()
-      .where(and(isPaidBy(userId), gt(workshopRounds.endsAt, now)))
+      .where(and(isPaidBy(userId), not(isBookingOver(now)!)))
       .orderBy(asc(workshopRounds.startsAt))
       .limit(MAX_UPCOMING),
     selectClasses()
-      .where(and(isPaidBy(userId), isAttended(now)))
+      .where(and(isPaidBy(userId), isAttended, isBookingOver(now)))
       .orderBy(desc(workshopRounds.startsAt))
       .limit(MAX_PAST),
   ])

@@ -164,7 +164,42 @@
     "tabRounds": "Dates",
     "tabHouse": "My house",
     "toLearning": "Back to learning",
-    "openRound": "Open a new date"
+    "openRound": "Open a new date",
+    "tabIncome": "Income",
+    "scanHint": "Scan the QR code on a ticket with your phone’s camera",
+    "scanned": "Scanned ticket",
+    "notInClass": "This ticket is not in this class any more. It may have been cancelled",
+    "finish": "Finish class",
+    "finishing": "Giving out the color",
+    "giveColor": "Give out the color",
+    "colorGiven": "The color is given out. Anyone you check in now gets it right away",
+    "doneTitle": "Did you have fun?",
+    "cameToday": "{title}: {count, plural, one {# person} other {# people}} came",
+    "thenReview": "Then we’ll ask them for a review",
+    "backToList": "Back to the list",
+    "finish_nobody": "Nobody is checked in yet. Check in the people who came first",
+    "finish_gone": "This class can’t be finished any more. Reload this page to see",
+    "finish_failed": "That didn’t work. Please try again",
+    "color": {
+      "pottery": "The people who booked get an orange thumb",
+      "dyeing": "The people who booked get a blue index finger",
+      "cooking": "The people who booked get a yellow middle finger",
+      "painting": "The people who booked get a purple ring finger",
+      "weaving": "The people who booked get a green little finger",
+      "muaythai": "The people who booked get a light blue palm"
+    }
+  },
+  "income": {
+    "title": "Income",
+    "months": "Pick a month",
+    "previous": "Previous month",
+    "next": "Next month",
+    "earned": "Class fees, {count, plural, one {# person} other {# people}}",
+    "fee": "Muemai service fee",
+    "own": "Yours",
+    "classes": "Class by class",
+    "none": "No finished classes this month yet",
+    "lateCancellation": "Includes what a cancellation left"
   },
   "classes": {
     "title": "My classes",
@@ -349,7 +384,6 @@
     "people": "Group",
     "directions": "Get directions",
     "calendar": "Add to calendar",
-    "allTickets": "All tickets",
     "stain": {
       "cooking": "After class, your middle finger will be yellow",
       "pottery": "After class, your thumb will be the color of clay",
@@ -357,7 +391,8 @@
       "painting": "After class, your hand will have some purple",
       "weaving": "After class, your hand will have some green",
       "muaythai": "After class, your hand will have some blue"
-    }
+    },
+    "ticket": "View ticket"
   },
   "tickets": {
     "title": "My tickets",
@@ -387,6 +422,22 @@
     "otherDay": "See other days",
     "otherDayOf": "See other days: {title}",
     "sentClassCancelled": "The teacher cancelled this date. You get all of it back: {amount}"
+  },
+  "ticket": {
+    "title": "Your ticket",
+    "qr": "QR code of this ticket",
+    "scan": "Show it to your teacher when you arrive",
+    "change": "Change of plans",
+    "send": "Send to a friend",
+    "sendHint": "Until the class starts",
+    "cancel": "Cancel",
+    "cancelRefund": "Cancel and get a refund",
+    "cancelHint": {
+      "full": "Full refund today",
+      "half": "Half back today",
+      "none": "No refund any more"
+    },
+    "refunds": "Refund rules"
   },
   "cancel": {
     "title": "Cancel booking",

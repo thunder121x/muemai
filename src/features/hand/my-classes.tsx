@@ -29,14 +29,14 @@ function ClassRow({ item }: { item: HandClass }) {
   const t = useTranslations('hand')
   const tReview = useTranslations('review')
   const locale = useLocale()
-  const { id, isUpcoming, craft, slug, title, house, startsAt, canReview } = item
+  const { id, isUpcoming, craft, slug, title, house, startsAt, canReview, hasColor } = item
 
   return (
     <li className="mm-row" style={{ '--stain': `var(--craft-${craft})` } as CSSProperties}>
-      <span className={`hand-blob ${isUpcoming ? 'hand-blob--empty' : ''}`} />
+      <span className={`hand-blob ${hasColor ? '' : 'hand-blob--empty'}`} />
       <span className="mm-row__main">
         <Link
-          href={isUpcoming ? `/checkout/${id}` : `/workshops/${slug}`}
+          href={isUpcoming ? `/tickets/${id}` : `/workshops/${slug}`}
           className="inline-block py-0.5 hover:underline"
         >
           {title}
