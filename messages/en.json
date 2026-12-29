@@ -59,7 +59,13 @@
     "showAnyDay": "Show any day",
     "showAnyProvince": "Show all of Thailand",
     "clear": "Clear all filters",
-    "others": "Not quite it? Try something else"
+    "others": "Not quite it? Try something else",
+    "nearMe": "Near me",
+    "nearLooking": "Finding where you are",
+    "nearSorted": "Nearest first, in a straight line to the house’s district. Your location stays on this device.",
+    "nearDistance": "About {km} km away",
+    "near_denied": "We’re not allowed to see your location. You can turn it on in your browser settings, or choose a province instead.",
+    "near_unavailable": "We couldn’t find your location. Try again, or choose a province instead."
   },
   "crafts": {
     "cooking": "Cooking",
@@ -470,7 +476,32 @@
     "noteSaving": "Saving",
     "noteSaved": "Saved",
     "note_closed": "This can’t be saved any more. The class has started or the ticket has changed",
-    "note_failed": "That didn’t save. Please try again"
+    "note_failed": "That didn’t save. Please try again",
+    "move": "Move to another day",
+    "moveHint": "Free until {date}",
+    "moved": "This booking has been moved once, so it can’t be moved again. If the old day is in your calendar, remember to change it."
+  },
+  "move": {
+    "title": "Which day suits you?",
+    "booked": "Booked for {date}",
+    "dates": "Days you can move to",
+    "noSeats": "Full",
+    "seatsLeft": "{count, plural, one {# seat left} other {# seats left}}",
+    "tooFewSeats": "{count, plural, one {# seat left} other {# seats left}}, not enough for your group",
+    "rules": "Same price, nothing more to pay. You can move once. If you cancel later, your refund depends on the new day, and any link you sent a friend stops working.",
+    "choose": "Choose a day first",
+    "submit": "Move to {day}",
+    "pending": "Moving",
+    "full": "That day just filled up. Try another one.",
+    "failed": "That didn’t work, and your old day is still booked. Please try again.",
+    "noDates": "No other day has enough seats right now. Your day is still booked.",
+    "keep": "Keep my day",
+    "gone": "That day can’t be booked any more. Your old day is still booked, so try another one.",
+    "refund": {
+      "half": "half back if you cancel",
+      "none": "no refund if you cancel"
+    },
+    "rulesGift": "Same price, nothing more to pay. You can move once. If you cancel later, what the person who paid gets back depends on the new day, and any link you sent a friend stops working."
   },
   "cancel": {
     "title": "Cancel booking",

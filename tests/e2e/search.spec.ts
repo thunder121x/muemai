@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { expectNoProblems } from './book'
 
 test('from Home to a class: search, narrow down, open', async ({ page, isMobile }) => {
   await page.goto('/en')
@@ -44,4 +45,22 @@ test('the form follows the search after a filter is used', async ({ page, isMobi
   await expect(form.getByLabel('What to make')).toHaveValue('pottery')
   await form.getByRole('button', { name: 'Search' }).click()
   await expect(page).toHaveURL(/craft=pottery.*english=1/)
+})
+
+test('sorts by distance without sending the location anywhere', async ({ page, context }) => {
+  await context.grantPermissions(['geolocation'])
+  await context.setGeolocation({ latitude: 18.7123, longitude: 99.1234 })
+  await page.goto('/en/workshops')
+  const sent: string[] = []
+  page.on('request', (request) => sent.push(`${request.url()} ${request.postData() ?? ''}`))
+
+  const first = page.getByRole('article').first()
+  await page.getByRole('button', { name: 'Near me' }).click()
+  await expect(first).toContainText('San Kamphaeng')
+  await expect(page.getByText('About 5 km away')).toBeVisible()
+  for (const colorScheme of ['light', 'dark'] as const) {
+    await page.emulateMedia({ colorScheme })
+    await expectNoProblems(page)
+  }
+  expect(sent.filter((request) => /18\.71|99\.12/.test(request))).toEqual([])
 })

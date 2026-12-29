@@ -5,10 +5,11 @@ import { QrCode } from '@/components/ui/qr-code'
 import { getMapUrl, getPlace } from '@/features/booking/place'
 import type { BookingDetail } from '@/features/booking/queries'
 import { getRefundSteps } from '@/features/workshops/detail/round-options'
-import { getRefundStage } from '@/features/workshops/refund'
+import { getRefundDates, getRefundStage } from '@/features/workshops/refund'
 import { RefundStepList } from '@/features/workshops/refund-step-list'
 import { getPathname, Link } from '@/i18n/navigation'
-import { formatRoundStart } from '@/lib/format'
+import { formatDay, formatRoundStart } from '@/lib/format'
+import { canMove } from './can-move'
 import { NoteForm } from './note-form'
 import { PanelScreen } from './panel-screen'
 
@@ -92,6 +93,15 @@ function ChangePlans({ booking, now }: { booking: BookingDetail; now: Date }) {
   return (
     <>
       <h2 className="title-m mt-2">{t('change')}</h2>
+      {canMove(booking, now) && (
+        <PlanLink
+          href={`/tickets/${id}/move`}
+          icon="calendar"
+          title={t('move')}
+          hint={t('moveHint', { date: formatDay(getRefundDates(startsAt).lastFull, locale) })}
+        />
+      )}
+      {booking.movedAt && <p className="mm-note">{t('moved')}</p>}
       <PlanLink href={`/tickets/${id}/send`} icon="person" title={t('send')} hint={t('sendHint')} />
       <PlanLink
         href={`/tickets/${id}/cancel`}

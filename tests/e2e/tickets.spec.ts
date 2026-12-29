@@ -3,10 +3,12 @@ import { expect, test } from '@playwright/test'
 import { bookTwoSeats, expectNoProblems, payOnFakeStripe } from './book'
 import { signUp } from './sign-up'
 
-test.beforeEach(async ({ context }) => {
-  const address = `10.${randomInt(256)}.${randomInt(256)}.${randomInt(1, 255)}`
-  await context.setExtraHTTPHeaders({ 'x-forwarded-for': address })
+// Everyone gets their own address, or they would share one sign-up limit.
+const newAddress = () => ({
+  'x-forwarded-for': `10.${randomInt(256)}.${randomInt(256)}.${randomInt(1, 255)}`,
 })
+
+test.beforeEach(({ context }) => context.setExtraHTTPHeaders(newAddress()))
 
 for (const colorScheme of ['light', 'dark'] as const) {
   test(`see a ticket, then cancel it, in ${colorScheme}`, async ({ page }) => {
@@ -48,7 +50,7 @@ test('send a ticket to a friend, who signs up to accept it', async ({ page, brow
   const link = await page.getByLabel('Link for your friend').inputValue()
   await expectNoProblems(page)
 
-  const friendContext = await browser.newContext()
+  const friendContext = await browser.newContext({ extraHTTPHeaders: newAddress() })
   const friend = await friendContext.newPage()
   await friend.goto(link)
   await expect(friend.getByRole('heading', { name: 'Fahsai sent you a ticket' })).toBeVisible()
@@ -96,4 +98,29 @@ test('a visitor logs in first, and an unknown ticket is a 404', async ({ page })
   await signUp(page, `${randomUUID()}@example.com`)
   await expect(page).toHaveURL(unknown)
   await expect(page.getByRole('heading', { name: 'We can’t find that page' })).toBeVisible()
+})
+
+test('move a booking to another day, once', async ({ page }) => {
+  await bookTwoSeats(page, 'paper-umbrella', 2)
+  await payOnFakeStripe(page)
+  await page.goto('/en/tickets')
+  await page.getByRole('link', { name: /^View ticket: / }).click()
+  await page.getByRole('link', { name: /^Move to another day/ }).click()
+  await expect(page.getByRole('heading', { name: 'Which day suits you?' })).toBeVisible()
+  const day = page.getByRole('button', { name: /seats left$/ }).last()
+  const label = (await day.innerText()).split('\n')[0]!
+  await day.click()
+  for (const colorScheme of ['light', 'dark'] as const) {
+    await page.emulateMedia({ colorScheme })
+    await expectNoProblems(page)
+  }
+  await page.getByRole('button', { name: /^Move to / }).click()
+
+  await expect(page.getByRole('heading', { name: 'Your ticket' })).toBeVisible()
+  await expect(page.getByText(label)).toBeVisible()
+  await expect(page.getByText(/^This booking has been moved once/)).toBeVisible()
+  await expect(page.getByRole('link', { name: /^Move to another day/ })).toHaveCount(0)
+  await expectNoProblems(page)
+  await page.goto(`${page.url()}/move`)
+  await expect(page).toHaveURL(/\/en\/tickets\/[0-9a-f-]{36}$/)
 })

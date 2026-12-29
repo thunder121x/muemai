@@ -39,6 +39,8 @@ const RESULT: SearchResult = {
   house: 'Baan Kanom',
   district: 'Phra Nakhon',
   province: 'Bangkok',
+  latitude: null,
+  longitude: null,
   startsAt: new Date('2027-01-09T03:00:00Z'),
   roundId: 'round-1',
 }

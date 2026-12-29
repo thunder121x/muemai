@@ -23,6 +23,7 @@ export async function getBooking(id: string, userId: string, locale: Locale, now
       /** The teacher called it off, unless this person had already cancelled. */
       isClassCancelled: sql<boolean>`${workshopRounds.cancelledAt} is not null and (${bookings.status} <> 'cancelled' or ${bookings.cancelledAt} = ${workshopRounds.cancelledAt})`,
       cancelReason: workshopRounds.cancelReason,
+      movedAt: bookings.movedAt,
       hasTransferLink: sql<boolean>`${bookings.transferTokenHash} is not null`,
       roundId: bookings.roundId,
       startsAt: workshopRounds.startsAt,

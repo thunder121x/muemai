@@ -37,6 +37,8 @@ export async function searchWorkshops(
       house: isThai ? houses.nameTh : houses.nameEn,
       district: isThai ? houses.districtTh : houses.districtEn,
       province: isThai ? houses.provinceTh : houses.provinceEn,
+      latitude: houses.latitude,
+      longitude: houses.longitude,
       startsAt: workshopRounds.startsAt,
       roundId: workshopRounds.id,
     })

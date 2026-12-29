@@ -20,6 +20,8 @@ export const DEMO_HOUSES = [
     districtEn: 'Phra Nakhon',
     provinceTh: 'กรุงเทพฯ',
     provinceEn: 'Bangkok',
+    latitude: 13.764,
+    longitude: 100.499,
     storyTh:
       'บ้านเราทำขนมครกกินกันมาตั้งแต่รุ่นยาย เตาถ่านใบเดิมยังใช้อยู่ทุกวัน อยากให้คนที่ไม่เคยเข้าครัวได้ลองแคะขนมร้อน ๆ จากเตาเองสักครั้ง',
     storyEn:
@@ -34,6 +36,8 @@ export const DEMO_HOUSES = [
     districtEn: 'Mueang',
     provinceTh: 'เชียงใหม่',
     provinceEn: 'Chiang Mai',
+    latitude: 18.79,
+    longitude: 98.985,
     storyTh: 'ครัวนี้เริ่มจากการสอนเพื่อนบ้านทำกับข้าว เราเชื่อว่าอาหารไทยไม่ได้ยาก แค่ต้องมีคนยืนข้าง ๆ ตอนลองครั้งแรก',
     storyEn:
       'This kitchen began with teaching the neighbours to cook. Thai food isn’t hard. You just need someone beside you the first time.',
@@ -47,6 +51,8 @@ export const DEMO_HOUSES = [
     districtEn: 'Mueang',
     provinceTh: 'ภูเก็ต',
     provinceEn: 'Phuket',
+    latitude: 7.884,
+    longitude: 98.391,
     storyTh:
       'เราตำพริกแกงเองทุกเช้า เสียงครกคือเสียงของบ้านนี้ อยากให้ทุกคนได้รู้ว่าพริกแกงสดหอมต่างจากของในซองแค่ไหน',
     storyEn:
@@ -61,6 +67,8 @@ export const DEMO_HOUSES = [
     districtEn: 'Pak Kret',
     provinceTh: 'นนทบุรี',
     provinceEn: 'Nonthaburi',
+    latitude: 13.913,
+    longitude: 100.498,
     storyTh: 'ใบแรกที่เราปั้นก็เบี้ยวเหมือนกัน ทุกวันนี้ยังเก็บไว้บนชั้น ที่นี่ไม่มีหม้อที่ผิด มีแต่หม้อใบแรกกับใบต่อไป',
     storyEn:
       'My first pot was wonky too, and it still sits on the shelf. There are no wrong pots here, only first ones and next ones.',
@@ -74,6 +82,8 @@ export const DEMO_HOUSES = [
     districtEn: 'Mueang',
     provinceTh: 'สกลนคร',
     provinceEn: 'Sakon Nakhon',
+    latitude: 17.156,
+    longitude: 104.146,
     storyTh: 'เราดูแลหม้อครามเหมือนดูแลต้นไม้ ต้องคุยกับมันทุกวัน อยากชวนมาดูสีน้ำเงินที่เกิดจากใบไม้จริง ๆ',
     storyEn:
       'We look after our indigo pot like a plant, a little every day. Come and see a blue that really does come from leaves.',
@@ -87,6 +97,8 @@ export const DEMO_HOUSES = [
     districtEn: 'San Kamphaeng',
     provinceTh: 'เชียงใหม่',
     provinceEn: 'Chiang Mai',
+    latitude: 18.745,
+    longitude: 99.119,
     storyTh: 'เราวาดร่มมาตั้งแต่ยังถือพู่กันไม่ถนัด ชอบตอนที่คนบอกว่าวาดรูปไม่เป็น แล้วกางร่มของตัวเองออกมายิ้ม',
     storyEn:
       'I have painted umbrellas since I could barely hold a brush. My favourite moment is when someone who “can’t draw” opens their own umbrella and smiles.',
@@ -100,6 +112,8 @@ export const DEMO_HOUSES = [
     districtEn: 'Pak Thong Chai',
     provinceTh: 'นครราชสีมา',
     provinceEn: 'Nakhon Ratchasima',
+    latitude: 14.72,
+    longitude: 102.021,
     storyTh: 'กี่ตัวนี้อยู่ใต้ถุนบ้านมาก่อนเราเกิด เราทอผ้าช้า ๆ และสอนช้า ๆ เหมือนกัน',
     storyEn:
       'This loom stood under the house before I was born. We weave slowly, and we teach slowly too.',
@@ -113,6 +127,8 @@ export const DEMO_HOUSES = [
     districtEn: 'Hua Hin',
     provinceTh: 'ประจวบคีรีขันธ์',
     provinceEn: 'Prachuap Khiri Khan',
+    latitude: 12.568,
+    longitude: 99.958,
     storyTh: 'เราสอนมวยแบบไม่ต้องเจ็บตัว เริ่มจากยืนให้มั่น หายใจให้เป็น แล้วค่อยออกหมัดแรก',
     storyEn:
       'We teach Muay Thai without anyone getting hurt. First you stand firm, then you breathe, then you throw your first punch.',

@@ -8,6 +8,7 @@ import { WorkshopCard } from '@/features/workshops/workshop-card'
 import { formatDay, formatDayRange, getBangkokDay } from '@/lib/format'
 import { FilterChips } from './filter-chips'
 import type { Filters } from './filters'
+import { NearbyResults } from './nearby-results'
 import { NoResults } from './no-results'
 import { getPeriodRange } from './period'
 import type { Province, SearchResult, WaysOut } from './queries'
@@ -33,11 +34,7 @@ export function SearchScreen({ filters, provinces, results, waysOut, now }: Sear
         {results.length === 0 ? (
           <NoResults {...waysOut} />
         ) : (
-          <div className="grid gap-x-6 gap-y-[26px] md:grid-cols-3 md:gap-y-8">
-            {results.map((result) => (
-              <WorkshopCard key={result.slug} workshop={result} roundId={result.roundId} />
-            ))}
-          </div>
+          <NearbyResults items={results.map(toItem)} />
         )}
         {filters.craft && (
           <section className="mm-scene mt-[60px] hidden rounded-(--radius-xl) px-[clamp(16px,3vw,40px)] pt-[34px] pb-9 md:block">
@@ -49,6 +46,16 @@ export function SearchScreen({ filters, provinces, results, waysOut, now }: Sear
       <TabBar current="search" />
     </>
   )
+}
+
+const toItem = (result: SearchResult) => {
+  const { slug, latitude, longitude, roundId } = result
+  return {
+    id: slug,
+    place: latitude !== null && longitude !== null ? { latitude, longitude } : null,
+    // Drawn on the server, because browsers can spell Thai dates differently.
+    card: <WorkshopCard workshop={result} roundId={roundId} />,
+  }
 }
 
 type SearchHeaderProps = Omit<SearchScreenProps, 'results' | 'waysOut'> & { count: number }

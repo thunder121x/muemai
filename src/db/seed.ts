@@ -17,6 +17,8 @@ async function seed() {
         .onConflictDoUpdate({
           target: houses.slug,
           set: {
+            latitude: sql`excluded.latitude`,
+            longitude: sql`excluded.longitude`,
             storyTh: sql`excluded.story_th`,
             storyEn: sql`excluded.story_en`,
             teachesInEnglish: sql`excluded.teaches_in_english`,

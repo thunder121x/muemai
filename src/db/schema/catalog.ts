@@ -2,6 +2,7 @@ import { sql } from 'drizzle-orm'
 import {
   boolean,
   check,
+  doublePrecision,
   index,
   integer,
   pgEnum,
@@ -32,6 +33,9 @@ export const houses = pgTable('houses', {
   districtEn: text('district_en').notNull(),
   provinceTh: text('province_th').notNull(),
   provinceEn: text('province_en').notNull(),
+  /** The middle of the district, not the house itself. */
+  latitude: doublePrecision('latitude'),
+  longitude: doublePrecision('longitude'),
   /** The teacher's own words: what they do and why they teach. */
   storyTh: text('story_th').notNull().default(''),
   storyEn: text('story_en').notNull().default(''),

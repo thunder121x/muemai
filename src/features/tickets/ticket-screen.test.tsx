@@ -45,6 +45,16 @@ test.each([
   )
 })
 
+test('can be moved once, until 7 days before', () => {
+  show('2027-01-02T03:00:00Z')
+  expect(
+    screen.getByRole('link', { name: /^Move to another day.*Free until 2 Jan$/ }),
+  ).toHaveAttribute('href', '/tickets/b1/move')
+  cleanup()
+  show('2027-01-03T03:00:00Z')
+  expect(screen.queryByRole('link', { name: /^Move/ })).toBeNull()
+})
+
 test('has nothing to change once the class has started, and no code when check-in is over', () => {
   show('2027-01-20T03:00:00Z')
   expect(screen.queryByText(messages.ticket.change)).toBeNull()

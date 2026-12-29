@@ -1,4 +1,4 @@
-import { and, eq, gt, isNull, ne, or, sql } from 'drizzle-orm'
+import { and, eq, gt, isNull, ne, or, sql, type SQL } from 'drizzle-orm'
 import type { db } from '@/db/client'
 import { bookings, user, workshopRounds, workshops } from '@/db/schema'
 import { getBookingCutoff } from './cutoff'
@@ -37,6 +37,7 @@ export async function lockRound(tx: Transaction, roundId: string) {
   const [round] = await tx
     .select({
       id: workshopRounds.id,
+      workshopId: workshopRounds.workshopId,
       startsAt: workshopRounds.startsAt,
       capacity: workshopRounds.capacity,
       priceSatang: workshops.priceSatang,
@@ -51,15 +52,21 @@ export async function lockRound(tx: Transaction, roundId: string) {
 type LockedRound = NonNullable<Awaited<ReturnType<typeof lockRound>>>
 
 /** Free seats in a locked round, counting the ones this person holds as free. */
-export async function countSeatsLeft(
+export const countSeatsLeft = (tx: Transaction, round: LockedRound, userId: string, now: Date) =>
+  countFreeSeats(tx, round, takesSeats(now, userId))
+
+/** Free seats in a locked round. Every running hold counts, whoever has it. */
+export const countAllSeatsLeft = (tx: Transaction, round: LockedRound, now: Date) =>
+  countFreeSeats(tx, round, takesSeats(now))
+
+async function countFreeSeats(
   tx: Transaction,
   round: LockedRound,
-  userId: string,
-  now: Date,
+  isTaken: SQL | undefined,
 ): Promise<number> {
   const [taken] = await tx
     .select({ seats: seatsTaken })
     .from(bookings)
-    .where(and(eq(bookings.roundId, round.id), takesSeats(now, userId)))
+    .where(and(eq(bookings.roundId, round.id), isTaken))
   return Math.max(0, round.capacity - (taken?.seats ?? 0))
 }

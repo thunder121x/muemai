@@ -57,6 +57,8 @@ export const bookings = pgTable(
     paidByUserId: text('paid_by_user_id').references(() => user.id, { onDelete: 'restrict' }),
     /** Of the link that lets a friend take over the ticket. The link itself is never saved. */
     transferTokenHash: text('transfer_token_hash').unique(),
+    /** When it was moved to another date. That can be done once. */
+    movedAt: timestamp('moved_at', { withTimezone: true }),
     cancelledAt: timestamp('cancelled_at', { withTimezone: true }),
     /** What a cancelled booking gives back, decided when it was cancelled. */
     refundSatang: integer('refund_satang'),
