@@ -24,8 +24,20 @@ test('switches to English and back', async ({ page }) => {
   await expect(page).toHaveURL('/')
 })
 
+test('the about page is one step from home and leads to the classes', async ({ page }) => {
+  await page.goto('/en')
+  await page
+    .getByRole('link', { name: /about us/i })
+    .filter({ visible: true })
+    .click()
+  await expect(page).toHaveURL('/en/about')
+  await expect(page).toHaveTitle(/About us/)
+  await page.getByRole('link', { name: 'Find your first class' }).click()
+  await expect(page).toHaveURL('/en/workshops')
+})
+
 test('planned pages say so, and unknown pages are a real 404', async ({ page }) => {
-  const planned = await page.goto('/about')
+  const planned = await page.goto('/terms')
   expect(planned?.status()).toBe(200)
   await expect(page.getByRole('heading', { name: 'หน้านี้ยังไม่เปื้อนมือ' })).toBeVisible()
 
@@ -38,6 +50,8 @@ for (const colorScheme of ['light', 'dark'] as const) {
   for (const path of [
     '/',
     '/en',
+    '/about',
+    '/en/about',
     '/login',
     '/signup',
     '/workshops',

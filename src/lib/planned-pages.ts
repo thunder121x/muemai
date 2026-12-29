@@ -1,6 +1,5 @@
 /** Designed but not built yet. Remove an entry when its real page is added. */
 const PLANNED_PAGES: ReadonlySet<string> = new Set([
-  'about',
   'cookies',
   'forgot-password',
   'privacy',

@@ -1,5 +1,6 @@
 import Image from 'next/image'
 import { useTranslations } from 'next-intl'
+import { Link } from '@/i18n/navigation'
 
 const STEPS = [
   { name: 'clean', art: '/brand/art/hand-clean.png' },
@@ -25,6 +26,10 @@ export function HandStory() {
             </li>
           ))}
         </ol>
+        {/* Larger screens have this link in the menu. */}
+        <Link href="/about" className="mm-btn mm-btn--soft mt-7 lg:hidden">
+          {t('about')}
+        </Link>
       </div>
     </section>
   )

@@ -85,7 +85,25 @@
     "thirdTitle": "Three classes",
     "thirdBody": "You start to see what you like",
     "fullTitle": "All of them",
-    "fullBody": "No one else has this hand"
+    "fullBody": "No one else has this hand",
+    "about": "More about us"
+  },
+  "about": {
+    "title": "About us",
+    "heading": "Everyone skilled<line></line> was a beginner once",
+    "body": "Muemai takes you to makers all over Thailand, people who shape clay, weave, dye and cook every day. Sit down next to them and try it together.",
+    "find": "Find your first class",
+    "art": "A hand with all six colors on it",
+    "stepsTitle": "How it works",
+    "pickTitle": "Pick what you like",
+    "pickBody": "Filter by craft, province and the days you’re free. Class pages show what your teacher provides.",
+    "bookTitle": "Book and pay",
+    "bookBody": "You see the full price before you pay, with nothing added later. Your ticket comes right away.",
+    "makeTitle": "Go and make it",
+    "makeBody": "Your teacher has everything ready. You go home with something you made.",
+    "teachTitle": "Are you a maker who teaches?",
+    "teachBody": "Open your house with us. List classes and take bookings in one place.",
+    "teachSoon": "You can’t sign up to teach on the site yet."
   },
   "workshop": {
     "beginner": "Fine for a first time",

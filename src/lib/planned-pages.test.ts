@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest'
 import { isPlannedPage } from './planned-pages'
 
-test.each([['about'], ['forgot-password'], ['terms']])('%s is a planned page', (path) => {
+test.each([['privacy'], ['forgot-password'], ['terms']])('%s is a planned page', (path) => {
   expect(isPlannedPage(path.split('/'))).toBe(true)
 })
 
@@ -16,7 +16,8 @@ test.each([
   ['workshops'],
   ['workshops/kanom-krok'],
   ['workshops/a/b'],
-  ['about/team'],
+  ['about'],
+  ['terms/old'],
   ['tickets'],
   ['constructor'],
 ])('%s is not a planned page', (path) => {
