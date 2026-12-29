@@ -1,8 +1,10 @@
+import { eq } from 'drizzle-orm'
 import { afterAll, beforeEach, expect, test, vi } from 'vitest'
 import { GET } from '@/app/api/cron/daily/route'
 import { closeDb, db } from '@/db/client'
 import { DEMO_HOUSES, DEMO_WORKSHOPS } from '@/db/demo-data'
 import { addDemoRounds } from '@/db/demo-rounds'
+import { addMissingDemo } from '@/db/demo-missing'
 import { houses, user, workshopRounds, workshops } from '@/db/schema'
 import { runDaily } from '@/features/upkeep/run-daily'
 
@@ -101,6 +103,23 @@ test('the sample classes get new weeks, once', async () => {
   expect(await db.$count(workshopRounds)).toBe(first + 1)
 })
 
+test('adds the sample classes that are missing, and changes nothing that is there', async () => {
+  await addDemo()
+  const { slug } = DEMO_WORKSHOPS[0]
+  await db.update(workshops).set({ titleTh: 'ชื่อที่ครูแก้เอง' }).where(eq(workshops.slug, slug))
+
+  expect(await addMissingDemo()).toBe(DEMO_WORKSHOPS.length - 1)
+  expect(await db.$count(workshops)).toBe(DEMO_WORKSHOPS.length)
+  expect(await db.$count(houses)).toBe(DEMO_HOUSES.length)
+  const [kept] = await db.select().from(workshops).where(eq(workshops.slug, slug))
+  expect(kept?.titleTh).toBe('ชื่อที่ครูแก้เอง')
+
+  const rounds = await db.$count(workshopRounds)
+  expect(rounds).toBeGreaterThan(DEMO_WORKSHOPS.length)
+  expect(await addMissingDemo()).toBe(0)
+  expect(await db.$count(workshopRounds)).toBe(rounds)
+})
+
 test('a house with a teacher is left alone', async () => {
   await db.insert(user).values({
     id: 't',
@@ -112,4 +131,8 @@ test('a house with a teacher is left alone', async () => {
   })
   await addDemo('t')
   expect(await addDemoRounds()).toBe(0)
+
+  await db.delete(workshops)
+  const others = DEMO_WORKSHOPS.filter(({ houseSlug }) => houseSlug !== DEMO_WORKSHOPS[0].houseSlug)
+  expect(await addMissingDemo()).toBe(others.length)
 })

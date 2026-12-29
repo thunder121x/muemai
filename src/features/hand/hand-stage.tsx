@@ -80,7 +80,7 @@ export function HandStage({ parts, heading, children }: HandStageProps) {
       <div className="mm-glass mm-glass--panel flex flex-col justify-center px-3 pt-[76px] pb-4 md:col-start-2 md:mt-6 md:py-7 md:pr-6 md:pl-[17%]">
         <ul aria-label={t('partsLabel')} className="grid grid-cols-2 gap-1 md:gap-2">
           {parts.map(({ craft, state, href }) => (
-            <li key={craft}>
+            <li key={craft} className="last:odd:col-span-2">
               <Link
                 ref={(link) => {
                   if (link) links.current.set(craft, link)

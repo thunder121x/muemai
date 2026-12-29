@@ -34,7 +34,7 @@ export function CraftField({ craft, isFixed, error, onPick }: CraftFieldProps) {
             aria-pressed={name === craft}
             disabled={isFixed}
             onClick={() => onPick(name)}
-            className="mm-pick flex-col gap-0.5 px-1 pt-2 pb-2.5 text-center text-base"
+            className="mm-pick not-first:last:nth-[3n+1]:col-span-3 flex-col gap-0.5 px-1 pt-2 pb-2.5 text-center text-base"
           >
             <Image src={CRAFT_ART[name]} alt="" width={58} height={58} />
             {t(`crafts.${name}`)}

@@ -101,7 +101,7 @@ test('a teacher checks someone in, who then writes a review', async ({ page, bro
     await page.reload()
     await expect(page.getByRole('heading', { name: 'Fahsai’s hand' })).toBeVisible({ timeout: 500 })
   }).toPass()
-  await expect(page.getByText('1 of 6 crafts tried')).toBeVisible()
+  await expect(page.getByText('1 of 7 crafts tried')).toBeVisible()
 
   await page.getByRole('link', { name: /^Write a review/ }).click()
   await page.getByRole('radio', { name: '4 stars' }).check()

@@ -6,8 +6,8 @@ import type { Locale } from '@/i18n/routing'
 import { BUDGET_SATANG, type Filters } from './filters'
 import { getPeriodRange } from './period'
 
-/** Enough for this many classes. Paging can wait until there are more. */
-const MAX_RESULTS = 60
+/** Well above the number of classes, because the page says how many were found. */
+const MAX_RESULTS = 200
 const SATURDAY_AND_SUNDAY = [6, 7]
 
 type SearchOptions = {

@@ -10,8 +10,8 @@ if (!process.env.VERCEL_ENV) {
 }
 
 // `vercel.json` skips previews. Should one be built anyway, it must not change the real data.
-if (process.env.VERCEL_ENV === 'production') {
-  run('db:migrate')
-  run('db:seed', '--if-empty')
-}
+const isLive = process.env.VERCEL_ENV === 'production'
+if (isLive) run('db:migrate')
 run('build')
+// Last, so a build that fails leaves no classes that the site still online can't show.
+if (isLive) run('db:seed', '--add-missing')

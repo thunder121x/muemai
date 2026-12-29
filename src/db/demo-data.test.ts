@@ -19,6 +19,26 @@ test('uses the Bangkok day when it is already Saturday there but Friday in UTC',
   expect(first?.startsAt.toISOString()).toBe('2027-01-16T03:00:00.000Z')
 })
 
+test('has ten classes for every craft, each with its own address and title', () => {
+  for (const craft of CRAFTS) {
+    expect(DEMO_WORKSHOPS.filter((workshop) => workshop.craft === craft)).toHaveLength(10)
+  }
+  for (const key of ['slug', 'titleTh', 'titleEn'] as const) {
+    expect(new Set(DEMO_WORKSHOPS.map((workshop) => workshop[key])).size).toBe(
+      DEMO_WORKSHOPS.length,
+    )
+  }
+  expect(new Set(DEMO_HOUSES.map(({ slug }) => slug)).size).toBe(DEMO_HOUSES.length)
+})
+
+test('no house teaches two classes on the same day', () => {
+  const days = DEMO_WORKSHOPS.map(
+    ({ houseSlug, firstRound }) => `${houseSlug} ${firstRound.weekday}`,
+  )
+
+  expect(new Set(days).size).toBe(days.length)
+})
+
 test('has a class for every craft, in a house that exists', () => {
   const houses = DEMO_HOUSES.map(({ slug }) => slug)
 

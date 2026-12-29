@@ -2,9 +2,14 @@ import { expect, test } from '@playwright/test'
 
 test('opens a workshop from Home, then picks a round and people', async ({ page }) => {
   await page.goto('/en')
-  await page.getByRole('link', { name: 'Kanom krok on a charcoal stove' }).click()
+  // The soonest classes are on Home, so which ones depends on the day.
+  const soonest = page.getByRole('article').first().getByRole('link')
+  const title = await soonest.innerText()
+  await soonest.click()
+  await expect(page).toHaveURL(/\/en\/workshops\/[a-z-]+$/)
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(title)
 
-  await expect(page).toHaveURL('/en/workshops/kanom-krok')
+  await page.goto('/en/workshops/kanom-krok')
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Kanom krok on a charcoal stove')
 
   const rounds = page.getByRole('group', { name: 'Which day?' }).getByRole('button')

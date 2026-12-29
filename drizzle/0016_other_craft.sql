@@ -1,0 +1,1 @@
+ALTER TYPE "public"."craft" ADD VALUE 'other';

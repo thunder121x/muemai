@@ -56,9 +56,10 @@ for (const colorScheme of ['light', 'dark'] as const) {
     '/signup',
     '/workshops',
     '/en/workshops?craft=cooking',
-    '/workshops?craft=weaving&beginner=1',
+    '/workshops?craft=muaythai&province=Krabi',
     '/houses/baan-kanom',
     '/en/houses/baan-mai',
+    '/workshops?craft=other',
     '/workshops/kanom-krok',
     '/en/workshops/kanom-krok',
   ]) {

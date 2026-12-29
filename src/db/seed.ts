@@ -1,6 +1,6 @@
 import { config } from 'dotenv'
 import { sql } from 'drizzle-orm'
-import { CAPACITY, DEMO_HOUSES, DEMO_WORKSHOPS, getDemoRounds } from './demo-data'
+import { DEMO_HOUSES, DEMO_WORKSHOPS, getDemoRounds, toWorkshopRow } from './demo-data'
 import { houses, workshopRounds, workshops } from './schema'
 
 config({ path: '.env.local', quiet: true })
@@ -10,8 +10,10 @@ async function seed() {
   const { db, closeDb } = await import('./client')
 
   try {
-    if (process.argv.includes('--if-empty') && (await db.$count(houses)) > 0) {
-      console.log('There are houses already, so nothing was added.')
+    // For the real site: what people changed there stays as it is.
+    if (process.argv.includes('--add-missing')) {
+      const { addMissingDemo } = await import('./demo-missing')
+      console.log(`Added ${await addMissingDemo()} sample workshops.`)
       return
     }
     await db.transaction(async (tx) => {
@@ -31,18 +33,8 @@ async function seed() {
         .returning({ id: houses.id, slug: houses.slug })
       const houseIds = new Map(savedHouses.map(({ id, slug }) => [slug, id]))
 
-      for (const { houseSlug, firstRound, ...workshop } of DEMO_WORKSHOPS) {
-        const houseId = houseIds.get(houseSlug)
-        if (!houseId) throw new Error(`Unknown house: ${houseSlug}`)
-
-        const values = {
-          ...workshop,
-          houseId,
-          durationMinutes: firstRound.durationHours * 60,
-          groupSize: CAPACITY,
-          includedTh: [...workshop.includedTh],
-          includedEn: [...workshop.includedEn],
-        }
+      for (const workshop of DEMO_WORKSHOPS) {
+        const values = toWorkshopRow(workshop, houseIds)
         const [saved] = await tx
           .insert(workshops)
           .values(values)
@@ -50,7 +42,7 @@ async function seed() {
           .returning({ id: workshops.id })
         if (!saved) throw new Error(`Could not save workshop: ${workshop.slug}`)
 
-        const rounds = getDemoRounds(firstRound, new Date())
+        const rounds = getDemoRounds(workshop.firstRound, new Date())
         await tx
           .insert(workshopRounds)
           .values(rounds.map((round) => ({ ...round, workshopId: saved.id })))

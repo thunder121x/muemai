@@ -106,7 +106,7 @@ test('each chip turns one filter on or off', () => {
 test('suggests the other crafts only when one is chosen', () => {
   show({ craft: 'cooking' })
   const others = within(screen.getByRole('navigation', { name: messages.home.craftsLabel }))
-  expect(others.getAllByRole('link')).toHaveLength(5)
+  expect(others.getAllByRole('link')).toHaveLength(6)
   expect(others.queryByRole('link', { name: 'Cooking' })).toBeNull()
 
   cleanup()

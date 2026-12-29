@@ -1,15 +1,17 @@
+import { type FirstRound, FRIDAY, SATURDAY, SUNDAY, TUESDAY, WEDNESDAY } from './demo/build'
+import { COOKING } from './demo/cooking'
+import { DYEING } from './demo/dyeing'
+import { MORE_HOUSES } from './demo/more-houses'
+import { MUAYTHAI } from './demo/muaythai'
+import { OTHER } from './demo/other'
+import { PAINTING } from './demo/painting'
+import { POTTERY } from './demo/pottery'
+import { WEAVING } from './demo/weaving'
+
 const DAY_MS = 86_400_000
 const HOUR_MS = 3_600_000
 const WEEKS_OF_ROUNDS = 8
 export const CAPACITY = 8
-
-const SUNDAY = 0
-const TUESDAY = 2
-const WEDNESDAY = 3
-const FRIDAY = 5
-const SATURDAY = 6
-
-type FirstRound = { weekday: number; hour: number; weeksAhead: number; durationHours: number }
 
 export const DEMO_HOUSES = [
   {
@@ -134,6 +136,7 @@ export const DEMO_HOUSES = [
       'We teach Muay Thai without anyone getting hurt. First you stand firm, then you breathe, then you throw your first punch.',
     teachesInEnglish: true,
   },
+  ...MORE_HOUSES,
 ] as const
 
 export const DEMO_WORKSHOPS = [
@@ -310,7 +313,34 @@ export const DEMO_WORKSHOPS = [
     isSoloFriendly: true,
     firstRound: { weekday: TUESDAY, hour: 17, weeksAhead: 1, durationHours: 2 },
   },
+  ...COOKING,
+  ...POTTERY,
+  ...DYEING,
+  ...PAINTING,
+  ...WEAVING,
+  ...MUAYTHAI,
+  ...OTHER,
 ] as const
+
+type DemoWorkshop = (typeof DEMO_WORKSHOPS)[number]
+
+/** One sample class as a row for the database. */
+export function toWorkshopRow(
+  { houseSlug, firstRound, ...workshop }: DemoWorkshop,
+  houseIds: ReadonlyMap<string, string>,
+) {
+  const houseId = houseIds.get(houseSlug)
+  if (!houseId) throw new Error(`Unknown house: ${houseSlug}`)
+
+  return {
+    ...workshop,
+    houseId,
+    durationMinutes: firstRound.durationHours * 60,
+    groupSize: CAPACITY,
+    includedTh: [...workshop.includedTh],
+    includedEn: [...workshop.includedEn],
+  }
+}
 
 /** Weekly rounds counted from `now`, so the demo always has classes to show. */
 export function getDemoRounds(first: FirstRound, now: Date) {

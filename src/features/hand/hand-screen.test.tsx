@@ -94,7 +94,7 @@ test('a clean hand invites a first class, without naming one finger', async () =
 test('shows which parts are stained, booked and still clean, each with its own link', async () => {
   const { container } = await show({ stained: ['cooking'], booked: ['pottery'] })
 
-  expect(screen.getByText('1 of 6 crafts tried')).toBeTruthy()
+  expect(screen.getByText('1 of 7 crafts tried')).toBeTruthy()
   expect(screen.getByRole('img', { name: 'Your hand, with paint on: Middle finger' })).toBeTruthy()
   expect(partLink('CookingMiddle finger').getAttribute('href')).toBe('/workshops/cooking-class')
   expect(partLink('PotteryBooked').getAttribute('href')).toBe('/tickets/pottery-booking')

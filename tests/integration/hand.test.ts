@@ -124,6 +124,7 @@ test('starts clean, with one part for each craft from thumb to palm', async () =
     'painting',
     'weaving',
     'muaythai',
+    'other',
   ])
   expect(parts.every(({ stain, booking }) => !stain && !booking)).toBe(true)
   expect(classes).toEqual([])
@@ -219,6 +220,7 @@ test('suggests crafts not tried or booked yet, the soonest class first', async (
     'painting',
     'dyeing',
     'muaythai',
+    'other',
   ])
   expect(suggestions[0]?.nextAt).toEqual(inDays(3))
   expect(suggestions[3]?.nextAt).toBeNull()
