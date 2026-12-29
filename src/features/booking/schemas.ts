@@ -3,11 +3,12 @@ import { personName, phoneNumber, type FieldErrorKey } from '@/features/auth/sch
 
 /** Far above any real class. The free seats set the actual limit. */
 const MAX_PEOPLE = 50
-const MAX_NOTE = 500
+export const MAX_NOTE = 500
 
 const tooLong: FieldErrorKey = 'tooLong'
 
 export const bookingIdSchema = z.uuid()
+export const noteSchema = z.string().trim().max(MAX_NOTE, tooLong)
 
 export const holdSchema = z.object({
   roundId: z.uuid(),
@@ -24,7 +25,7 @@ export const guestsSchema = z.object({
   guests: z
     .array(z.object({ name: personName, phone: z.union([z.literal(''), phoneNumber]).optional() }))
     .max(MAX_PEOPLE),
-  note: z.string().trim().max(MAX_NOTE, tooLong),
+  note: noteSchema,
 })
 
 export type GuestsInput = z.input<typeof guestsSchema>

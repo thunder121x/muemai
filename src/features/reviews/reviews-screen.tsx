@@ -1,3 +1,4 @@
+import Image from 'next/image'
 import { useTranslations } from 'next-intl'
 import { PanelScreen } from '@/features/tickets/panel-screen'
 import type { HouseReviews } from './queries'
@@ -14,7 +15,14 @@ export function ReviewsScreen({ slug, name, summary, reviews }: HouseReviews) {
         {summary.count === 0 ? (
           <p className="mm-note">{t('none')}</p>
         ) : (
-          <section className="mm-glass mm-glass--panel p-5">
+          <section className="mm-glass mm-glass--panel relative p-5">
+            <Image
+              src="/brand/art/star.png"
+              alt=""
+              width={112}
+              height={112}
+              className="absolute -top-[34px] right-3"
+            />
             <p className="mb-3">
               <span className="font-(family-name:--font-display) text-[46px] leading-[1.3] font-medium">
                 {formatAverage(summary.average)}
@@ -26,7 +34,7 @@ export function ReviewsScreen({ slug, name, summary, reviews }: HouseReviews) {
         )}
         <p className="text-base">{t('rule')}</p>
         {reviews.map((review) => (
-          <ReviewCard key={review.id} review={review} />
+          <ReviewCard key={review.id} review={review} house={name} />
         ))}
         {summary.count > reviews.length && (
           <p className="text-base">{t('latest', { count: reviews.length })}</p>

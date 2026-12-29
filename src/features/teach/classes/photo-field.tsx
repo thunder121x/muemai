@@ -3,8 +3,7 @@
 import Image from 'next/image'
 import { useTranslations } from 'next-intl'
 import { useId, useState, type ChangeEvent } from 'react'
-import { uploadPhoto, type UploadResult } from '@/features/photos/actions'
-import { shrinkPhoto } from '@/features/photos/shrink-photo'
+import { sendPhoto, type PhotoProblem } from '@/features/photos/send-photo'
 
 type PhotoFieldProps = {
   path: string
@@ -14,21 +13,11 @@ type PhotoFieldProps = {
   onBusy: (isBusy: boolean) => void
 }
 
-type Problem = Exclude<UploadResult['status'], 'added'>
-
-async function send(file: File): Promise<UploadResult> {
-  const photo = await shrinkPhoto(file)
-  if (!photo) return { status: 'unreadable' }
-  const form = new FormData()
-  form.set('photo', photo, 'photo.jpg')
-  return uploadPhoto(form)
-}
-
 export function PhotoField({ path, error, canUpload, onAdd, onBusy }: PhotoFieldProps) {
   const t = useTranslations('classes')
   const noteId = useId()
   const [isBusy, setIsBusy] = useState(false)
-  const [problem, setProblem] = useState<Problem | null>(null)
+  const [problem, setProblem] = useState<PhotoProblem | null>(null)
 
   const setBusy = (value: boolean) => {
     setIsBusy(value)
@@ -40,10 +29,7 @@ export function PhotoField({ path, error, canUpload, onAdd, onBusy }: PhotoField
     if (!file || isBusy) return
     setProblem(null)
     setBusy(true)
-    const result = await send(file).catch((cause: unknown): UploadResult => {
-      console.error('Could not send the photo', cause)
-      return { status: 'failed' }
-    })
+    const result = await sendPhoto(file)
     setBusy(false)
     // Choosing the same file again should also count as a change.
     target.value = ''

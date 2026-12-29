@@ -180,7 +180,8 @@ describe('cancelling a date', () => {
     expect(await cancel()).toBe('cancelled')
     await finishPayments(await closeCancelledRounds({ roundId }))
 
-    expect(fake.getRefunds()).toEqual([2 * PRICE, PRICE])
+    // Which one goes first doesn't matter.
+    expect(fake.getRefunds().toSorted((a, b) => a - b)).toEqual([PRICE, 2 * PRICE])
     expect(await getBookings()).toMatchObject([
       { id: fah.bookingId, status: 'cancelled', refundSatang: 2 * PRICE, cancelledAt: now },
       { id: nok.bookingId, status: 'cancelled', refundSatang: PRICE, cancelledAt: now },

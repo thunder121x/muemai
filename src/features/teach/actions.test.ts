@@ -46,7 +46,12 @@ test('reviews as the logged-in person, with clean text and each tag once', async
   mocks.writeReview.mockResolvedValue('saved')
 
   expect(await sendReview({ ...REVIEW, tags: ['solo', 'solo'], userId: 'user-2' })).toBe('saved')
-  expect(mocks.writeReview).toHaveBeenCalledWith({ ...REVIEW, body: 'Lovely', userId: 'user-1' })
+  expect(mocks.writeReview).toHaveBeenCalledWith({
+    ...REVIEW,
+    body: 'Lovely',
+    photos: [],
+    userId: 'user-1',
+  })
 })
 
 test('refuses bad input and visitors', async () => {

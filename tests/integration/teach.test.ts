@@ -259,7 +259,7 @@ test('a house gets a teacher by email, one house for each person', async () => {
 })
 
 describe('reviews', () => {
-  const REVIEW = { rating: 4, tags: ['patient' as const], body: 'Lovely' }
+  const REVIEW = { rating: 4, tags: ['patient' as const], body: 'Lovely', photos: [] }
   const write = (change: Partial<Parameters<typeof writeReview>[0]> = {}) =>
     writeReview({ bookingId, userId: 'fah', now: LATER, ...REVIEW, ...change })
   const giveColor = () => db.update(workshopRounds).set({ finishedAt: END })

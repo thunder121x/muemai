@@ -108,11 +108,30 @@ test('a teacher checks someone in, who then writes a review', async ({ page, bro
   await page.getByRole('button', { name: 'Patient teacher' }).click()
   const words = `Lovely ${randomUUID()}`
   await page.getByLabel('Tell the next person about it').fill(words)
+  await page
+    .getByLabel('Add a photo of your work')
+    .setInputFiles('public/brand/photos/thai-cooking.jpg')
+  await page.getByLabel('What’s in photo 1?').fill('My first curry')
   await expectNoProblems(page)
   await page.getByRole('button', { name: 'Send review' }).click()
 
   await expect(page).toHaveURL(`/en/houses/${house}/reviews`)
   await expect(page.getByText(words)).toBeVisible()
+  await expect(page.getByRole('img', { name: 'My first curry' })).toBeVisible()
+  await expectNoProblems(page)
+
+  await teacher.goto('/en/teach')
+  await teacher.getByRole('link', { name: /^1 new review/ }).click()
+  await expect(teacher.getByText(words)).toBeVisible()
+  await expectNoProblems(teacher)
+  await teacher.getByLabel('Reply to Fahsai').fill('Come back soon')
+  await teacher.getByRole('button', { name: 'Send', exact: true }).click()
+  await expect(teacher.getByText('Your reply is sent')).toBeVisible()
+  await expect(teacher.getByText(words)).toHaveCount(0)
+  await expectNoProblems(teacher)
+  await page.reload()
+  await expect(page.getByText(`${name} replied`)).toBeVisible()
+  await expect(page.getByText('Come back soon')).toBeVisible()
   await expectNoProblems(page)
   await page.goto(`/en/houses/${house}`)
   await expect(

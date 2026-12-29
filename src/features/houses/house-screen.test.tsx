@@ -52,6 +52,8 @@ const REVIEW: House['reviews'][number] = {
   rating: 4,
   tags: ['patient'],
   body: '',
+  reply: null,
+  photos: [],
   name: 'Fah',
   people: 1,
   startsAt: new Date('2026-12-19T03:00:00Z'),

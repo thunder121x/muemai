@@ -13,6 +13,7 @@ export async function getOwnHouse(userId: string, locale: Locale) {
   const [house] = await db
     .select({
       id: houses.id,
+      slug: houses.slug,
       name: locale === 'th' ? houses.nameTh : houses.nameEn,
       district: locale === 'th' ? houses.districtTh : houses.districtEn,
       province: locale === 'th' ? houses.provinceTh : houses.provinceEn,

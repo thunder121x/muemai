@@ -187,7 +187,9 @@
       "painting": "The people who booked get a purple ring finger",
       "weaving": "The people who booked get a green little finger",
       "muaythai": "The people who booked get a light blue palm"
-    }
+    },
+    "newReviews": "{count, plural, one {# new review} other {# new reviews}}",
+    "notAnswered": "Not answered yet"
   },
   "income": {
     "title": "Income",
@@ -200,6 +202,24 @@
     "classes": "Class by class",
     "none": "No finished classes this month yet",
     "lateCancellation": "Includes what a cancellation left"
+  },
+  "teachHouse": {
+    "seeAsLearner": "See what learners see",
+    "noReviews": "No reviews yet",
+    "waiting": "Waiting for your reply",
+    "allAnswered": "You’ve answered every review",
+    "replied": "Your reply is sent",
+    "more": "{count, plural, one {# more review is} other {# more reviews are}} waiting for you",
+    "reply": "Reply to {name}",
+    "replyPlaceholder": "Say thanks, or what you’ll change",
+    "replyHint": "Everyone can see this. You can’t change it later",
+    "send": "Send",
+    "sending": "Sending",
+    "needReply": "Write your reply first",
+    "closed": "This review already has a reply",
+    "failed": "That didn’t send. Please try again",
+    "classes": "My classes",
+    "openClasses": "{count} open"
   },
   "classes": {
     "title": "My classes",
@@ -335,7 +355,7 @@
     "equipped": "Everything provided",
     "body": "Tell the next person about it",
     "placeholder": "What was good? What should they know first?",
-    "public": "Everyone can see this review with your first name. You can’t change it later.",
+    "public": "Everyone can see this review and its photos, with your first name. You can’t change it later.",
     "submit": "Send review",
     "pending": "Sending",
     "needRating": "Choose your stars first",
@@ -348,7 +368,13 @@
     "visitedAlone": "{name}, went alone on {date}",
     "none": "No reviews yet. Go to a class and tell us about it.",
     "all": "See all reviews",
-    "latest": "Showing the latest {count} reviews"
+    "latest": "Showing the latest {count} reviews",
+    "photoAdd": "Add a photo of your work",
+    "photoAlt": "What’s in photo {number}?",
+    "photoAltHint": "Like “My first clay cup”",
+    "photoRemove": "Remove photo {number}",
+    "needAlt": "Say what’s in the photo, for people who can’t see it",
+    "replyFrom": "{house} replied"
   },
   "checkout": {
     "title": "Who’s coming?",
@@ -437,7 +463,14 @@
       "half": "Half back today",
       "none": "No refund any more"
     },
-    "refunds": "Refund rules"
+    "refunds": "Refund rules",
+    "note": "Note for your teacher",
+    "noteHint": "Like a food allergy or using a wheelchair. Your teacher sees it on their list",
+    "noteSave": "Save",
+    "noteSaving": "Saving",
+    "noteSaved": "Saved",
+    "note_closed": "This can’t be saved any more. The class has started or the ticket has changed",
+    "note_failed": "That didn’t save. Please try again"
   },
   "cancel": {
     "title": "Cancel booking",

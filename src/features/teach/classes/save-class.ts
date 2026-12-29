@@ -1,9 +1,9 @@
 import { and, eq, sql } from 'drizzle-orm'
 import { z } from 'zod'
 import { db } from '@/db/client'
-import { classProposals, houses, photos, workshops } from '@/db/schema'
+import { classProposals, houses, workshops } from '@/db/schema'
 import type { Transaction } from '@/features/booking/seats'
-import { getPhotoId } from '@/features/photos/photo-path'
+import { findOwnPhoto } from '@/features/photos/own-photo'
 import { classFormSchema, readyClassSchema } from './class-form'
 
 export const saveClassSchema = z
@@ -36,7 +36,7 @@ export async function saveClass({ userId, id, form, isSubmitted, now = new Date(
     // Learners already have the colour of this craft on their hand.
     if (earlier?.openCraft && form.craft !== earlier.openCraft) return null
     const isSamePhoto = form.photo === '' || form.photo === earlier?.photo
-    if (!isSamePhoto && !(await isOwnPhoto(tx, userId, form.photo))) return null
+    if (!isSamePhoto && !(await findOwnPhoto(tx, userId, form.photo))) return null
 
     const change = {
       status: isSubmitted ? ('waiting' as const) : ('draft' as const),
@@ -69,10 +69,4 @@ async function findEarlier(tx: Transaction, houseId: string, id: string) {
     .where(and(eq(workshops.id, id), eq(workshops.houseId, houseId)))
   if (!proposal && !open) return null
   return { photo: proposal?.content.photo ?? open?.photo, openCraft: open?.craft }
-}
-
-async function isOwnPhoto(tx: Transaction, userId: string, path: string) {
-  const id = getPhotoId(path)
-  if (!id) return false
-  return (await tx.$count(photos, and(eq(photos.id, id), eq(photos.userId, userId)))) === 1
 }

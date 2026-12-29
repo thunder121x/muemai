@@ -47,6 +47,7 @@ test('a teacher makes a class, which opens once an admin approves it', async ({
 
   await teacher.goto('/en/teach')
   await teacher.getByRole('link', { name: 'My house' }).filter({ visible: true }).click()
+  await teacher.getByRole('link', { name: /^My classes/ }).click()
   await teacher.getByRole('link', { name: 'Create a class', exact: true }).click()
   await teacher.getByRole('button', { name: 'Send for checking' }).click()
   await expect(teacher.getByText('Please add a photo')).toBeVisible()

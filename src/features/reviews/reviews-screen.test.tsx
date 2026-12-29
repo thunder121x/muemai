@@ -25,6 +25,8 @@ test('names the house and says when older reviews are left out', () => {
     rating: 5,
     tags: [],
     body: 'Lovely',
+    reply: 'Come back soon',
+    photos: [{ path: '/photos/a.webp', alt: 'A clay cup' }],
     name: 'Fah',
     people: 2,
     startsAt: new Date('2026-12-19T03:00:00Z'),
@@ -32,6 +34,9 @@ test('names the house and says when older reviews are left out', () => {
   show({ count: 2, average: 4.5, ratings: [{ rating: 5, count: 2 }], tags: [] }, [review])
 
   expect(screen.getByText('Baan Kanom')).toBeInTheDocument()
+  expect(screen.getByText('Baan Kanom replied')).toBeInTheDocument()
+  expect(screen.getByText('Come back soon')).toBeInTheDocument()
+  expect(screen.getByRole('link', { name: 'A clay cup' })).toHaveAttribute('href', '/photos/a.webp')
   expect(screen.getByText('2 reviews')).toBeInTheDocument()
   expect(screen.getByText('Showing the latest 1 reviews')).toBeInTheDocument()
   expect(screen.getByRole('link', { name: 'Back' })).toHaveAttribute('href', '/houses/baan')

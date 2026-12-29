@@ -8,9 +8,14 @@ import { formatRoundStart, formatTime, getBangkokDay } from '@/lib/format'
 import type { TeachingRound } from './queries'
 import { TeachFrame } from './teach-frame'
 
-type TeachScreenProps = { house: string; rounds: readonly TeachingRound[]; now: Date }
+type TeachScreenProps = {
+  house: string
+  rounds: readonly TeachingRound[]
+  waitingReviews: number
+  now: Date
+}
 
-export function TeachScreen({ house, rounds, now }: TeachScreenProps) {
+export function TeachScreen({ house, rounds, waitingReviews, now }: TeachScreenProps) {
   const t = useTranslations('teach')
   const isOver = ({ endsAt, finishedAt }: TeachingRound) => endsAt <= now || finishedAt !== null
   const isToday = ({ startsAt }: TeachingRound) => getBangkokDay(startsAt) <= getBangkokDay(now)
@@ -29,6 +34,7 @@ export function TeachScreen({ house, rounds, now }: TeachScreenProps) {
         {today.map((round) => (
           <TodayCard key={round.id} round={round} />
         ))}
+        {waitingReviews > 0 && <WaitingLink count={waitingReviews} />}
         <RoundList title={t('recent')} rounds={recent} />
         <RoundList title={t('coming')} rounds={coming} />
         {today.length + coming.length === 0 && <p className="mm-note">{t('noRounds')}</p>}
@@ -38,6 +44,21 @@ export function TeachScreen({ house, rounds, now }: TeachScreenProps) {
         </Link>
       </div>
     </TeachFrame>
+  )
+}
+
+function WaitingLink({ count }: { count: number }) {
+  const t = useTranslations('teach')
+
+  return (
+    <Link href="/teach/house" className="mm-row">
+      <Image src="/brand/art/star.png" alt="" width={60} height={60} />
+      <span className="mm-row__main">
+        {t('newReviews', { count })}
+        <small>{t('notAnswered')}</small>
+      </span>
+      <Icon name="next" size={20} />
+    </Link>
   )
 }
 

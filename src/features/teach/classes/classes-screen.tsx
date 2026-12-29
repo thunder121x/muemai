@@ -12,7 +12,7 @@ export function ClassesScreen({ house, classes }: ClassesScreenProps) {
   const t = useTranslations('classes')
 
   return (
-    <TeachFrame title={t('title')} lead={house} current="house">
+    <TeachFrame title={t('title')} lead={house} backHref="/teach/house" current="house">
       <div className="flex max-w-[820px] flex-col items-start gap-5">
         <Link href="/teach/classes/new" className="mm-btn">
           <Icon name="plus" />

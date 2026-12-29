@@ -138,7 +138,7 @@ test('sorts classes into today, just taught and coming up', () => {
     // 17:30 in London is already tomorrow in Bangkok.
     round('next', '2027-01-09T17:30:00Z'),
   ]
-  show(<TeachScreen house="Baan" rounds={rounds} now={now} />)
+  show(<TeachScreen house="Baan" waitingReviews={0} rounds={rounds} now={now} />)
 
   expect(screen.getAllByRole('heading').map(({ textContent }) => textContent)).toEqual([
     t.today,
@@ -153,12 +153,20 @@ test('sorts classes into today, just taught and coming up', () => {
 
   cleanup()
   const evening = new Date('2027-01-09T07:00:00Z')
-  show(<TeachScreen house="Baan" rounds={[rounds[1]!]} now={evening} />)
+  show(<TeachScreen house="Baan" waitingReviews={0} rounds={[rounds[1]!]} now={evening} />)
   // Over, but it was today, and people can still be checked in.
   expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(t.today)
 
   cleanup()
-  show(<TeachScreen house="Baan" rounds={[]} now={now} />)
+  show(<TeachScreen house="Baan" waitingReviews={0} rounds={[]} now={now} />)
   expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(t.noToday)
   expect(screen.getByText(t.noRounds)).toBeInTheDocument()
+})
+
+test('leads to reviews that wait for an answer', () => {
+  show(<TeachScreen house="Baan" rounds={[]} waitingReviews={2} now={new Date()} />)
+  expect(screen.getByRole('link', { name: /^2 new reviews/ })).toHaveAttribute(
+    'href',
+    '/teach/house',
+  )
 })

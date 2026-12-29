@@ -1,17 +1,22 @@
 import { and, eq, isNotNull, isNull, sql } from 'drizzle-orm'
 import { z } from 'zod'
 import { db } from '@/db/client'
-import { bookings, houses, reviews, workshopRounds, workshops } from '@/db/schema'
+import { bookings, houses, reviewPhotos, reviews, workshopRounds, workshops } from '@/db/schema'
 import { bookingIdSchema } from '@/features/booking/schemas'
+import { findOwnPhoto } from '@/features/photos/own-photo'
 import { isColorGiven } from '@/features/teach/class-over'
 import type { Locale } from '@/i18n/routing'
-import { MAX_BODY, MAX_RATING, REVIEW_TAGS } from './tags'
+import { MAX_BODY, MAX_PHOTO_ALT, MAX_PHOTOS, MAX_RATING, REVIEW_TAGS } from './tags'
 
 export const reviewSchema = z.object({
   bookingId: bookingIdSchema,
   rating: z.number().int().min(1).max(MAX_RATING),
   tags: z.array(z.enum(REVIEW_TAGS)).transform((tags) => [...new Set(tags)]),
   body: z.string().trim().max(MAX_BODY),
+  photos: z
+    .array(z.object({ path: z.string(), alt: z.string().trim().min(1).max(MAX_PHOTO_ALT) }))
+    .max(MAX_PHOTOS)
+    .default([]),
 })
 
 type OwnBooking = { bookingId: string; userId: string; now?: Date }
@@ -54,20 +59,41 @@ export type Reviewable = NonNullable<Awaited<ReturnType<typeof getReviewable>>>
 
 type NewReview = z.output<typeof reviewSchema> & OwnBooking
 
-/** closed: they can't review this class, or they already did. */
+/** closed: they can't review this class or already did, or a photo is not theirs. */
 export async function writeReview({
   bookingId,
   userId,
   now,
+  photos,
   ...review
 }: NewReview): Promise<'saved' | 'closed'> {
   if (!(await getReviewable({ bookingId, userId, now }, 'en'))) return 'closed'
 
-  const saved = await db
-    .insert(reviews)
-    .values({ bookingId, ...review })
-    // Two quick presses: the first one counts.
-    .onConflictDoNothing({ target: reviews.bookingId })
-    .returning({ id: reviews.id })
-  return saved.length === 1 ? 'saved' : 'closed'
+  return db.transaction(async (tx) => {
+    const photoIds: string[] = []
+    for (const { path } of photos) {
+      const id = await findOwnPhoto(tx, userId, path)
+      if (!id) return 'closed'
+      photoIds.push(id)
+    }
+    const [saved] = await tx
+      .insert(reviews)
+      .values({ bookingId, ...review })
+      // Two quick presses: the first one counts.
+      .onConflictDoNothing({ target: reviews.bookingId })
+      .returning({ id: reviews.id })
+    if (!saved) return 'closed'
+
+    if (photoIds.length > 0) {
+      await tx.insert(reviewPhotos).values(
+        photoIds.map((photoId, index) => ({
+          reviewId: saved.id,
+          position: index + 1,
+          photoId,
+          alt: photos[index]!.alt,
+        })),
+      )
+    }
+    return 'saved'
+  })
 }

@@ -75,7 +75,7 @@ function HouseReviewList({ house, href }: { house: House; href: string }) {
       ) : (
         <div className="grid gap-3.5 md:grid-cols-2">
           {house.reviews.map((review) => (
-            <ReviewCard key={review.id} review={review} />
+            <ReviewCard key={review.id} review={review} house={house.name} />
           ))}
         </div>
       )}

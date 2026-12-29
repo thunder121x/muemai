@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { getLocale, getTranslations } from 'next-intl/server'
 import { notFound } from 'next/navigation'
 import { getSession } from '@/features/auth/session'
+import { countWaitingReviews } from '@/features/reviews/queries'
 import { getOwnHouse, getTeachingRounds } from '@/features/teach/queries'
 import { TeachScreen } from '@/features/teach/teach-screen'
 import { redirect } from '@/i18n/navigation'
@@ -20,6 +21,11 @@ export default async function TeachPage() {
   if (!house) notFound()
 
   const now = new Date()
-  const rounds = await getTeachingRounds(house.id, locale, now)
-  return <TeachScreen house={house.name} rounds={rounds} now={now} />
+  const [rounds, waitingReviews] = await Promise.all([
+    getTeachingRounds(house.id, locale, now),
+    countWaitingReviews(house.id),
+  ])
+  return (
+    <TeachScreen house={house.name} rounds={rounds} waitingReviews={waitingReviews} now={now} />
+  )
 }

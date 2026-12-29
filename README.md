@@ -61,6 +61,8 @@ Teachers make classes at `/teach/classes`. A new class, or a change to an open o
 
 Teachers open and cancel dates at `/teach/rounds`. Cancelling a date gives everyone all their money back. If a refund can't be sent right away, `pnpm payments:retry-refunds` or the person's next visit to their tickets sends it.
 
+At `/teach/house`, teachers answer reviews, once each. People who write a review can add up to three photos, each with a few words for people who can't see it. Until the class starts, whoever holds the ticket can leave the teacher a note on the ticket page.
+
 The QR code on a ticket opens that booking on the teacher's check-in list, so any phone camera can scan it. The link only works for the teacher of that class. `/teach/income` adds up the classes that are over, minus a 15% service fee. The fee is saved with each booking. There are no payouts yet.
 
 Photos go to any S3-compatible storage. `pnpm db:up` starts one on your computer, and `.env.example` has its settings. Without them everything works except adding photos.

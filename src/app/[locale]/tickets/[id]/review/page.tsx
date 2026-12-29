@@ -10,6 +10,7 @@ import { PanelScreen } from '@/features/tickets/panel-screen'
 import { CRAFT_ART } from '@/features/workshops/crafts'
 import { redirect } from '@/i18n/navigation'
 import { withNext } from '@/lib/safe-redirect'
+import { isStorageReady } from '@/lib/storage'
 
 type ReviewPageProps = { params: Promise<{ id: string }> }
 
@@ -45,7 +46,11 @@ export default async function ReviewPage({ params }: ReviewPageProps) {
         className="relative z-1 mx-auto -mt-4 -mb-11"
       />
       <div className="[&>form]:pt-14">
-        <ReviewForm bookingId={found.bookingId} houseSlug={found.houseSlug} />
+        <ReviewForm
+          bookingId={found.bookingId}
+          houseSlug={found.houseSlug}
+          canUpload={isStorageReady}
+        />
       </div>
     </PanelScreen>
   )

@@ -10,6 +10,7 @@ import { TicketScreen } from './ticket-screen'
 vi.mock('@/components/layout/site-header', () => ({ SiteHeader: () => null }))
 vi.mock('@/i18n/navigation', () => ({
   getPathname: ({ href }: { href: string }) => href,
+  useRouter: () => ({ push: vi.fn() }),
   Link: (props: ComponentProps<'a'>) => <a {...props} />,
 }))
 

@@ -6,30 +6,38 @@ import { FormError } from '@/features/auth/form-error'
 import { useRouter } from '@/i18n/navigation'
 import { withNext } from '@/lib/safe-redirect'
 import { sendReview } from './actions'
+import { ReviewPhotos, type ReviewPhoto } from './review-photos'
 import { Star } from './stars'
 import { MAX_BODY, RATINGS, REVIEW_TAGS, type ReviewTag } from './tags'
 
-type ReviewFormProps = { bookingId: string; houseSlug: string }
+type ReviewFormProps = { bookingId: string; houseSlug: string; canUpload: boolean }
 
-export function ReviewForm({ bookingId, houseSlug }: ReviewFormProps) {
+export function ReviewForm({ bookingId, houseSlug, canUpload }: ReviewFormProps) {
   const t = useTranslations('review')
   const router = useRouter()
   const [rating, setRating] = useState(0)
   const [tags, setTags] = useState<readonly ReviewTag[]>([])
   const [body, setBody] = useState('')
-  const [error, setError] = useState<'needRating' | 'failed'>()
+  const [error, setError] = useState<'needRating' | 'needAlt' | 'failed'>()
+  const [photos, setPhotos] = useState<readonly ReviewPhoto[]>([])
+  const [isAdding, setIsAdding] = useState(false)
   const [isPending, startTransition] = useTransition()
+
+  const changing =
+    <Value,>(set: (value: Value) => void) =>
+    (value: Value) => {
+      setError(undefined)
+      set(value)
+    }
 
   const submit = (event: SubmitEvent) => {
     event.preventDefault()
     if (rating === 0) return setError('needRating')
+    if (photos.some(({ alt }) => !alt.trim())) return setError('needAlt')
 
     startTransition(async () => {
       setError(undefined)
-      const result = await sendReview({ bookingId, rating, tags, body }).catch((cause: unknown) => {
-        console.error('Could not reach the server', cause)
-        return 'failed' as const
-      })
+      const result = await trySending({ bookingId, rating, tags, body, photos })
       if (result === 'failed') return setError('failed')
       if (result === 'signedOut') {
         return router.push(withNext('/login', `/tickets/${bookingId}/review`))
@@ -40,13 +48,7 @@ export function ReviewForm({ bookingId, houseSlug }: ReviewFormProps) {
 
   return (
     <form onSubmit={submit} className="mm-glass mm-glass--panel flex flex-col gap-4 px-5 py-6">
-      <StarPicker
-        rating={rating}
-        choose={(value) => {
-          setError(undefined)
-          setRating(value)
-        }}
-      />
+      <StarPicker rating={rating} choose={changing(setRating)} />
       <TagPicker tags={tags} change={setTags} />
       <label className="mm-input">
         {t('body')}
@@ -57,13 +59,31 @@ export function ReviewForm({ bookingId, houseSlug }: ReviewFormProps) {
           placeholder={t('placeholder')}
         />
       </label>
+      {canUpload && (
+        <ReviewPhotos
+          bookingId={bookingId}
+          photos={photos}
+          showMissing={error === 'needAlt'}
+          onChange={changing(setPhotos)}
+          onBusy={setIsAdding}
+        />
+      )}
       <p className="text-base">{t('public')}</p>
       <FormError message={error && t(error)} />
-      <button type="submit" disabled={isPending} className="mm-btn">
+      <button type="submit" disabled={isPending || isAdding} className="mm-btn">
         {isPending ? t('pending') : t('submit')}
       </button>
     </form>
   )
+}
+
+async function trySending(review: Record<string, unknown>) {
+  try {
+    return await sendReview(review)
+  } catch (error) {
+    console.error('Could not reach the server', error)
+    return 'failed'
+  }
 }
 
 type StarPickerProps = { rating: number; choose: (rating: number) => void }

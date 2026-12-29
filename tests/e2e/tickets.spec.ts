@@ -58,6 +58,18 @@ test('send a ticket to a friend, who signs up to accept it', async ({ page, brow
   await signUp(friend, `${randomUUID()}@example.com`)
   await friend.getByRole('button', { name: 'Accept ticket' }).click()
   await expect(friend.getByRole('heading', { name: 'You’re in. See you!' })).toBeVisible()
+  const friendTickets = await friendContext.newPage()
+  await friendTickets.goto('/en/tickets')
+  await friendTickets
+    .getByRole('link', { name: /^View ticket: / })
+    .first()
+    .click()
+  await friendTickets.getByLabel('Note for your teacher').fill('No shrimp, please')
+  await friendTickets.getByRole('button', { name: 'Save' }).click()
+  await expect(friendTickets.getByText('Saved', { exact: true })).toBeVisible()
+  await expectNoProblems(friendTickets)
+  await friendTickets.reload()
+  await expect(friendTickets.getByLabel('Note for your teacher')).toHaveValue('No shrimp, please')
 
   // The refund would go to the person who paid, and the page says so.
   await friend.goto('/en/tickets')

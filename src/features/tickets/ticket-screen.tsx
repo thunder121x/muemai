@@ -9,6 +9,7 @@ import { getRefundStage } from '@/features/workshops/refund'
 import { RefundStepList } from '@/features/workshops/refund-step-list'
 import { getPathname, Link } from '@/i18n/navigation'
 import { formatRoundStart } from '@/lib/format'
+import { NoteForm } from './note-form'
 import { PanelScreen } from './panel-screen'
 
 const ART_SIZE = 130
@@ -74,6 +75,7 @@ export function TicketScreen({ booking, checkInUrl, now }: TicketScreenProps) {
             </a>
           </div>
         </section>
+        {startsAt > now && <NoteForm bookingId={id} note={booking.noteToTeacher ?? ''} />}
         {startsAt > now && <ChangePlans booking={booking} now={now} />}
       </div>
     </PanelScreen>

@@ -6,6 +6,7 @@ import { getSession } from '@/features/auth/session'
 import { bookingIdSchema } from '@/features/booking/schemas'
 import { describeError } from '@/lib/describe-error'
 import { cancelBooking, type CancelResult } from './cancel-booking'
+import { saveNote, saveNoteSchema } from './save-note'
 
 const cancelSchema = z.object({
   bookingId: bookingIdSchema,
@@ -26,6 +27,24 @@ export async function cancelTicket(input: unknown): Promise<CancelResult | 'fail
     return result
   } catch (error) {
     console.error('Could not cancel a booking', describeError(error))
+    return 'failed'
+  }
+}
+
+export async function sendNote(
+  input: unknown,
+): Promise<'saved' | 'closed' | 'failed' | 'signedOut'> {
+  const request = saveNoteSchema.safeParse(input)
+  if (!request.success) return 'failed'
+
+  try {
+    const session = await getSession()
+    if (!session) return 'signedOut'
+    const result = await saveNote({ ...request.data, userId: session.user.id })
+    if (result === 'saved') revalidatePath('/', 'layout')
+    return result
+  } catch (error) {
+    console.error('Could not save a note', describeError(error))
     return 'failed'
   }
 }

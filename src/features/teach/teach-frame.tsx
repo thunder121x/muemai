@@ -10,12 +10,14 @@ type TeachFrameProps = {
   title: string
   lead?: string
   art?: string
+  /** Phones only. */
+  backHref?: string
   current: Section
   children: ReactNode
 }
 
 /** A page for teachers, with their own menu. */
-export function TeachFrame({ title, lead, art, current, children }: TeachFrameProps) {
+export function TeachFrame({ title, lead, art, backHref, current, children }: TeachFrameProps) {
   const t = useTranslations('teach')
   const links: readonly SideLink[] = [
     { href: '/teach', icon: 'home', label: t('tabToday'), isCurrent: current === 'today' },
@@ -31,7 +33,7 @@ export function TeachFrame({ title, lead, art, current, children }: TeachFramePr
       label: t('tabIncome'),
       isCurrent: current === 'income',
     },
-    { href: '/teach/classes', icon: 'hand', label: t('tabHouse'), isCurrent: current === 'house' },
+    { href: '/teach/house', icon: 'hand', label: t('tabHouse'), isCurrent: current === 'house' },
   ]
 
   return (
@@ -39,7 +41,7 @@ export function TeachFrame({ title, lead, art, current, children }: TeachFramePr
       title={title}
       lead={lead}
       art={art}
-      backHref={current === 'today' ? '/account' : undefined}
+      backHref={backHref ?? (current === 'today' ? '/account' : undefined)}
       menuLabel={t('menu')}
       links={[...links, { href: '/account', icon: 'leave', label: t('toLearning') }]}
       tabBar={

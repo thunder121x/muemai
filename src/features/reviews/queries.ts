@@ -1,10 +1,20 @@
-import { count, desc, eq, sql } from 'drizzle-orm'
+import { and, asc, count, desc, eq, inArray, isNull, sql, type SQL } from 'drizzle-orm'
 import { db } from '@/db/client'
-import { bookings, houses, reviews, user, workshopRounds, workshops } from '@/db/schema'
+import {
+  bookings,
+  houses,
+  reviewPhotos,
+  reviews,
+  user,
+  workshopRounds,
+  workshops,
+} from '@/db/schema'
+import { getPhotoPath } from '@/features/photos/photo-path'
 import type { Locale } from '@/i18n/routing'
 import { RATINGS } from './tags'
 
 const MAX_REVIEWS = 50
+const MAX_WAITING = 20
 
 /** Every review of a house, whatever the teacher does with the check-in list afterwards. */
 const inHouse = (houseId: string) => eq(workshops.houseId, houseId)
@@ -47,12 +57,39 @@ export type ReviewSummary = Awaited<ReturnType<typeof getReviewSummary>>
 
 /** Newest first. Of the writer, only the first name is public. */
 export const getReviews = (houseId: string, limit = MAX_REVIEWS) =>
-  db
+  listReviews(inHouse(houseId), limit)
+
+export type Review = Awaited<ReturnType<typeof getReviews>>[number]
+
+/** Reviews the teacher has not answered yet, oldest first, so a new one never pushes one out. */
+export async function getWaitingReviews(houseId: string) {
+  const isWaiting = and(inHouse(houseId), isNull(reviews.repliedAt))
+  const [waiting, total] = await Promise.all([
+    listReviews(isWaiting, MAX_WAITING, asc),
+    countWaitingReviews(houseId),
+  ])
+  return { reviews: waiting, total }
+}
+
+export async function countWaitingReviews(houseId: string) {
+  const [waiting] = await db
+    .select({ count: count() })
+    .from(reviews)
+    .innerJoin(bookings, eq(bookings.id, reviews.bookingId))
+    .innerJoin(workshopRounds, eq(workshopRounds.id, bookings.roundId))
+    .innerJoin(workshops, eq(workshops.id, workshopRounds.workshopId))
+    .where(and(inHouse(houseId), isNull(reviews.repliedAt)))
+  return waiting?.count ?? 0
+}
+
+async function listReviews(where: SQL | undefined, limit: number, order = desc) {
+  const found = await db
     .select({
       id: reviews.id,
       rating: reviews.rating,
       tags: reviews.tags,
       body: reviews.body,
+      reply: reviews.reply,
       name: user.name,
       people: bookings.people,
       startsAt: workshopRounds.startsAt,
@@ -62,11 +99,26 @@ export const getReviews = (houseId: string, limit = MAX_REVIEWS) =>
     .innerJoin(user, eq(user.id, bookings.userId))
     .innerJoin(workshopRounds, eq(workshopRounds.id, bookings.roundId))
     .innerJoin(workshops, eq(workshops.id, workshopRounds.workshopId))
-    .where(inHouse(houseId))
-    .orderBy(desc(reviews.createdAt), desc(reviews.id))
+    .where(where)
+    .orderBy(order(reviews.createdAt), order(reviews.id))
     .limit(limit)
-
-export type Review = Awaited<ReturnType<typeof getReviews>>[number]
+  const ids = found.map(({ id }) => id)
+  const added = await db
+    .select({
+      reviewId: reviewPhotos.reviewId,
+      photoId: reviewPhotos.photoId,
+      alt: reviewPhotos.alt,
+    })
+    .from(reviewPhotos)
+    .where(inArray(reviewPhotos.reviewId, ids))
+    .orderBy(asc(reviewPhotos.position))
+  return found.map((review) => ({
+    ...review,
+    photos: added
+      .filter(({ reviewId }) => reviewId === review.id)
+      .map(({ photoId, alt }) => ({ path: getPhotoPath(photoId), alt })),
+  }))
+}
 
 /** For the page with all reviews, or null if there is no such house. */
 export async function getHouseReviews(slug: string, locale: Locale) {
