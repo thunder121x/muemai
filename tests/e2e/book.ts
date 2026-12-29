@@ -34,6 +34,8 @@ export async function payOnFakeStripe(page: Page) {
 }
 
 export async function expectNoProblems(page: Page) {
+  // While a new page takes over, there is a moment without a title.
+  await expect(page).toHaveTitle(/./)
   const { violations } = await new AxeBuilder({ page }).analyze()
   expect(violations.map(({ id, nodes }) => [id, nodes.map((node) => node.html)])).toEqual([])
   const overflow = await page.evaluate(

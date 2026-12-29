@@ -69,10 +69,14 @@ test('gives the seats back when the time runs out', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Time’s up' })).toBeVisible({ timeout: 15_000 })
 })
 
-for (const colorScheme of ['light', 'dark'] as const) {
+for (const [week, colorScheme] of [
+  [3, 'light'],
+  [4, 'dark'],
+] as const) {
   test(`the booking pages have no accessibility problems in ${colorScheme}`, async ({ page }) => {
     await page.emulateMedia({ colorScheme })
-    await bookTwoSeats(page, 'curry-paste')
+    // Different weeks, so there are still free seats when a test has to run again.
+    await bookTwoSeats(page, 'curry-paste', week)
     await expect(page.getByRole('timer')).toBeVisible()
     // The title arrives after the page itself.
     await expect(page).toHaveTitle(/Who’s coming/)
