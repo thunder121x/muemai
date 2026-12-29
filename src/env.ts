@@ -1,6 +1,7 @@
 import { z } from 'zod'
 
 const MIN_SECRET_LENGTH = 32
+const MIN_CRON_SECRET_LENGTH = 16
 
 /** Lines left empty in .env.local count as missing. */
 const optional = <T extends z.ZodType>(schema: T) =>
@@ -29,6 +30,8 @@ const envSchema = z
     STRIPE_WEBHOOK_SECRET: optional(z.string().startsWith('whsec_')),
     /** Tests replace Stripe with a server on this computer. It can't point anywhere else. */
     STRIPE_API_URL: optional(z.url({ protocol: /^http$/, hostname: /^127\.0\.0\.1$/ })),
+    /** Vercel sends it when it starts the daily jobs. */
+    CRON_SECRET: optional(z.string().min(MIN_CRON_SECRET_LENGTH)),
     /** Any S3-compatible storage, for photos. Without it everything works except adding photos. */
     S3_ENDPOINT: optional(z.url({ protocol: /^https?$/ })),
     S3_BUCKET: optional(z.string()),

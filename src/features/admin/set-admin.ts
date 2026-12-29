@@ -8,13 +8,15 @@ const CONFIRM = '--yes'
 async function run([email, confirmation]: readonly string[]) {
   if (!email) throw new Error(`Use: pnpm admin:add <email> [${CONFIRM}]`)
   // Loaded after the environment is ready, because the client reads it on import.
-  const [{ closeDb }, { findTeacher }, { addAdmin }] = await Promise.all([
+  const [{ env }, { closeDb }, { findTeacher }, { addAdmin }] = await Promise.all([
+    import('@/env'),
     import('@/db/client'),
     import('@/features/teach/owner'),
     import('./admins'),
   ])
 
   try {
+    console.log(`Database: ${new URL(env.DATABASE_URL).host}`)
     const { id, name, lastName, phone, createdAt } = await findTeacher(email)
     console.log(`Account: ${name} ${lastName}, ${phone}, signed up ${createdAt.toISOString()}`)
     if (confirmation !== CONFIRM) {

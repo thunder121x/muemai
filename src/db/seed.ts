@@ -10,6 +10,10 @@ async function seed() {
   const { db, closeDb } = await import('./client')
 
   try {
+    if (process.argv.includes('--if-empty') && (await db.$count(houses)) > 0) {
+      console.log('There are houses already, so nothing was added.')
+      return
+    }
     await db.transaction(async (tx) => {
       const savedHouses = await tx
         .insert(houses)

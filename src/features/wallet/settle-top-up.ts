@@ -7,6 +7,8 @@ import { requireStripe, stripe } from '@/lib/stripe'
 const DAY_MS = 24 * 60 * 60_000
 const MAX_CHECKS = 5
 const RETRY_DAYS = 30
+/** Many are given up and never paid, so this keeps the daily job short. */
+const MAX_RETRIES = 300
 
 /** open: Stripe's page can still be paid. closed: it can't, and nothing was paid. */
 export type TopUpOutcome = 'added' | 'open' | 'closed' | 'unknown'
@@ -80,7 +82,8 @@ export async function settleOwnTopUps(userId: string, now = new Date()): Promise
 /** The same for everyone and further back. Returns how many could not be checked. */
 export async function settleAllTopUps(now = new Date()): Promise<{ failed: number }> {
   let failed = 0
-  for (const { id } of await findUnfinished(new Date(now.getTime() - RETRY_DAYS * DAY_MS))) {
+  const since = new Date(now.getTime() - RETRY_DAYS * DAY_MS)
+  for (const { id } of await findUnfinished(since).limit(MAX_RETRIES)) {
     if (!(await trySettle(id))) failed += 1
   }
   return { failed }

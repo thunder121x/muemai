@@ -73,6 +73,40 @@ Photos go to any S3-compatible storage. `pnpm db:up` starts one on your computer
 
 To make someone the teacher of a house for real, use `pnpm houses:owner <house> <email>`. It shows whose account it is, and changes nothing until you add `--yes`. Check with the teacher first: emails are not verified yet, and teachers see their students' phone numbers.
 
+## Put it online
+
+The app runs on Vercel, with the database at Neon and photos in Cloudflare R2. Each push to `main` updates the site. The build first updates the database tables, and fills an empty database with the sample classes.
+
+1. **R2:** create a private bucket, then an API token with Object Read & Write for only that bucket.
+2. **Stripe:** in test mode, add a webhook to `https://<site>/api/stripe/webhook` for `checkout.session.completed`, `checkout.session.async_payment_succeeded` and `refund.failed`.
+3. **Vercel:** import the GitHub repository and add the settings below, for Production only. This first build fails, because there is no database yet.
+
+   | Name                                          | Value                                                |
+   | --------------------------------------------- | ---------------------------------------------------- |
+   | `ENABLE_EXPERIMENTAL_COREPACK`                | `1`, so Vercel uses the pnpm version of this project |
+   | `BETTER_AUTH_URL`                             | The address of the site, such as `https://…`         |
+   | `BETTER_AUTH_SECRET`                          | A new one: `openssl rand -base64 32`                 |
+   | `CRON_SECRET`                                 | Another one: `openssl rand -hex 32`                  |
+   | `STRIPE_SECRET_KEY`                           | The test key, `sk_test_…`                            |
+   | `STRIPE_WEBHOOK_SECRET`                       | `whsec_…` from step 2                                |
+   | `S3_ENDPOINT`                                 | `https://<account id>.r2.cloudflarestorage.com`      |
+   | `S3_BUCKET`                                   | The name of the bucket                               |
+   | `S3_ACCESS_KEY_ID` and `S3_SECRET_ACCESS_KEY` | From the API token                                   |
+
+4. **Neon:** add it from the project's Storage tab, in Singapore (`ap-southeast-1`), for Production only. It sets `DATABASE_URL` and `DATABASE_URL_UNPOOLED`.
+5. **Domain:** add it to the Vercel project, then create the DNS record that Vercel shows. In Cloudflare, set the record to **DNS only**. Behind Cloudflare's proxy every visitor seems to have the same address, so a few wrong passwords would lock everyone out.
+6. Deploy again. Then sign up your own account right away, because emails are not verified yet.
+
+Only `main` is built. Other branches are skipped, because they have no database of their own.
+
+Once a day Vercel calls `/api/cron/daily`. It repeats refunds that failed, looks for top-ups that the webhook missed, and adds new dates to the sample classes that have no teacher.
+
+To make an admin or a teacher online, put the online `DATABASE_URL` alone in a file named `.env.online`, which git ignores, then run the command below. It shows the database and the account, and changes nothing until you add `--yes`. For a teacher, use `src/features/teach/set-owner.ts <house> <email>`. Delete the file afterwards. Don't use `vercel env pull` without a file name: it replaces `.env.local`, so your own computer would then change the real data.
+
+```sh
+pnpm exec tsx --env-file=.env.online src/features/admin/set-admin.ts you@example.com
+```
+
 ## Commands
 
 | Command                                 | What it does                                               |
@@ -102,7 +136,7 @@ To make someone the teacher of a house for real, use `pnpm houses:owner <house> 
 - **The server repeats every form check**, because requests can skip the browser.
 - **Seats can't be oversold.** Holding seats and confirming a payment lock the class first, and a test has 12 people race for 8 seats.
 - **A payment is confirmed by asking Stripe**, from both the webhook and the page after paying. Doing it twice changes nothing.
-- **Paying too late never loses money.** If the seats are gone, the payment is refunded automatically. `pnpm payments:retry-refunds` repeats refunds that failed and adds wallet money that Stripe's webhook missed. It should run on a schedule once deployed.
+- **Paying too late never loses money.** If the seats are gone, the payment is refunded automatically. `pnpm payments:retry-refunds` repeats refunds that failed and adds wallet money that Stripe's webhook missed. Online, this happens every day.
 - **Booking closes two hours before a class** (`src/features/booking/cutoff.ts`).
 - **Cancelling refunds what the page showed**, or nothing is cancelled. Before each refund the app asks Stripe what was already sent, so half is never sent twice.
 - **A ticket is sent with a secret link** that works once. Only its hash is saved, and refunds still go to the person who paid.

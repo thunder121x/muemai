@@ -7,6 +7,7 @@ const VALID = {
   STRIPE_SECRET_KEY: '',
   STRIPE_WEBHOOK_SECRET: '',
   STRIPE_API_URL: '',
+  CRON_SECRET: '',
   S3_ENDPOINT: '',
   S3_BUCKET: '',
   S3_ACCESS_KEY_ID: '',
