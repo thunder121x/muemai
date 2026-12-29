@@ -1,4 +1,4 @@
-import { eq } from 'drizzle-orm'
+import { and, eq } from 'drizzle-orm'
 import Stripe from 'stripe'
 import { db } from '@/db/client'
 import { bookings } from '@/db/schema'
@@ -57,7 +57,7 @@ async function recordPayment(
   if (!booking) return 'unknown'
   if (booking.checkoutSessionId !== payment.sessionId) return { owedSatang: payment.amount }
   if (booking.status === 'confirmed') return 'confirmed'
-  if (booking.refundedAt) return 'refunded'
+  if (booking.refundedAt || booking.isRefundToWallet) return 'refunded'
   if (booking.status === 'cancelled') {
     return booking.refundSatang ? { owedSatang: booking.refundSatang } : 'cancelled'
   }
@@ -130,7 +130,7 @@ export async function reopenRefund(paymentIntentId: string): Promise<void> {
   const reopened = await db
     .update(bookings)
     .set({ refundedAt: null })
-    .where(eq(bookings.paymentIntentId, paymentIntentId))
+    .where(and(eq(bookings.paymentIntentId, paymentIntentId), eq(bookings.isRefundToWallet, false)))
     .returning({ id: bookings.id })
   for (const { id } of reopened) console.error(`A refund failed at the bank for booking ${id}`)
 }

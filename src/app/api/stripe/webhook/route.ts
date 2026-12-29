@@ -1,7 +1,9 @@
 import { revalidatePath } from 'next/cache'
 import type Stripe from 'stripe'
+import { z } from 'zod'
 import { env } from '@/env'
 import { reopenRefund, settlePayment } from '@/features/payment/settle-payment'
+import { settleTopUp } from '@/features/wallet/settle-top-up'
 import { describeError } from '@/lib/describe-error'
 import { stripe } from '@/lib/stripe'
 
@@ -33,7 +35,7 @@ async function handleEvent(event: Stripe.Event) {
   switch (event.type) {
     case 'checkout.session.completed':
     case 'checkout.session.async_payment_succeeded':
-      await settlePayment(event.data.object.id)
+      await settleSession(event.data.object)
       return revalidatePath('/', 'layout')
     case 'refund.failed': {
       const payment = event.data.object.payment_intent
@@ -41,4 +43,10 @@ async function handleEvent(event: Stripe.Event) {
       if (id) await reopenRefund(id)
     }
   }
+}
+
+/** The same account can have payments that are not from this app. Those are left alone. */
+async function settleSession({ id, metadata }: Stripe.Checkout.Session) {
+  const topUpId = z.uuid().safeParse(metadata?.topUpId)
+  await (topUpId.success ? settleTopUp(topUpId.data) : settlePayment(id))
 }

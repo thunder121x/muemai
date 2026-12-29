@@ -2,12 +2,19 @@ import { useTranslations } from 'next-intl'
 import { SiteHeader } from '@/components/layout/site-header'
 import { Icon } from '@/components/ui/icon'
 import { Link } from '@/i18n/navigation'
-import { formatBaht } from '@/lib/format'
 import { BookingSummary } from './booking-summary'
 import { GuestsForm } from './guests-form'
 import type { BookingDetail } from './queries'
 
-export function CheckoutScreen({ booking, now }: { booking: BookingDetail; now: Date }) {
+type CheckoutScreenProps = {
+  booking: BookingDetail
+  now: Date
+  balanceSatang: number
+  isWalletFirst: boolean
+}
+
+export function CheckoutScreen(props: CheckoutScreenProps) {
+  const { booking, now, balanceSatang, isWalletFirst } = props
   const t = useTranslations('checkout')
   const workshopPath = `/workshops/${booking.workshop.slug}`
   const guests = Array.from({ length: booking.people - 1 }, (_, index) => ({
@@ -41,11 +48,13 @@ export function CheckoutScreen({ booking, now }: { booking: BookingDetail; now: 
           </h1>
         </div>
         <GuestsForm
-          // Starts over when the saved details change, but keeps what is being typed otherwise.
-          key={JSON.stringify([guests, booking.noteToTeacher])}
+          // Starts over when the group changes. Saving must not do that: paying is still going on.
+          key={guests.length}
           bookingId={booking.id}
           defaultValues={{ guests, note: booking.noteToTeacher ?? '' }}
-          total={formatBaht(booking.priceSatang * booking.people)}
+          totalSatang={booking.priceSatang * booking.people}
+          balanceSatang={balanceSatang}
+          isWalletFirst={isWalletFirst}
           booker={<Booker booker={booking.booker} />}
           summary={<BookingSummary booking={booking} now={now} />}
         />

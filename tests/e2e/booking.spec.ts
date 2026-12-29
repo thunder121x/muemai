@@ -31,7 +31,7 @@ test('sign up along the way, hold seats, say who is coming, and pay', async ({ p
   await expect(page.getByLabel('Name', { exact: true })).toHaveValue('Nok')
   await page.getByRole('button', { name: 'Go to payment' }).click()
 
-  await page.getByRole('button', { name: 'Pay' }).click()
+  await page.getByRole('button', { name: 'Pay', exact: true }).click()
   await expect(page).toHaveURL(booking)
   await expect(page.getByRole('heading', { name: 'You’re in. See you!' })).toBeVisible()
   await expect(page).toHaveTitle(/You’re in/)

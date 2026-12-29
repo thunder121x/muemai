@@ -29,7 +29,7 @@ export async function bookTwoSeats(page: Page, workshop: string, week = 0) {
 export async function payOnFakeStripe(page: Page) {
   await page.getByLabel('Name', { exact: true }).fill('Nok')
   await page.getByRole('button', { name: 'Go to payment' }).click()
-  await page.getByRole('button', { name: 'Pay' }).click()
+  await page.getByRole('button', { name: 'Pay', exact: true }).click()
   await expect(page).toHaveTitle(/You’re in/)
 }
 

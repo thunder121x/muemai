@@ -20,10 +20,15 @@ vi.mock('@/i18n/navigation', () => ({
 
 const text = messages.cancel
 
-async function press(refundSatang = 65_000, name = text.submit) {
+async function press(refundSatang = 65_000, name = text.submit, canChooseWallet = false) {
   render(
     <NextIntlClientProvider locale="en" messages={messages}>
-      <CancelButton bookingId="b1" refundSatang={refundSatang} isPaidByOther={false} />
+      <CancelButton
+        bookingId="b1"
+        refundSatang={refundSatang}
+        isPaidByOther={false}
+        canChooseWallet={canChooseWallet}
+      />
     </NextIntlClientProvider>,
   )
   await userEvent.click(screen.getByRole('button', { name }))
@@ -36,7 +41,11 @@ test('sends the refund that was shown, then shows the page again', async () => {
   mocks.cancelTicket.mockResolvedValue('cancelled')
   await press()
 
-  expect(mocks.cancelTicket).toHaveBeenCalledWith({ bookingId: 'b1', expectedRefund: 65_000 })
+  expect(mocks.cancelTicket).toHaveBeenCalledWith({
+    bookingId: 'b1',
+    expectedRefund: 65_000,
+    toWallet: false,
+  })
   expect(mocks.router.refresh).toHaveBeenCalled()
   expect(screen.queryByRole('alert')).toBeNull()
 })
@@ -45,7 +54,21 @@ test('says so on the button when nothing is given back', async () => {
   mocks.cancelTicket.mockResolvedValue('cancelled')
   await press(0, text.submitNoRefund)
 
-  expect(mocks.cancelTicket).toHaveBeenCalledWith({ bookingId: 'b1', expectedRefund: 0 })
+  expect(mocks.cancelTicket).toHaveBeenCalledWith({
+    bookingId: 'b1',
+    expectedRefund: 0,
+    toWallet: false,
+  })
+})
+
+test('someone who paid by card can choose the wallet', async () => {
+  mocks.cancelTicket.mockResolvedValueOnce('failed').mockResolvedValueOnce('cancelled')
+  await press(65_000, text.submit, true)
+  expect(mocks.cancelTicket).toHaveBeenLastCalledWith(expect.objectContaining({ toWallet: false }))
+
+  await userEvent.click(screen.getByRole('button', { name: /^Wallet/ }))
+  await userEvent.click(screen.getByRole('button', { name: text.submit }))
+  expect(mocks.cancelTicket).toHaveBeenLastCalledWith(expect.objectContaining({ toWallet: true }))
 })
 
 test('asks to check the new amount when the refund has changed', async () => {

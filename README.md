@@ -65,6 +65,8 @@ At `/teach/house`, teachers answer reviews, once each. People who write a review
 
 A paid booking can move to another date of the same class once, until 7 days before it starts, at `/tickets/[id]/move`. On the search page, “Near me” sorts classes by distance in the browser, so the visitor's location is never sent. Houses only have a location at district level.
 
+Every account has a wallet at `/account/wallet`. Money is added through Stripe, ฿150 to ฿3,000 at a time, and pays for bookings. The balance is the sum of `wallet_entries`, a list that is only ever added to, where the database allows each top-up, payment and refund once. Refunds of wallet payments go back to the wallet, and someone who paid by card can choose either. There are no withdrawals. Before using real money, check Thai e-money rules, and handle card payments that the bank reverses after a top-up: today that money stays in the wallet.
+
 The QR code on a ticket opens that booking on the teacher's check-in list, so any phone camera can scan it. The link only works for the teacher of that class. `/teach/income` adds up the classes that are over, minus a 15% service fee. The fee is saved with each booking. There are no payouts yet.
 
 Photos go to any S3-compatible storage. `pnpm db:up` starts one on your computer, and `.env.example` has its settings. Without them everything works except adding photos.
@@ -100,7 +102,7 @@ To make someone the teacher of a house for real, use `pnpm houses:owner <house> 
 - **The server repeats every form check**, because requests can skip the browser.
 - **Seats can't be oversold.** Holding seats and confirming a payment lock the class first, and a test has 12 people race for 8 seats.
 - **A payment is confirmed by asking Stripe**, from both the webhook and the page after paying. Doing it twice changes nothing.
-- **Paying too late never loses money.** If the seats are gone, the payment is refunded automatically. `pnpm payments:retry-refunds` repeats refunds that failed, and should run on a schedule once deployed.
+- **Paying too late never loses money.** If the seats are gone, the payment is refunded automatically. `pnpm payments:retry-refunds` repeats refunds that failed and adds wallet money that Stripe's webhook missed. It should run on a schedule once deployed.
 - **Booking closes two hours before a class** (`src/features/booking/cutoff.ts`).
 - **Cancelling refunds what the page showed**, or nothing is cancelled. Before each refund the app asks Stripe what was already sent, so half is never sent twice.
 - **A ticket is sent with a secret link** that works once. Only its hash is saved, and refunds still go to the person who paid.

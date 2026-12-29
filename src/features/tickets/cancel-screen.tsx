@@ -11,10 +11,12 @@ export function CancelScreen({ booking, now }: { booking: BookingDetail; now: Da
   const t = useTranslations('cancel')
   const tWorkshop = useTranslations('workshop')
   const locale = useLocale()
-  const { id, workshop, startsAt, people, priceSatang, isPaidByOther } = booking
+  const { id, workshop, startsAt, people, priceSatang, isPaidByOther, isPaidFromWallet } = booking
   const paid = priceSatang * people
   const refund = getRefundSatang(paid, startsAt, now)
   const stage = getRefundStage(startsAt, now)
+  const canChooseWallet = refund > 0 && !isPaidByOther && !isPaidFromWallet
+  const getWayText = () => (isPaidByOther ? t('sameWayGift') : t('toWallet'))
 
   return (
     <PanelScreen title={t('title')}>
@@ -35,12 +37,15 @@ export function CancelScreen({ booking, now }: { booking: BookingDetail; now: Da
             <dd className="title-s">{formatBaht(refund)}</dd>
           </div>
         </dl>
-        {refund > 0 && (
-          <p className="text-base">{isPaidByOther ? t('sameWayGift') : t('sameWay')}</p>
-        )}
+        {refund > 0 && !canChooseWallet && <p className="text-base">{getWayText()}</p>}
         <RefundStepList steps={getRefundSteps(startsAt, locale, now, tWorkshop)} />
       </section>
-      <CancelButton bookingId={id} refundSatang={refund} isPaidByOther={isPaidByOther} />
+      <CancelButton
+        bookingId={id}
+        refundSatang={refund}
+        isPaidByOther={isPaidByOther}
+        canChooseWallet={canChooseWallet}
+      />
     </PanelScreen>
   )
 }

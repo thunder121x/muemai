@@ -5,7 +5,7 @@ import { TabBar } from '@/components/layout/tab-bar'
 import { Icon } from '@/components/ui/icon'
 import { SignOutButton } from '@/features/auth/sign-out-button'
 
-type AccountFrameProps = { title: string; current: 'profile'; children: ReactNode }
+type AccountFrameProps = { title: string; current: 'profile' | 'wallet'; children: ReactNode }
 
 /** One part of the account. */
 export function AccountFrame({ title, current, children }: AccountFrameProps) {
@@ -19,6 +19,12 @@ export function AccountFrame({ title, current, children }: AccountFrameProps) {
       links={[
         { href: '/hand', icon: 'hand', label: t('nav.hand') },
         { href: '/tickets', icon: 'ticket', label: t('tickets.title') },
+        {
+          href: '/account/wallet',
+          icon: 'wallet',
+          label: t('wallet.title'),
+          isCurrent: current === 'wallet',
+        },
         {
           href: '/account/profile',
           icon: 'person',

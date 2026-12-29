@@ -11,11 +11,17 @@ import { GuestsForm } from './guests-form'
 const mocks = vi.hoisted(() => ({
   submitGuests: vi.fn(),
   payForBooking: vi.fn(),
+  payWithWallet: vi.fn(),
+  topUpWallet: vi.fn(),
   router: { push: vi.fn(), refresh: vi.fn() },
 }))
 
 vi.mock('./actions', () => ({ submitGuests: mocks.submitGuests }))
 vi.mock('@/features/payment/actions', () => ({ payForBooking: mocks.payForBooking }))
+vi.mock('@/features/wallet/actions', () => ({
+  payWithWallet: mocks.payWithWallet,
+  topUpWallet: mocks.topUpWallet,
+}))
 vi.mock('@/i18n/navigation', () => ({ useRouter: () => mocks.router }))
 
 const show = (ui: ReactNode) =>
@@ -33,18 +39,21 @@ afterEach(() => {
 })
 
 describe('GuestsForm', () => {
-  const showForm = (guests = [{ name: '', phone: '' }]) =>
+  const showForm = (guests = [{ name: '', phone: '' }], balanceSatang = 0, isWalletFirst = false) =>
     show(
       <GuestsForm
         bookingId="b1"
         defaultValues={{ guests, note: '' }}
-        total="฿1,300"
+        totalSatang={130_000}
+        balanceSatang={balanceSatang}
+        isWalletFirst={isWalletFirst}
         booker={null}
         summary={null}
       />,
     )
   /** The panel and the bar each have one. CSS shows one of them. */
-  const submit = () => userEvent.click(screen.getAllByRole('button', { name: 'Go to payment' })[0]!)
+  const submit = (name = 'Go to payment') =>
+    userEvent.click(screen.getAllByRole('button', { name })[0]!)
 
   test('needs a name for each guest, but not a phone number', async () => {
     showForm()
@@ -84,6 +93,34 @@ describe('GuestsForm', () => {
     await submit()
 
     expect((await screen.findAllByRole('alert'))[0]).toHaveTextContent(text)
+  })
+
+  test('pays from the wallet when there is enough', async () => {
+    mocks.submitGuests.mockResolvedValue('saved')
+    mocks.payWithWallet.mockResolvedValueOnce('changed').mockResolvedValueOnce('paid')
+    showForm([], 130_000)
+    await submit('Pay ฿1,300')
+    expect((await screen.findAllByRole('alert'))[0]).toHaveTextContent(messages.errors.walletFailed)
+    await submit('Pay ฿1,300')
+    expect(mocks.payWithWallet).toHaveBeenCalledWith('b1')
+    expect(mocks.router.refresh).toHaveBeenCalled()
+    expect(mocks.payForBooking).not.toHaveBeenCalled()
+  })
+
+  test('adds what is missing, on Stripe’s page', async () => {
+    const assign = vi.fn()
+    vi.stubGlobal('location', { assign })
+    mocks.submitGuests.mockResolvedValue('saved')
+    mocks.topUpWallet.mockResolvedValue({ status: 'pay', url: 'https://stripe.test/pay' })
+    showForm([], 90_000, true)
+    expect(screen.getByRole('status')).toHaveTextContent('You need ฿400 more')
+    expect(screen.queryByRole('button', { name: '฿300' })).toBeNull()
+
+    await submit('Add ฿750')
+    expect(mocks.topUpWallet).toHaveBeenCalledWith({ amountSatang: 75_000, bookingId: 'b1' })
+    expect(assign).toHaveBeenCalledWith('https://stripe.test/pay')
+    await userEvent.click(screen.getByRole('button', { name: /^Card/ }))
+    expect(screen.getAllByRole('button', { name: 'Go to payment' })).toHaveLength(2)
   })
 
   test.each(['paid', 'expired'])('shows the page again when the booking is %s', async (status) => {

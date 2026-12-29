@@ -7,6 +7,7 @@ import { getSession } from '@/features/auth/session'
 import { getStains } from '@/features/hand/queries'
 import { getOwnHouse } from '@/features/teach/queries'
 import { getTickets } from '@/features/tickets/queries'
+import { getBalance } from '@/features/wallet/entries'
 import { redirect } from '@/i18n/navigation'
 import { withNext } from '@/lib/safe-redirect'
 
@@ -21,12 +22,13 @@ export default async function AccountPage() {
 
   const { id } = session.user
   const now = new Date()
-  const [profile, stains, tickets, house, isAdmin] = await Promise.all([
+  const [profile, stains, tickets, house, isAdmin, balanceSatang] = await Promise.all([
     getProfile(id),
     getStains(id, locale, now),
     getTickets(id, locale, now),
     getOwnHouse(id, locale),
     getIsAdmin(id),
+    getBalance(id),
   ])
   return (
     <AccountScreen
@@ -34,6 +36,7 @@ export default async function AccountPage() {
       email={profile.email}
       crafts={stains.map(({ craft }) => craft)}
       waitingClasses={tickets.upcoming.length}
+      balanceSatang={balanceSatang}
       ownHouse={house?.name}
       isAdmin={isAdmin}
     />

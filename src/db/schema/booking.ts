@@ -1,5 +1,6 @@
 import { sql } from 'drizzle-orm'
 import {
+  boolean,
   check,
   index,
   integer,
@@ -53,6 +54,7 @@ export const bookings = pgTable(
     checkoutSessionId: text('checkout_session_id').unique(),
     paymentIntentId: text('payment_intent_id'),
     paidAt: timestamp('paid_at', { withTimezone: true }),
+    isPaidFromWallet: boolean('is_paid_from_wallet').notNull().default(false),
     /** Set once a ticket is sent to a friend. Refunds still go to this person. */
     paidByUserId: text('paid_by_user_id').references(() => user.id, { onDelete: 'restrict' }),
     /** Of the link that lets a friend take over the ticket. The link itself is never saved. */
@@ -62,6 +64,8 @@ export const bookings = pgTable(
     cancelledAt: timestamp('cancelled_at', { withTimezone: true }),
     /** What a cancelled booking gives back, decided when it was cancelled. */
     refundSatang: integer('refund_satang'),
+    /** The refund went to the wallet of the person who paid, so Stripe has nothing to send. */
+    isRefundToWallet: boolean('is_refund_to_wallet').notNull().default(false),
     /** When the money for a cancelled booking, or a payment that came too late, was sent back. */
     refundedAt: timestamp('refunded_at', { withTimezone: true }),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),

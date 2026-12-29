@@ -9,6 +9,8 @@ export default async function setup() {
 
   const database = new Client({ connectionString: url })
   await database.connect()
+  await database.query('delete from wallet_entries')
+  await database.query('delete from wallet_top_ups')
   await database.query('delete from bookings')
   await database.end()
 }

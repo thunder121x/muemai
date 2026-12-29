@@ -405,7 +405,16 @@
     "expiredBody": "Your seats went back to everyone else. You can book again.",
     "refundedTitle": "Those seats are gone, but your money isn’t",
     "refundedBody": "You’ll get all of it back, the same way you paid.",
-    "refundPendingBody": "We’re sending all of it back. Check this page again in a while."
+    "refundPendingBody": "We’re sending all of it back. Check this page again in a while.",
+    "payWith": "Pay with",
+    "payCard": "Card or PromptPay",
+    "payCardHint": "You’ll pay on Stripe’s page",
+    "payWallet": "Wallet",
+    "balance": "You have {amount}",
+    "balanceTooShort": "You have {amount}, not enough for this booking",
+    "missing": "You need {amount} more. Add money, then finish your booking.",
+    "topUp": "Add {amount}",
+    "payNow": "Pay {amount}"
   },
   "booked": {
     "title": "You’re in. See you!",
@@ -514,7 +523,6 @@
     "paid": "You paid",
     "kept": "We keep",
     "refund": "You get back",
-    "sameWay": "Sent back the same way you paid",
     "submit": "Cancel and get refund",
     "submitNoRefund": "Cancel without a refund",
     "pending": "Cancelling",
@@ -535,7 +543,14 @@
     "sameWayGift": "Sent back to the person who paid, the same way they paid",
     "submitGift": "Cancel booking",
     "sendInstead": "Send to a friend instead",
-    "doneRefundGift": "We’re sending {amount} back to the person who paid"
+    "doneRefundGift": "We’re sending {amount} back to the person who paid",
+    "toWallet": "The money goes back to your wallet right away",
+    "way": "Where should your refund go?",
+    "wayCard": "The way you paid",
+    "wayCardHint": "Back to your card or PromptPay",
+    "wayWallet": "Wallet",
+    "wayWalletHint": "Right away, to use for other classes. It can’t be taken out as cash.",
+    "doneRefundWallet": "{amount} is back in your wallet"
   },
   "send": {
     "title": "Send to a friend",
@@ -651,6 +666,30 @@
     "passwordNote": "Your other devices will be logged out",
     "passwordSaved": "Password changed. Your other devices are logged out"
   },
+  "wallet": {
+    "title": "Wallet",
+    "balance": "You have",
+    "howMuch": "How much to add?",
+    "topUp": "Add {amount}",
+    "opening": "Opening the payment page",
+    "rules": "Use it for classes at any house. It can’t be taken out as cash.",
+    "itemName": "Add to your Muemai wallet",
+    "history": "Latest in and out",
+    "noHistory": "Nothing in or out yet",
+    "added": "Money added",
+    "refundOn": "Refund on {day}",
+    "latest": "Showing the latest {count}",
+    "addedTitle": "Your money is in",
+    "addedBody": "You now have {amount}",
+    "openTitle": "Adding your money",
+    "openBody": "It isn’t in yet. If you’ve paid, wait a moment and look again. You now have {amount}",
+    "closedTitle": "That didn’t go through",
+    "closedBody": "You haven’t been charged. You now have {amount}",
+    "lookAgain": "Look again",
+    "tryAgain": "Try again",
+    "see": "See my wallet",
+    "continue": "Finish booking"
+  },
   "signIn": {
     "heading": "Back to get messy",
     "body": "Your tickets, wallet and the colors on your hand are waiting",
@@ -713,7 +752,11 @@
     "groupInvalid": "Enter 1 to 50 people",
     "hoursInvalid": "Enter 0.5 to 12 hours, in half hours",
     "classFailed": "That didn’t save. What you typed is still here. Please try again",
-    "classSignedOut": "You’ve been logged out, but what you typed is still here. Log in in a new tab, then try again"
+    "classSignedOut": "You’ve been logged out, but what you typed is still here. Log in in a new tab, then try again",
+    "walletFailed": "That payment didn’t work, and nothing was taken. Please try again.",
+    "walletShort": "There isn’t enough in your wallet any more. Please check the new balance.",
+    "topUpFailed": "We couldn’t open the payment page, and you haven’t been charged. Please try again.",
+    "topUpTooMany": "You’ve opened a lot of payment pages. Please try again in an hour."
   },
   "comingSoon": {
     "title": "This page still has clean hands",

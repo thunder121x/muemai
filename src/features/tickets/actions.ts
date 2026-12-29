@@ -12,6 +12,7 @@ import { saveNote, saveNoteSchema } from './save-note'
 const cancelSchema = z.object({
   bookingId: bookingIdSchema,
   expectedRefund: z.number().int().nonnegative(),
+  toWallet: z.boolean().optional(),
 })
 
 /** The amount is only compared with the one worked out here. It never decides the refund. */

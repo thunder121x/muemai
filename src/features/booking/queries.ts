@@ -19,6 +19,8 @@ export async function getBooking(id: string, userId: string, locale: Locale, now
       paidAt: bookings.paidAt,
       refundedAt: bookings.refundedAt,
       refundSatang: bookings.refundSatang,
+      isPaidFromWallet: bookings.isPaidFromWallet,
+      isRefundToWallet: bookings.isRefundToWallet,
       paidByUserId: bookings.paidByUserId,
       /** The teacher called it off, unless this person had already cancelled. */
       isClassCancelled: sql<boolean>`${workshopRounds.cancelledAt} is not null and (${bookings.status} <> 'cancelled' or ${bookings.cancelledAt} = ${workshopRounds.cancelledAt})`,

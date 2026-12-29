@@ -1,8 +1,8 @@
 import { and, eq } from 'drizzle-orm'
 import { db } from '@/db/client'
 import { bookings, workshopRounds } from '@/db/schema'
-import { releaseBooking } from '@/features/booking/hold'
-import { isRoundOn, lockPerson } from '@/features/booking/seats'
+import { isRoundOn, lockPerson, type Transaction } from '@/features/booking/seats'
+import { recordRefund } from '@/features/payment/record-refund'
 import { settlePayment } from '@/features/payment/settle-payment'
 import { getRefundSatang } from '@/features/workshops/refund'
 import { describeError } from '@/lib/describe-error'
@@ -12,6 +12,8 @@ type CancelRequest = {
   userId: string
   /** What the page promised. Nothing is cancelled if the amount is different by now. */
   expectedRefund: number
+  /** Only for someone who paid by card. Everything else goes back where it came from. */
+  toWallet?: boolean
   now?: Date
 }
 
@@ -35,33 +37,39 @@ export async function cancelBooking(request: CancelRequest): Promise<CancelResul
   return result
 }
 
+const findBooking = (tx: Transaction, bookingId: string, userId: string) =>
+  tx
+    .select({
+      people: bookings.people,
+      priceSatang: bookings.priceSatang,
+      sessionId: bookings.checkoutSessionId,
+      isPaidFromWallet: bookings.isPaidFromWallet,
+      paidByUserId: bookings.paidByUserId,
+      startsAt: workshopRounds.startsAt,
+    })
+    .from(bookings)
+    .innerJoin(workshopRounds, eq(workshopRounds.id, bookings.roundId))
+    .where(
+      and(
+        eq(bookings.id, bookingId),
+        eq(bookings.userId, userId),
+        eq(bookings.status, 'confirmed'),
+        // The teacher's own cancellation gives back everything, so this waits for it.
+        isRoundOn,
+      ),
+    )
+    .for('no key update', { of: workshopRounds })
+
 async function saveCancellation({
   bookingId,
   userId,
   expectedRefund,
+  toWallet = false,
   now = new Date(),
 }: CancelRequest): Promise<{ result: CancelResult; sessionId?: string | null }> {
   return db.transaction(async (tx) => {
     await lockPerson(tx, userId)
-    const [booking] = await tx
-      .select({
-        people: bookings.people,
-        priceSatang: bookings.priceSatang,
-        sessionId: bookings.checkoutSessionId,
-        startsAt: workshopRounds.startsAt,
-      })
-      .from(bookings)
-      .innerJoin(workshopRounds, eq(workshopRounds.id, bookings.roundId))
-      .where(
-        and(
-          eq(bookings.id, bookingId),
-          eq(bookings.userId, userId),
-          eq(bookings.status, 'confirmed'),
-          // The teacher's own cancellation gives back everything, so this waits for it.
-          isRoundOn,
-        ),
-      )
-      .for('no key update', { of: workshopRounds })
+    const [booking] = await findBooking(tx, bookingId, userId)
     if (!booking || booking.startsAt <= now) return { result: 'closed' }
 
     const refundSatang = getRefundSatang(
@@ -71,11 +79,11 @@ async function saveCancellation({
     )
     if (refundSatang !== expectedRefund) return { result: 'changed' }
 
-    await tx
-      .update(bookings)
-      .set({ refundSatang, cancelledAt: now })
-      .where(eq(bookings.id, bookingId))
-    await releaseBooking(tx, bookingId, 'cancelled')
-    return { result: 'cancelled', sessionId: refundSatang > 0 ? booking.sessionId : null }
+    const payerId = booking.paidByUserId ?? userId
+    const isToWallet = booking.isPaidFromWallet || (toWallet && payerId === userId)
+    const refund = { bookingId, payerId, refundSatang, isToWallet, cancelledAt: now, now }
+    await recordRefund(tx, refund)
+    const isOwedByCard = refundSatang > 0 && !isToWallet
+    return { result: 'cancelled', sessionId: isOwedByCard ? booking.sessionId : null }
   })
 }

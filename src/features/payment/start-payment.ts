@@ -1,18 +1,14 @@
 import { and, eq, isNull } from 'drizzle-orm'
 import { db } from '@/db/client'
 import { bookings } from '@/db/schema'
-import { env } from '@/env'
 import { getBooking, type BookingDetail } from '@/features/booking/queries'
 import { countSeatsLeft, lockPerson, lockRound } from '@/features/booking/seats'
-import { getPathname } from '@/i18n/navigation'
 import type { Locale } from '@/i18n/routing'
 import { formatRoundStart } from '@/lib/format'
 import { requireStripe, stripe } from '@/lib/stripe'
 import { cancelPayment } from './cancel-payment'
+import { createCheckoutSession, getKeptUntil } from './checkout-session'
 import { settlePayment } from './settle-payment'
-
-/** Stripe needs at least 30 minutes. The extra one covers the time the request takes. */
-const PAYMENT_MS = 31 * 60_000
 
 type StartRequest = { bookingId: string; userId: string; locale: Locale; now?: Date }
 
@@ -30,7 +26,11 @@ export async function startPayment(request: StartRequest): Promise<StartPaymentR
 
   const booking = await getBooking(bookingId, userId, locale, now)
   if (booking?.status === 'confirmed') return { status: 'paid' }
-  if (booking?.checkoutSessionId) return continuePayment(booking, booking.checkoutSessionId)
+  if (booking?.checkoutSessionId) {
+    const result = await continuePayment(booking, booking.checkoutSessionId)
+    // The seats can outlast the page, for example after adding money to the wallet.
+    if (result.status !== 'closed') return result
+  }
   if (!booking?.isHeld || booking.startsAt <= now) return { status: 'expired' }
 
   const session = await createSession(booking, locale, now)
@@ -41,56 +41,43 @@ export async function startPayment(request: StartRequest): Promise<StartPaymentR
   // The booking changed in the meantime, for example in another tab.
   await cancelPayment(session.id)
   const current = await getBooking(bookingId, userId, locale, now)
-  return current?.checkoutSessionId
-    ? continuePayment(current, current.checkoutSessionId)
-    : { status: 'expired' }
+  if (!current?.checkoutSessionId) return { status: 'expired' }
+  const result = await continuePayment(current, current.checkoutSessionId)
+  return result.status === 'closed' ? { status: 'expired' } : result
 }
 
+/** closed: that page can't be paid any more, but the seats are still theirs. */
 async function continuePayment(
   { isHeld }: BookingDetail,
   sessionId: string,
-): Promise<StartPaymentResult> {
+): Promise<StartPaymentResult | { status: 'closed' }> {
   const session = await requireStripe().checkout.sessions.retrieve(sessionId)
   if (isHeld && session.status === 'open' && session.url) return { status: 'pay', url: session.url }
+
+  if (isHeld && session.status === 'expired') return { status: 'closed' }
 
   const outcome = await settlePayment(sessionId)
   return { status: outcome === 'confirmed' ? 'paid' : 'expired' }
 }
 
-const getPaymentEnd = (now: Date) => Math.floor((now.getTime() + PAYMENT_MS) / 1000)
-
-async function createSession(booking: BookingDetail, locale: Locale, now: Date) {
+function createSession(booking: BookingDetail, locale: Locale, now: Date) {
   const { id, people, priceSatang, workshop, startsAt, booker } = booking
-  const page = new URL(getPathname({ href: `/checkout/${id}`, locale }), env.BETTER_AUTH_URL).href
+  const page = `/checkout/${id}`
 
-  const session = await requireStripe().checkout.sessions.create({
-    mode: 'payment',
+  return createCheckoutSession({
     locale,
-    customer_email: booker.email,
-    client_reference_id: id,
+    email: booker.email,
     metadata: { bookingId: id },
-    line_items: [
-      {
-        quantity: people,
-        price_data: {
-          currency: 'thb',
-          unit_amount: priceSatang,
-          product_data: {
-            name: workshop.title,
-            description: `${workshop.house} · ${formatRoundStart(startsAt, locale)}`,
-          },
-        },
-      },
-    ],
-    // Both tell us right away whether the payment worked, so seats never wait for days.
-    allowed_payment_method_types: ['card', 'promptpay'],
-    adaptive_pricing: { enabled: false },
-    expires_at: getPaymentEnd(now),
-    success_url: page,
-    cancel_url: page,
+    item: {
+      name: workshop.title,
+      description: `${workshop.house} · ${formatRoundStart(startsAt, locale)}`,
+      satang: priceSatang,
+      quantity: people,
+    },
+    successPath: page,
+    cancelPath: page,
+    now,
   })
-  if (!session.url) throw new Error('Stripe did not return a payment page')
-  return { id: session.id, url: session.url }
 }
 
 /**
@@ -98,7 +85,7 @@ async function createSession(booking: BookingDetail, locale: Locale, now: Date) 
  * Returns false if the booking is no longer the one the page was made for.
  */
 async function saveSession(
-  { id, people, priceSatang, roundId }: BookingDetail,
+  { id, people, priceSatang, roundId, checkoutSessionId: oldSessionId }: BookingDetail,
   userId: string,
   checkoutSessionId: string,
   now: Date,
@@ -109,9 +96,15 @@ async function saveSession(
     // The hold may have just run out, so check that nobody else took the seats.
     if (!round || people > (await countSeatsLeft(tx, round, userId, now))) return false
 
+    const [hold] = await tx
+      .select({ createdAt: bookings.createdAt, heldUntil: bookings.heldUntil })
+      .from(bookings)
+      .where(eq(bookings.id, id))
+    if (!hold) return false
+
     const saved = await tx
       .update(bookings)
-      .set({ checkoutSessionId, heldUntil: new Date(getPaymentEnd(now) * 1000) })
+      .set({ checkoutSessionId, heldUntil: getKeptUntil(hold, now) })
       .where(
         and(
           eq(bookings.id, id),
@@ -119,7 +112,9 @@ async function saveSession(
           eq(bookings.people, people),
           eq(bookings.priceSatang, priceSatang),
           eq(bookings.roundId, roundId),
-          isNull(bookings.checkoutSessionId),
+          oldSessionId
+            ? eq(bookings.checkoutSessionId, oldSessionId)
+            : isNull(bookings.checkoutSessionId),
         ),
       )
       .returning({ id: bookings.id })

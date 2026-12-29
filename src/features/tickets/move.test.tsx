@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen } from '@testing-library/react'
+import { cleanup, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { NextIntlClientProvider } from 'next-intl'
 import type { ComponentProps } from 'react'
@@ -48,7 +48,9 @@ const show = (
     </NextIntlClientProvider>,
   )
 const choose = () => userEvent.click(screen.getByRole('button', { name: /23 Jan.*6 seats left/ }))
-const submit = () => userEvent.click(screen.getByRole('button', { name: /^Move to .*23 Jan/ }))
+// The button has another name until the attempt before is over.
+const submit = async () =>
+  userEvent.click(await screen.findByRole('button', { name: /^Move to .*23 Jan/ }))
 
 beforeEach(() => vi.resetAllMocks())
 afterEach(cleanup)
@@ -76,14 +78,14 @@ test('says why it did not work', async () => {
   show()
   await choose()
   await submit()
-  expect(screen.getByRole('alert')).toHaveTextContent(t.gone)
+  expect(await screen.findByText(t.gone)).toBeVisible()
   await submit()
-  expect(screen.getByRole('alert')).toHaveTextContent(t.full)
+  expect(await screen.findByText(t.full)).toBeVisible()
   expect(mocks.refresh).toHaveBeenCalledTimes(2)
   await submit()
-  expect(screen.getByRole('alert')).toHaveTextContent(t.failed)
+  expect(await screen.findByText(t.failed)).toBeVisible()
   await submit()
-  expect(mocks.push).toHaveBeenCalledWith('/login?next=%2Ftickets%2Fb1%2Fmove')
+  await waitFor(() => expect(mocks.push).toHaveBeenCalledWith('/login?next=%2Ftickets%2Fb1%2Fmove'))
 })
 
 test('says what a soon day does to the refund, and whose refund it is', () => {

@@ -87,7 +87,12 @@ export function createFakeStripe() {
         Number(form.get('line_items[0][quantity]')),
       currency: form.get('line_items[0][price_data][currency]') ?? '',
       expires_at: Number(form.get('expires_at')),
-      metadata: { bookingId: form.get('metadata[bookingId]') ?? '' },
+      metadata: Object.fromEntries(
+        [...form].flatMap(([key, value]) => {
+          const name = /^metadata\[(\w+)\]$/.exec(key)?.[1]
+          return name ? [[name, value]] : []
+        }),
+      ),
     }
     sessions.set(id, { session, request: form })
     send(response, 200, session)

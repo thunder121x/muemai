@@ -6,6 +6,7 @@ import { SignOutButton } from '@/features/auth/sign-out-button'
 import { MiniHand } from '@/features/hand/mini-hand'
 import type { Craft } from '@/features/workshops/crafts'
 import { Link } from '@/i18n/navigation'
+import { formatBaht } from '@/lib/format'
 
 const HAND_SIZE = 170
 
@@ -14,13 +15,14 @@ type AccountScreenProps = {
   email: string
   crafts: readonly Craft[]
   waitingClasses: number
+  balanceSatang: number
   /** Only for teachers. */
   ownHouse?: string
   isAdmin?: boolean
 }
 
 export function AccountScreen(props: AccountScreenProps) {
-  const { fullName, email, crafts, waitingClasses, ownHouse, isAdmin } = props
+  const { fullName, email, crafts, waitingClasses, balanceSatang, ownHouse, isAdmin } = props
   const t = useTranslations()
 
   return (
@@ -50,6 +52,12 @@ export function AccountScreen(props: AccountScreenProps) {
                     ? t('tickets.waiting', { count: waitingClasses })
                     : t('account.noTickets')
                 }
+              />
+              <Row
+                href="/account/wallet"
+                icon="wallet"
+                title={t('wallet.title')}
+                hint={t('checkout.balance', { amount: formatBaht(balanceSatang) })}
               />
               <Row
                 href="/account/profile"

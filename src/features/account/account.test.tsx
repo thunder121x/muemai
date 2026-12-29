@@ -160,13 +160,15 @@ describe('AccountScreen', () => {
   const person = { fullName: 'Fahsai Jaidee', email: 'fah@example.com', crafts: [] }
 
   test('shows the way to teaching only to teachers', () => {
-    show(<AccountScreen {...person} waitingClasses={2} ownHouse="Baan Kanom" />)
+    show(
+      <AccountScreen balanceSatang={85_000} {...person} waitingClasses={2} ownHouse="Baan Kanom" />,
+    )
     expect(screen.getByRole('link', { name: /Switch to teaching/ }).getAttribute('href')).toBe(
       '/teach',
     )
 
     cleanup()
-    show(<AccountScreen {...person} waitingClasses={0} />)
+    show(<AccountScreen balanceSatang={85_000} {...person} waitingClasses={0} />)
     expect(screen.queryByRole('link', { name: /Switch to teaching/ })).toBeNull()
     expect(screen.getByText(t.noTickets)).toBeTruthy()
   })

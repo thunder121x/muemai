@@ -1,10 +1,10 @@
-import { and, eq, gt, inArray, isNotNull } from 'drizzle-orm'
+import { and, eq, exists, gt, inArray, isNotNull, or } from 'drizzle-orm'
 import { db } from '@/db/client'
-import { bookingGuests, bookings } from '@/db/schema'
+import { bookingGuests, bookings, walletTopUps } from '@/db/schema'
 import { getBookingCutoff } from './cutoff'
 import { countSeatsLeft, lockPerson, lockRound, type Transaction } from './seats'
 
-const HOLD_MS = 15 * 60_000
+export const HOLD_MS = 15 * 60_000
 const HOUR_MS = 60 * 60_000
 const DAY_MS = 24 * HOUR_MS
 const MAX_HOLDS_PER_HOUR = 3
@@ -95,9 +95,14 @@ async function hasTooManyHolds(tx: Transaction, userId: string, now: Date) {
   const holds = await tx.$count(bookings, unpaidSince(HOUR_MS))
   if (holds >= MAX_HOLDS_PER_HOUR) return true
 
+  const topUpFor = tx
+    .select({ id: walletTopUps.id })
+    .from(walletTopUps)
+    .where(eq(walletTopUps.bookingId, bookings.id))
   const payments = await tx.$count(
     bookings,
-    and(unpaidSince(DAY_MS), isNotNull(bookings.checkoutSessionId)),
+    // Adding money to the wallet for a booking keeps its seats just as long.
+    and(unpaidSince(DAY_MS), or(isNotNull(bookings.checkoutSessionId), exists(topUpFor))),
   )
   return payments >= MAX_UNPAID_PAYMENTS_PER_DAY
 }

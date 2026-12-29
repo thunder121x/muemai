@@ -1,4 +1,4 @@
-import { and, eq, inArray, isNotNull, or } from 'drizzle-orm'
+import { and, eq, inArray, isNotNull, or, sql } from 'drizzle-orm'
 import { db } from '@/db/client'
 import { bookings, workshopRounds } from '@/db/schema'
 import { releaseBooking } from '@/features/booking/hold'
@@ -6,6 +6,7 @@ import { lockPerson } from '@/features/booking/seats'
 import { describeError } from '@/lib/describe-error'
 import { stripe } from '@/lib/stripe'
 import { cancelPayment } from './cancel-payment'
+import { recordRefund } from './record-refund'
 import { settlePayment } from './settle-payment'
 
 /** Payment pages to deal with after the bookings are closed. */
@@ -76,6 +77,8 @@ async function closeBooking(id: string) {
         people: bookings.people,
         priceSatang: bookings.priceSatang,
         sessionId: bookings.checkoutSessionId,
+        isPaidFromWallet: bookings.isPaidFromWallet,
+        payerId: sql<string>`coalesce(${bookings.paidByUserId}, ${bookings.userId})`,
         cancelledAt: workshopRounds.cancelledAt,
       })
       .from(bookings)
@@ -87,15 +90,13 @@ async function closeBooking(id: string) {
 
     const isOwed = booking.status === 'confirmed'
     if (isOwed) {
-      await tx
-        .update(bookings)
-        .set({
-          refundSatang: booking.priceSatang * booking.people,
-          cancelledAt: booking.cancelledAt,
-        })
-        .where(eq(bookings.id, id))
+      const { payerId, cancelledAt, isPaidFromWallet: isToWallet } = booking
+      const refundSatang = booking.priceSatang * booking.people
+      const now = new Date()
+      await recordRefund(tx, { bookingId: id, payerId, refundSatang, isToWallet, cancelledAt, now })
+    } else {
+      await releaseBooking(tx, id)
     }
-    await releaseBooking(tx, id, isOwed ? 'cancelled' : 'released')
     return { sessionId: booking.sessionId, isOwed }
   })
 }
