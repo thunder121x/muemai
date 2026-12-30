@@ -11,7 +11,7 @@ export function PanelScreen({ title, backHref, children }: PanelScreenProps) {
   const t = useTranslations()
 
   return (
-    <div className="mm-scene min-h-dvh pb-10">
+    <div className="mm-scene min-h-page pb-10">
       <div className="hidden md:block">
         <SiteHeader />
       </div>

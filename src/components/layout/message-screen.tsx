@@ -8,7 +8,7 @@ type MessageScreenProps = { art: string; title: string; body: string; action: Re
 /** A full-page message with one piece of 3D art and one way forward. */
 export function MessageScreen({ art, title, body, action }: MessageScreenProps) {
   return (
-    <div className="mm-scene min-h-dvh pb-16">
+    <div className="mm-scene min-h-page pb-16">
       <SiteHeader />
       <main id="main" className="gutter flex flex-col items-center pt-10 text-center">
         <Image src={art} alt="" width={280} height={280} preload />

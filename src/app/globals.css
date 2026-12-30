@@ -25,6 +25,7 @@
   --font-display: var(--font-mitr), var(--font-anuphan), sans-serif;
   --font-body: var(--font-anuphan), 'Noto Sans Thai', sans-serif;
   color-scheme: light;
+  --demo-bar: 36px;
   /* The design system has no color for other crafts. Same pink as public/brand/art/stains/other.png. */
   --craft-other: #e87ca1;
 }
@@ -53,6 +54,11 @@
   @variant md {
     padding-inline: clamp(var(--space-4), 5vw, var(--space-16));
   }
+}
+
+/* A full screen, less the demo bar above it. */
+@utility min-h-page {
+  min-height: calc(100dvh - var(--demo-bar));
 }
 
 @utility text-link {

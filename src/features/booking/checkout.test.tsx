@@ -95,6 +95,13 @@ describe('GuestsForm', () => {
     expect((await screen.findAllByRole('alert'))[0]).toHaveTextContent(text)
   })
 
+  test('gives the test card only when Stripe’s page comes next', async () => {
+    showForm([], 200_000)
+    expect(screen.queryByText('4242 4242 4242 4242')).toBeNull()
+    await userEvent.click(screen.getByRole('button', { name: /^Card/ }))
+    expect(screen.getByText('4242 4242 4242 4242')).toBeVisible()
+  })
+
   test('pays from the wallet when there is enough', async () => {
     mocks.submitGuests.mockResolvedValue('saved')
     mocks.payWithWallet.mockResolvedValueOnce('changed').mockResolvedValueOnce('paid')

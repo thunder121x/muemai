@@ -24,6 +24,30 @@ test('switches to English and back', async ({ page }) => {
   await expect(page).toHaveURL('/')
 })
 
+test('shared links show a picture, and the title of their own page', async ({ page, request }) => {
+  const read = (property: string) =>
+    page.locator(`meta[property="og:${property}"]`).getAttribute('content')
+
+  for (const [path, picture] of [
+    ['/', 'share-th.jpg'],
+    ['/en/workshops/kanom-krok', 'share-en.jpg'],
+  ] as const) {
+    await page.goto(path)
+    const image = (await read('image')) ?? ''
+    expect(image).toContain(picture)
+    expect((await request.get(image)).headers()['content-type']).toBe('image/jpeg')
+    expect(await read('title')).toBe(await page.title())
+    expect(await read('description')).toBeTruthy()
+  }
+})
+
+test('every page says that this is a demo', async ({ page }) => {
+  for (const path of ['/en', '/en/login', '/en/workshops/kanom-krok', '/en/nope']) {
+    await page.goto(path)
+    await expect(page.getByText('Demo site: sample classes, no real payments')).toBeVisible()
+  }
+})
+
 test('the about page is one step from home and leads to the classes', async ({ page }) => {
   await page.goto('/en')
   await page

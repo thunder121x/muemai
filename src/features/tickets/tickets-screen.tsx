@@ -30,7 +30,7 @@ export function TicketsScreen({
 
   return (
     <>
-      <div className="relative min-h-dvh">
+      <div className="relative min-h-page">
         <div className="mm-scene absolute inset-x-0 top-0 h-[240px] overflow-hidden md:h-[360px]" />
         <SiteHeader />
         <main id="main" className="gutter relative pt-4 pb-[130px] md:pt-[34px] md:pb-20">

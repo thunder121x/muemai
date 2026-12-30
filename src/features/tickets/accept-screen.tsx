@@ -18,7 +18,7 @@ export function AcceptScreen({ transfer, token, userId }: AcceptScreenProps) {
   const page = `/tickets/accept/${token}`
 
   return (
-    <div className="mm-scene min-h-dvh pb-10">
+    <div className="mm-scene min-h-page pb-10">
       <SiteHeader />
       <main id="main" className="gutter pt-4 text-center">
         <Image

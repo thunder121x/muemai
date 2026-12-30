@@ -20,6 +20,7 @@ const EMAIL_TAKEN_CODES: ReadonlySet<string | undefined> = new Set([
 
 export function SignUpForm({ next }: { next: string }) {
   const t = useTranslations('signUp')
+  const demo = useTranslations('demo')
   const errorText = useErrorText()
   const router = useRouter()
   const { register, handleSubmit, setError, formState } = useForm<
@@ -59,6 +60,7 @@ export function SignUpForm({ next }: { next: string }) {
       className="flex flex-col gap-4"
     >
       <h2 className="title-m">{t('title')}</h2>
+      <p className="mm-note">{demo('signUp')}</p>
       <div className="grid gap-4 sm:grid-cols-2">
         <TextField label={t('firstName')} autoComplete="given-name" {...fieldProps('firstName')} />
         <TextField label={t('lastName')} autoComplete="family-name" {...fieldProps('lastName')} />

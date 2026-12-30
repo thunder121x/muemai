@@ -74,6 +74,11 @@ test('adds the chosen amount on Stripe’s page', async () => {
   expect(assign).toHaveBeenCalledWith('https://stripe.test/pay')
 })
 
+test('gives the test card before Stripe’s page opens', () => {
+  show(<WalletScreen balanceSatang={0} entries={[]} />)
+  expect(screen.getByText('4242 4242 4242 4242')).toBeVisible()
+})
+
 test.each([
   ['failed', messages.errors.topUpFailed],
   ['tooMany', messages.errors.topUpTooMany],

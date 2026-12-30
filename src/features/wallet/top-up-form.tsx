@@ -4,6 +4,7 @@ import { useTranslations } from 'next-intl'
 import { useState, useTransition } from 'react'
 import { FormError } from '@/features/auth/form-error'
 import { useErrorText } from '@/features/auth/use-error-text'
+import { TestCardNote } from '@/features/demo/test-card-note'
 import { useRouter } from '@/i18n/navigation'
 import { formatBaht } from '@/lib/format'
 import { withNext } from '@/lib/safe-redirect'
@@ -38,6 +39,7 @@ export function TopUpForm() {
       <h2 className="title-s md:title-m">{t('howMuch')}</h2>
       <AmountPicker amounts={TOP_UP_AMOUNTS} chosen={amountSatang} choose={setAmount} />
       <p className="text-base">{t('rules')}</p>
+      <TestCardNote />
       <FormError message={errorText(error ? { message: error } : undefined)} />
       <button type="button" onClick={topUp} disabled={isPending} className="mm-btn">
         {isPending ? t('opening') : t('topUp', { amount: formatBaht(amountSatang) })}

@@ -1,7 +1,14 @@
 {
   "meta": {
     "title": "Muemai",
-    "description": "Half-day workshops with real Thai makers. Bring your hands. Your teacher brings the rest."
+    "description": "Half-day workshops with real Thai makers. Bring your hands. Your teacher brings the rest.",
+    "shareAlt": "Everyone was a beginner once, with a hand that has all seven colors on it"
+  },
+  "demo": {
+    "label": "About this site",
+    "bar": "Demo site: sample classes, no real payments",
+    "signUp": "This is a demo site. A made-up name, phone and email are fine. Please don’t use a password from another site.",
+    "testCard": "No real money is taken here, so please don’t use your own card. Pay with the test card <card>4242 4242 4242 4242</card>, any future date and any CVC."
   },
   "nav": {
     "label": "Main menu",

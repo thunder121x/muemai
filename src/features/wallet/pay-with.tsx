@@ -1,6 +1,7 @@
 'use client'
 
 import { useTranslations } from 'next-intl'
+import { TestCardNote } from '@/features/demo/test-card-note'
 import { formatBaht } from '@/lib/format'
 import { AmountPicker } from './amount-picker'
 import type { Payment } from './use-payment'
@@ -48,6 +49,7 @@ export function PayWith({ payment }: { payment: Payment }) {
           <AmountPicker amounts={amounts} chosen={amount} choose={chooseAmount} />
         </>
       )}
+      {(method === 'card' || missingSatang > 0) && <TestCardNote />}
     </section>
   )
 }

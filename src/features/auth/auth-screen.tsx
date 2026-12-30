@@ -28,7 +28,7 @@ export function AuthScreen({ phoneLayout, heading, body, art, back, children }: 
   const layout = PHONE_LAYOUTS[phoneLayout]
 
   return (
-    <div className="mm-scene min-h-dvh overflow-hidden pb-7 md:pb-16">
+    <div className="mm-scene min-h-page overflow-hidden pb-7 md:pb-16">
       <div className="hidden md:block">
         <SiteHeader />
       </div>

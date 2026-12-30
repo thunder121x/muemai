@@ -2,7 +2,29 @@
 
 Book hands-on workshops with Thai makers. _Muemai_ means "beginner", literally "new hands".
 
-This is a full rebuild of EventHub, an earlier React and Firebase app. So far you can sign up, pick a workshop, hold seats, pay in Stripe's test mode, and see, cancel or send on your tickets, in Thai and English, in light and dark.
+**[See it live: muemai.alwaysbethunder.com](https://muemai.alwaysbethunder.com/en)**
+
+![The home page: “Everyone was a beginner once”, a search bar and seven crafts](docs/screenshots/home.jpg)
+
+This is a demo, with sample classes and Stripe in test mode, so no real money is taken. A made-up name, phone and email are fine for signing up. Pay with the card `4242 4242 4242 4242`, any future date and any CVC.
+
+It is a full rebuild of EventHub, an earlier React and Firebase app, in Thai and English, in light and dark.
+
+- **Learners** find a class, hold seats, pay by card, PromptPay or wallet, and can move, cancel or send on their tickets.
+- **Teachers** create classes, open dates, check people in with a QR code, and see their income.
+- **Admins** approve classes before anyone can book them.
+
+Each craft you try leaves its color on your hand.
+
+| Pick a class                                                                              | Your hand after five crafts                                                           |
+| ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| ![A class page with its price, dates and number of people](docs/screenshots/workshop.jpg) | ![A hand with five colors on it, and two crafts to try](docs/screenshots/hand.jpg)    |
+| **Search 70 sample classes**                                                              | **The teacher checks people in**                                                      |
+| ![Search results with filters for craft, province and day](docs/screenshots/search.jpg)   | ![A list of people in a class, one of them checked in](docs/screenshots/check-in.jpg) |
+
+| Home, in Thai                                                | Class, in dark mode                                                               | Ticket                                                                   | My hand                                                |
+| ------------------------------------------------------------ | --------------------------------------------------------------------------------- | ------------------------------------------------------------------------ | ------------------------------------------------------ |
+| ![The home page on a phone](docs/screenshots/phone-home.jpg) | ![A class page on a phone in dark mode](docs/screenshots/phone-workshop-dark.jpg) | ![A ticket with a QR code on a phone](docs/screenshots/phone-ticket.jpg) | ![My hand on a phone](docs/screenshots/phone-hand.jpg) |
 
 ## Stack
 
@@ -123,10 +145,11 @@ pnpm exec tsx --env-file=.env.online src/features/admin/set-admin.ts you@example
 ## Where things are
 
 - `src/app` – routes only. Screens are assembled from `src/features`.
-- `src/features` – auth, account, home, search, workshops, houses, hand, teach, admin, photos, reviews, booking, payment and tickets, each with its own logic and components.
+- `src/features` – auth, account, home, search, workshops, houses, hand, teach, admin, photos, reviews, booking, payment, wallet, tickets and the demo notes, each with its own logic and components.
 - `src/db` – schema, client and demo data.
 - `src/styles` – copied unchanged from the design system. Replace these files to update it.
 - `src/lib/planned-pages.ts` – screens that are designed but not built. They show a "coming soon" page.
+- `docs/screenshots` – the pictures above. The accounts in them are made up.
 - `messages` – all interface text. A test checks that both languages have the same keys.
 
 ## Decisions

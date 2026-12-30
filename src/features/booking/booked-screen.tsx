@@ -15,7 +15,7 @@ export function BookedScreen({ booking }: { booking: BookingDetail }) {
 
   return (
     <>
-      <div className="mm-scene min-h-dvh pb-[120px] md:pb-[90px]">
+      <div className="mm-scene min-h-page pb-[120px] md:pb-[90px]">
         <div className="hidden md:block">
           <SiteHeader />
         </div>

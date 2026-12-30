@@ -1,9 +1,10 @@
 import type { Metadata, Viewport } from 'next'
 import { hasLocale, NextIntlClientProvider } from 'next-intl'
-import { getTranslations } from 'next-intl/server'
+import { getLocale, getTranslations } from 'next-intl/server'
 import { notFound } from 'next/navigation'
 import type { ReactNode } from 'react'
 import { env } from '@/env'
+import { DemoBar } from '@/features/demo/demo-bar'
 import { routing } from '@/i18n/routing'
 import { fontVariables } from '../fonts'
 import '../globals.css'
@@ -16,6 +17,9 @@ const THEME_SCRIPT = `(() => {
   dark.addEventListener('change', apply)
 })()`
 
+const SHARE_LOCALES = { th: 'th_TH', en: 'en_US' } as const
+const SHARE_SIZE = { width: 1200, height: 630 } as const
+
 type LayoutProps = { children: ReactNode; params: Promise<{ locale: string }> }
 
 export const viewport: Viewport = {
@@ -26,13 +30,21 @@ export const viewport: Viewport = {
 }
 
 export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations('meta')
+  const [locale, t] = await Promise.all([getLocale(), getTranslations('meta')])
 
   return {
     metadataBase: new URL(env.BETTER_AUTH_URL),
     title: { default: t('title'), template: `%s · ${t('title')}` },
     description: t('description'),
     icons: { icon: '/brand/app-icon.png', apple: '/brand/app-icon.png' },
+    // For links shared in chats. Next.js adds the title and description of each page.
+    openGraph: {
+      type: 'website',
+      siteName: t('title'),
+      locale: SHARE_LOCALES[locale],
+      images: [{ url: `/brand/share-${locale}.jpg`, ...SHARE_SIZE, alt: t('shareAlt') }],
+    },
+    twitter: { card: 'summary_large_image' },
   }
 }
 
@@ -54,6 +66,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps) {
         >
           {t('skip')}
         </a>
+        <DemoBar />
         <NextIntlClientProvider>{children}</NextIntlClientProvider>
       </body>
     </html>

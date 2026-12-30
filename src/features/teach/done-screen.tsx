@@ -17,7 +17,7 @@ export function DoneScreen({ round }: { round: Attendance }) {
   return (
     <main
       id="main"
-      className="mm-scene flex min-h-dvh flex-col justify-center px-4 pt-[60px] pb-10"
+      className="mm-scene flex min-h-page flex-col justify-center px-4 pt-[60px] pb-10"
     >
       <Image
         src="/brand/art/hand-full.png"

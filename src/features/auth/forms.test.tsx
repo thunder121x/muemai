@@ -153,6 +153,11 @@ describe('SignUpForm', () => {
     expect(await screen.findByText(messages.errors.connectionLost)).toBeVisible()
   })
 
+  test('says that made-up details are fine', () => {
+    show(<SignUpForm next="/" />)
+    expect(screen.getByText(messages.demo.signUp)).toBeVisible()
+  })
+
   test('asks for consent before creating an account', async () => {
     show(<SignUpForm next="/" />)
 
